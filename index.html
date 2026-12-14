@@ -826,72 +826,106 @@ document.getElementById('cariTataBahasa')
   // MENAMPILKAN KOSAKATA
   // =====================================
 
-  function tampilkanKosakata(data) {
-    const wadah = document.getElementById('daftarKosakata');
-    const status = document.getElementById('status');
+ 
+function tampilkanKosakata(data) {
+  const wadah = document.getElementById('daftarKosakata');
+  const status = document.getElementById('status');
 
-    wadah.innerHTML = '';
+  wadah.innerHTML = '';
 
-    if (!data.length) {
-      status.textContent = 'Kosakata tidak ditemukan.';
-      return;
-    }
-
-    status.textContent = 'Ditemukan ' + data.length + ' kosakata.';
-
-    data.forEach(function(item) {
-      const kartu = document.createElement('div');
-      kartu.className = 'vocab-item';
-
-      // Nomor kosakata
-      const nomor = document.createElement('small');
-      nomor.style.color = '#64748b';
-      nomor.textContent = item.no + '. ';
-
-      // Kata bahasa Korea
-      const korea = document.createElement('div');
-      korea.className = 'korean';
-      korea.textContent = item.korea;
-
-      // Arti bahasa Indonesia
-      const arti = document.createElement('div');
-      arti.className = 'meaning';
-      arti.textContent = item.arti;
-      arti.hidden = true;
-
-      // Tombol buka/tutup arti individual
-      const tombolArti = document.createElement('button');
-      tombolArti.type = 'button';
-      tombolArti.className = 'audio-button tombol-arti';
-      tombolArti.textContent = '👁 Lihat Arti';
-
-      tombolArti.onclick = function() {
-        arti.hidden = !arti.hidden;
-
-        tombolArti.textContent = arti.hidden
-          ? '👁 Lihat Arti'
-          : '🙈 Sembunyikan Arti';
-      };
-
-      // Tombol audio
-      const audio = document.createElement('button');
-      audio.type = 'button';
-      audio.className = 'audio-button';
-      audio.textContent = '🔊 Dengarkan';
-
-      audio.onclick = function() {
-        putarSuara(item.korea);
-      };
-
-      kartu.appendChild(nomor);
-      kartu.appendChild(korea);
-      kartu.appendChild(tombolArti);
-      kartu.appendChild(arti);
-      kartu.appendChild(audio);
-
-      wadah.appendChild(kartu);
-    });
+  if (!data.length) {
+    status.textContent = 'Kosakata tidak ditemukan.';
+    return;
   }
+
+  status.textContent = 'Ditemukan ' + data.length + ' kosakata.';
+
+  data.forEach(function(item) {
+    const kartu = document.createElement('div');
+    kartu.className = 'vocab-item';
+
+    // Baris utama: nomor, kosakata, dan tombol
+    const barisUtama = document.createElement('div');
+    barisUtama.style.display = 'flex';
+    barisUtama.style.alignItems = 'center';
+    barisUtama.style.justifyContent = 'space-between';
+    barisUtama.style.gap = '10px';
+
+    const bagianKata = document.createElement('div');
+    bagianKata.style.flex = '1';
+    bagianKata.style.minWidth = '0';
+
+    const nomor = document.createElement('small');
+    nomor.style.color = '#64748b';
+    nomor.textContent = item.no + '. ';
+
+    const korea = document.createElement('div');
+    korea.className = 'korean';
+    korea.textContent = item.korea;
+
+    bagianKata.appendChild(nomor);
+    bagianKata.appendChild(korea);
+
+    // Kelompok tombol di sebelah kanan
+    const kelompokTombol = document.createElement('div');
+    kelompokTombol.style.display = 'flex';
+    kelompokTombol.style.alignItems = 'center';
+    kelompokTombol.style.gap = '6px';
+    kelompokTombol.style.flexShrink = '0';
+
+    // Arti di bawah kosakata Korea
+    const arti = document.createElement('div');
+    arti.className = 'meaning';
+    arti.textContent = item.arti;
+    arti.hidden = true;
+    arti.style.marginTop = '10px';
+
+    // Tombol lihat/sembunyikan arti
+    const tombolArti = document.createElement('button');
+    tombolArti.type = 'button';
+    tombolArti.className = 'audio-button tombol-arti';
+    tombolArti.textContent = '👁';
+    tombolArti.title = 'Lihat arti';
+    tombolArti.style.padding = '7px 9px';
+    tombolArti.style.fontSize = '12px';
+    tombolArti.style.margin = '0';
+
+    tombolArti.onclick = function() {
+      arti.hidden = !arti.hidden;
+
+      tombolArti.textContent = arti.hidden ? '👁' : '🙈';
+      tombolArti.title = arti.hidden
+        ? 'Lihat arti'
+        : 'Sembunyikan arti';
+    };
+
+    // Tombol audio
+    const audio = document.createElement('button');
+    audio.type = 'button';
+    audio.className = 'audio-button';
+    audio.textContent = '🔊';
+    audio.title = 'Dengarkan';
+    audio.style.padding = '7px 9px';
+    audio.style.fontSize = '12px';
+    audio.style.margin = '0';
+
+    audio.onclick = function() {
+      putarSuara(item.korea);
+    };
+
+    kelompokTombol.appendChild(tombolArti);
+    kelompokTombol.appendChild(audio);
+
+    barisUtama.appendChild(bagianKata);
+    barisUtama.appendChild(kelompokTombol);
+
+    kartu.appendChild(barisUtama);
+    kartu.appendChild(arti);
+
+    wadah.appendChild(kartu);
+  });
+}
+
 
   // =====================================
   // TAMPILKAN / SEMBUNYIKAN SEMUA ARTI
