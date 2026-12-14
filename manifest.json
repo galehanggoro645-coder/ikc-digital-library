@@ -1,5 +1,6 @@
 
 {
+  "id": "./",
   "name": "Independent Korean Class",
   "short_name": "IKC Library",
   "description": "Perpustakaan Digital Independent Korean Class",
@@ -7,7 +8,7 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f1f5f9",
+  "background_color": "#080f1e",
   "theme_color": "#123B68",
   "icons": [
     {
