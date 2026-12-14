@@ -437,11 +437,20 @@
   }
 
   
+
 function tampilkanKosakata(data) {
   const wadah = document.getElementById('daftarKosakata');
   const status = document.getElementById('status');
 
   wadah.innerHTML = '';
+
+  // Hapus tombol pengaturan sebelumnya jika ada
+  const parent = wadah.parentElement;
+  const tombolLama = document.getElementById('tombolSemuaArti');
+
+  if (tombolLama) {
+    tombolLama.remove();
+  }
 
   if (!data.length) {
     status.textContent = 'Kosakata tidak ditemukan.';
@@ -449,6 +458,36 @@ function tampilkanKosakata(data) {
   }
 
   status.textContent = 'Ditemukan ' + data.length + ' kosakata.';
+
+  // Tombol tampilkan/sembunyikan semua arti
+  const tombolSemua = document.createElement('button');
+  tombolSemua.id = 'tombolSemuaArti';
+  tombolSemua.className = 'audio-button';
+  tombolSemua.textContent = '👁 Tampilkan Semua Arti';
+
+  const daftarArti = [];
+
+  tombolSemua.onclick = function() {
+    const adaYangTersembunyi = daftarArti.some(function(arti) {
+      return arti.style.display === 'none';
+    });
+
+    daftarArti.forEach(function(arti) {
+      arti.style.display = adaYangTersembunyi ? 'block' : 'none';
+    });
+
+    document.querySelectorAll('.tombol-arti').forEach(function(tombol) {
+      tombol.textContent = adaYangTersembunyi
+        ? '🙈 Sembunyikan Arti'
+        : '👁 Lihat Arti';
+    });
+
+    tombolSemua.textContent = adaYangTersembunyi
+      ? '🙈 Sembunyikan Semua Arti'
+      : '👁 Tampilkan Semua Arti';
+  };
+
+  parent.insertBefore(tombolSemua, wadah);
 
   data.forEach(function(item) {
     const kartu = document.createElement('div');
@@ -461,12 +500,12 @@ function tampilkanKosakata(data) {
     const arti = document.createElement('div');
     arti.className = 'meaning';
     arti.textContent = item.arti;
-
-    // Sembunyikan arti saat pertama kali ditampilkan
     arti.style.display = 'none';
 
+    daftarArti.push(arti);
+
     const tombolArti = document.createElement('button');
-    tombolArti.className = 'audio-button';
+    tombolArti.className = 'audio-button tombol-arti';
     tombolArti.textContent = '👁 Lihat Arti';
 
     tombolArti.onclick = function() {
@@ -477,6 +516,14 @@ function tampilkanKosakata(data) {
         arti.style.display = 'none';
         tombolArti.textContent = '👁 Lihat Arti';
       }
+
+      const semuaTerlihat = daftarArti.every(function(itemArti) {
+        return itemArti.style.display !== 'none';
+      });
+
+      tombolSemua.textContent = semuaTerlihat
+        ? '🙈 Sembunyikan Semua Arti'
+        : '👁 Tampilkan Semua Arti';
     };
 
     const nomor = document.createElement('small');
@@ -500,6 +547,7 @@ function tampilkanKosakata(data) {
     wadah.appendChild(kartu);
   });
 }
+
 
 
   function ubahArti(tampilkan) {
