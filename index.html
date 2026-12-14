@@ -491,78 +491,107 @@ footer {
 // TATA BAHASA
 // =====================================
 
+
 let dataTataBahasa = [];
+let dataSemuaTataBahasa = [];
 
 async function bukaTataBahasa() {
   tampilkanHalaman('tataBahasaPage');
-  await muatTataBahasa();
+
+  if (dataSemuaTataBahasa.length === 0) {
+    await muatSemuaTataBahasa();
+  } else {
+    tampilkanDaftarTataBahasa();
+  }
 }
 
-async function muatTataBahasa() {
-  const bab = document.getElementById('pilihBabGrammar').value;
+// Mengambil seluruh materi dari semua bab
+async function muatSemuaTataBahasa() {
   const status = document.getElementById('statusGrammar');
   const daftar = document.getElementById('daftarTataBahasa');
-  const detail = document.getElementById('detailTataBahasa');
 
-  status.textContent = 'Memuat tata bahasa...';
+  status.textContent = 'Memuat seluruh materi tata bahasa...';
   daftar.innerHTML = '';
-  detail.innerHTML = '';
 
   try {
     const hasil = await panggilAPI({
       api: 'tataBahasa',
-      aksi: 'tataBahasa',
-      bab: bab
+      aksi: 'tataBahasa'
     });
 
     if (!Array.isArray(hasil)) {
       throw new Error(hasil.pesan || 'Data tata bahasa tidak sesuai.');
     }
 
-    dataTataBahasa = hasil;
-    tampilkanDaftarTataBahasa(dataTataBahasa);
+    dataSemuaTataBahasa = hasil;
+
+    // Membuat pilihan bab secara otomatis
+    const pilihan = document.getElementById('pilihBabGrammar');
+    const babTerpilih = pilihan.value || 'semua';
+
+    const daftarBab = [...new Set(
+      hasil.map(item => String(item.bab).trim())
+    )].sort((a, b) => Number(a) - Number(b));
+
+    pilihan.innerHTML = '';
+
+    const opsiSemua = document.createElement('option');
+    opsiSemua.value = 'semua';
+    opsiSemua.textContent = 'Semua Bab';
+    pilihan.appendChild(opsiSemua);
+
+    daftarBab.forEach(function(bab) {
+      const opsi = document.createElement('option');
+      opsi.value = bab;
+      opsi.textContent = 'Bab ' + bab;
+      pilihan.appendChild(opsi);
+    });
+
+    pilihan.value = daftarBab.includes(babTerpilih)
+      ? babTerpilih
+      : 'semua';
+
+    tampilkanDaftarTataBahasa();
 
   } catch (error) {
-    status.textContent = 'Gagal memuat tata bahasa: ' + error.message;
+    status.textContent =
+      'Gagal memuat tata bahasa: ' + error.message;
   }
 }
 
-
-function tampilkanDaftarTataBahasa(data) {
+// Menampilkan daftar berdasarkan bab dan kata kunci
+function tampilkanDaftarTataBahasa() {
   const daftar = document.getElementById('daftarTataBahasa');
   const status = document.getElementById('statusGrammar');
   const pencarian = document.getElementById('cariTataBahasa');
+  const pilihan = document.getElementById('pilihBabGrammar');
+
+  const bab = pilihan.value;
+  const kataKunci = pencarian.value.trim().toLowerCase();
 
   daftar.innerHTML = '';
 
-  const kataKunci = pencarian.value
-    .trim()
-    .toLowerCase();
+  const hasilFilter = dataSemuaTataBahasa.filter(function(item) {
+    const cocokBab = bab === 'semua' ||
+      String(item.bab).trim() === bab;
 
-  const hasilFilter = data
-    .map(function(item, index) {
-      return { item: item, index: index };
-    })
-    .filter(function(dataItem) {
-      const item = dataItem.item;
+    const gabunganTeks = [
+      item.tataBahasa,
+      item.arti,
+      item.rumus,
+      item.penjelasan,
+      item.contohKorea,
+      item.contohIndonesia,
+      item.catatan
+    ].join(' ').toLowerCase();
 
-      const gabunganTeks = [
-        item.tataBahasa,
-        item.arti,
-        item.rumus,
-        item.penjelasan,
-        item.contohKorea,
-        item.contohIndonesia,
-        item.catatan
-      ].join(' ').toLowerCase();
-
-      return gabunganTeks.includes(kataKunci);
-    });
+    return cocokBab && gabunganTeks.includes(kataKunci);
+  });
 
   if (hasilFilter.length === 0) {
     status.textContent = kataKunci
       ? 'Tata bahasa tidak ditemukan.'
-      : 'Belum ada materi tata bahasa pada bab ini.';
+      : 'Belum ada materi tata bahasa pada pilihan ini.';
     return;
   }
 
@@ -570,35 +599,57 @@ function tampilkanDaftarTataBahasa(data) {
     ? 'Ditemukan ' + hasilFilter.length + ' hasil pencarian.'
     : 'Ditemukan ' + hasilFilter.length + ' materi tata bahasa.';
 
-  hasilFilter.forEach(function(dataItem) {
-    const item = dataItem.item;
-    const indexAsli = dataItem.index;
-
+  hasilFilter.forEach(function(item) {
     const kartu = document.createElement('button');
 
     kartu.type = 'button';
     kartu.className = 'menu-button secondary';
-    kartu.textContent = item.tataBahasa + ' — ' + item.arti;
+
+    kartu.textContent =
+      'BAB ' + item.bab + '  |  ' +
+      item.tataBahasa + ' — ' + item.arti;
 
     kartu.onclick = function() {
-      tampilkanDetailTataBahasa(indexAsli);
+      tampilkanDetailTataBahasa(item.id);
     };
 
     daftar.appendChild(kartu);
   });
 }
 
-function tampilkanDetailTataBahasa(index) {
-  const item = dataTataBahasa[index];
-  const detail = document.getElementById('detailTataBahasa');
+// Menampilkan detail berdasarkan ID materi
+function tampilkanDetailTataBahasa(id) {
+  const item = dataSemuaTataBahasa.find(function(data) {
+    return String(data.id) === String(id);
+  });
 
+  if (!item) return;
+
+  const pilihan = document.getElementById('pilihBabGrammar');
+
+  // Otomatis memilih bab sumber materi
+  pilihan.value = String(item.bab).trim();
+
+  // Memperbarui daftar sesuai bab sumber
+  tampilkanDaftarTataBahasa();
+
+  const detail = document.getElementById('detailTataBahasa');
   detail.innerHTML = '';
 
   const kartu = document.createElement('div');
   kartu.className = 'card';
 
+  const judulBab = document.createElement('p');
+  judulBab.style.color = '#8ecbff';
+  judulBab.style.fontWeight = 'bold';
+  judulBab.textContent = '📘 BAB ' + item.bab;
+
+  kartu.appendChild(judulBab);
+
   function tambahBagian(judul, isi) {
-    if (!isi) return;
+    if (isi === undefined || isi === null || String(isi).trim() === '') {
+      return;
+    }
 
     const heading = document.createElement('h3');
     heading.style.color = '#8ecbff';
@@ -627,13 +678,18 @@ function tampilkanDetailTataBahasa(index) {
   });
 }
 
-// Memuat ulang materi saat bab berubah
+// Memperbarui tampilan ketika bab berubah
 document.getElementById('pilihBabGrammar')
-  .addEventListener('change', muatTataBahasa);
-  document.getElementById('cariTataBahasa')
-  .addEventListener('input', function() {
-    tampilkanDaftarTataBahasa(dataTataBahasa);
+  .addEventListener('change', function() {
     document.getElementById('detailTataBahasa').innerHTML = '';
+    tampilkanDaftarTataBahasa();
+  });
+
+// Pencarian langsung saat pengguna mengetik
+document.getElementById('cariTataBahasa')
+  .addEventListener('input', function() {
+    document.getElementById('detailTataBahasa').innerHTML = '';
+    tampilkanDaftarTataBahasa();
   });
 
   // =====================================
