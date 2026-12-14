@@ -527,20 +527,53 @@ async function muatTataBahasa() {
   }
 }
 
+
 function tampilkanDaftarTataBahasa(data) {
   const daftar = document.getElementById('daftarTataBahasa');
   const status = document.getElementById('statusGrammar');
+  const pencarian = document.getElementById('cariTataBahasa');
 
   daftar.innerHTML = '';
 
-  if (!data.length) {
-    status.textContent = 'Belum ada materi tata bahasa pada bab ini.';
+  const kataKunci = pencarian.value
+    .trim()
+    .toLowerCase();
+
+  const hasilFilter = data
+    .map(function(item, index) {
+      return { item: item, index: index };
+    })
+    .filter(function(dataItem) {
+      const item = dataItem.item;
+
+      const gabunganTeks = [
+        item.tataBahasa,
+        item.arti,
+        item.rumus,
+        item.penjelasan,
+        item.contohKorea,
+        item.contohIndonesia,
+        item.catatan
+      ].join(' ').toLowerCase();
+
+      return gabunganTeks.includes(kataKunci);
+    });
+
+  if (hasilFilter.length === 0) {
+    status.textContent = kataKunci
+      ? 'Tata bahasa tidak ditemukan.'
+      : 'Belum ada materi tata bahasa pada bab ini.';
     return;
   }
 
-  status.textContent = 'Ditemukan ' + data.length + ' materi tata bahasa.';
+  status.textContent = kataKunci
+    ? 'Ditemukan ' + hasilFilter.length + ' hasil pencarian.'
+    : 'Ditemukan ' + hasilFilter.length + ' materi tata bahasa.';
 
-  data.forEach(function(item, index) {
+  hasilFilter.forEach(function(dataItem) {
+    const item = dataItem.item;
+    const indexAsli = dataItem.index;
+
     const kartu = document.createElement('button');
 
     kartu.type = 'button';
@@ -548,7 +581,7 @@ function tampilkanDaftarTataBahasa(data) {
     kartu.textContent = item.tataBahasa + ' — ' + item.arti;
 
     kartu.onclick = function() {
-      tampilkanDetailTataBahasa(index);
+      tampilkanDetailTataBahasa(indexAsli);
     };
 
     daftar.appendChild(kartu);
@@ -597,6 +630,11 @@ function tampilkanDetailTataBahasa(index) {
 // Memuat ulang materi saat bab berubah
 document.getElementById('pilihBabGrammar')
   .addEventListener('change', muatTataBahasa);
+  document.getElementById('cariTataBahasa')
+  .addEventListener('input', function() {
+    tampilkanDaftarTataBahasa(dataTataBahasa);
+    document.getElementById('detailTataBahasa').innerHTML = '';
+  });
 
   // =====================================
   // MEMUAT DAFTAR BAB
