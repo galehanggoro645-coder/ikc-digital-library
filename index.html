@@ -274,6 +274,13 @@ footer {
     >
       📘 Kosakata Textbook
     </button>
+    <button
+  type="button"
+  class="primary menu-button"
+  onclick="bukaTataBahasa()"
+>
+  📗 Tata Bahasa
+</button>
   </section>
 
   <!-- HALAMAN KOSAKATA -->
@@ -361,7 +368,35 @@ footer {
     </div>
 
   </section>
+  <!-- HALAMAN TATA BAHASA -->
+  <section id="tataBahasaPage" class="hidden-page">
 
+    <div class="card">
+      <button
+        type="button"
+        class="secondary"
+        onclick="keHome()"
+      >
+        ← Kembali
+      </button>
+
+      <h2 style="margin-top:18px;">📗 Tata Bahasa</h2>
+
+      <label for="pilihBabGrammar">Pilih Bab</label>
+      <select id="pilihBabGrammar" class="field">
+        <option value="1">Bab 1</option>
+      </select>
+
+      <div id="statusGrammar" class="status">
+        Silakan pilih bab.
+      </div>
+
+      <div id="daftarTataBahasa"></div>
+    </div>
+
+    <div id="detailTataBahasa"></div>
+
+  </section>
 </main>
 
 <footer>
