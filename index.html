@@ -10,171 +10,247 @@
   <link rel="manifest" href="manifest.json">
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+* {
+  box-sizing: border-box;
+}
 
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f1f5f9;
-      color: #1e293b;
-    }
+:root {
+  --bg: #080f1e;
+  --surface: #111d32;
+  --surface-light: #192943;
+  --blue: #2563eb;
+  --blue-light: #38bdf8;
+  --text: #eaf2ff;
+  --muted: #9aacc5;
+  --border: #263a57;
+}
 
-    header {
-      background: #123B68;
-      color: white;
-      padding: 22px 16px;
-      text-align: center;
-    }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background:
+    radial-gradient(ellipse at 15% 0%, #173c68 0%, transparent 42%),
+    radial-gradient(ellipse at 100% 65%, #102e4d 0%, transparent 38%),
+    linear-gradient(145deg, #080f1e, #0d192c 55%, #101d32);
+  background-attachment: fixed;
+  color: var(--text);
+  min-height: 100vh;
+}
 
-    header h1 {
-      margin: 0;
-      font-size: 23px;
-    }
+header {
+  background: linear-gradient(
+    120deg,
+    #102b50,
+    #174d82 55%,
+    #1678a8
+  );
+  color: white;
+  padding: 26px 16px;
+  text-align: center;
+  border-bottom: 1px solid #3975a5;
+  box-shadow: 0 8px 30px #00000040;
+}
 
-    header p {
-      margin: 7px 0 0;
-      color: #dbeafe;
-      font-size: 14px;
-    }
+header h1 {
+  margin: 0;
+  font-size: 23px;
+  letter-spacing: 1px;
+}
 
-    main {
-      max-width: 850px;
-      margin: 22px auto;
-      padding: 15px;
-    }
+header p {
+  margin: 8px 0 0;
+  color: #c9e7ff;
+  font-size: 14px;
+}
 
-    .card {
-      background: white;
-      padding: 20px;
-      border-radius: 14px;
-      box-shadow: 0 3px 12px #00000010;
-      margin-bottom: 16px;
-    }
+main {
+  max-width: 850px;
+  margin: 22px auto;
+  padding: 15px;
+}
 
-    h2 {
-      color: #123B68;
-      margin-top: 0;
-    }
+.card {
+  background: linear-gradient(
+    145deg,
+    rgba(24, 41, 65, 0.97),
+    rgba(15, 29, 49, 0.97)
+  );
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 8px 28px #00000035;
+  margin-bottom: 16px;
+}
 
-    button, select, input {
-      font: inherit;
-    }
+h2 {
+  color: #8ecbff;
+  margin-top: 0;
+}
 
-    button {
-      border: none;
-      border-radius: 9px;
-      padding: 11px 15px;
-      cursor: pointer;
-    }
+button,
+select,
+input {
+  font: inherit;
+}
 
-    button:active {
-      transform: scale(0.98);
-    }
+button {
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 11px 15px;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+}
 
-    .primary {
-      background: #123B68;
-      color: white;
-    }
+button:hover {
+  filter: brightness(1.12);
+  box-shadow: 0 5px 16px #00000035;
+}
 
-    .secondary {
-      background: #e2e8f0;
-      color: #1e293b;
-    }
+button:active {
+  transform: scale(0.97);
+}
 
-    .menu-button {
-      width: 100%;
-      padding: 17px;
-      font-size: 16px;
-      margin-top: 10px;
-      text-align: left;
-    }
+.primary {
+  background: linear-gradient(
+    115deg,
+    #174ea6,
+    #2563eb 55%,
+    #168fc4
+  );
+  color: white;
+  border-color: #4289d8;
+  box-shadow: 0 4px 14px #1264c755;
+}
 
-    .field {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 9px;
-      background: white;
-      margin-top: 7px;
-    }
+.secondary {
+  background: linear-gradient(
+    120deg,
+    #263c5a,
+    #1b304b
+  );
+  color: #dceaff;
+  border-color: #3b5271;
+}
 
-    label {
-      display: block;
-      font-size: 14px;
-      font-weight: bold;
-      margin-top: 14px;
-    }
+.menu-button {
+  width: 100%;
+  padding: 17px;
+  font-size: 16px;
+  margin-top: 10px;
+  text-align: left;
+}
 
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-    }
+.field {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #344c6b;
+  border-radius: 10px;
+  background: #0b1729;
+  color: #edf5ff;
+  margin-top: 7px;
+  outline: none;
+}
 
-    .toolbar button {
-      flex: 1;
-      min-width: 130px;
-    }
+.field:focus {
+  border-color: #38a7f5;
+  box-shadow: 0 0 0 3px #2585d52a;
+}
 
-    .vocab-item {
-      border-bottom: 1px solid #e2e8f0;
-      padding: 14px 0;
-    }
+.field option {
+  background: #14243b;
+  color: white;
+}
 
-    .vocab-item:last-child {
-      border-bottom: none;
-    }
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: bold;
+  color: #bcd5f3;
+  margin-top: 14px;
+}
 
-    .korean {
-      font-size: 21px;
-      font-weight: bold;
-      color: #123B68;
-    }
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
 
-    .meaning {
-      margin-top: 6px;
-      color: #475569;
-    }
+.toolbar button {
+  flex: 1;
+  min-width: 130px;
+}
 
-    .audio-button {
-      background: #eaf2ff;
-      color: #123B68;
-      padding: 7px 11px;
-      margin-top: 9px;
-      margin-right: 5px;
-    }
+.vocab-item {
+  border-bottom: 1px solid #293d59;
+  padding: 16px 0;
+}
 
-    .status {
-      color: #64748b;
-      font-size: 14px;
-      text-align: center;
-      padding: 15px 5px;
-    }
+.vocab-item:last-child {
+  border-bottom: none;
+}
 
-    .hidden-page {
-      display: none;
-    }
+.vocab-item small {
+  color: #91a9c7 !important;
+}
 
-    .chapter-title {
-      font-weight: bold;
-      color: #123B68;
-      margin-bottom: 12px;
-    }
+.korean {
+  font-size: 21px;
+  font-weight: bold;
+  color: #8ecbff;
+  margin-top: 4px;
+}
 
-    footer {
-      text-align: center;
-      color: #64748b;
-      font-size: 12px;
-      padding: 20px;
-    }
+.meaning {
+  margin-top: 8px;
+  color: #d0dced;
+  line-height: 1.6;
+}
 
-    [hidden] {
-      display: none !important;
-    }
-  </style>
+.audio-button {
+  background: linear-gradient(
+    120deg,
+    #183e68,
+    #1b5c86
+  );
+  color: #d9efff;
+  border: 1px solid #326b96;
+  padding: 8px 12px;
+  margin-top: 10px;
+  margin-right: 5px;
+}
+
+.status {
+  color: #a9bdd5;
+  font-size: 14px;
+  text-align: center;
+  padding: 15px 5px;
+}
+
+.hidden-page {
+  display: none;
+}
+
+.chapter-title {
+  font-weight: bold;
+  color: #8ecbff;
+  margin-bottom: 12px;
+}
+
+footer {
+  text-align: center;
+  color: #8298b5;
+  font-size: 12px;
+  padding: 22px;
+}
+
+[hidden] {
+  display: none !important;
+}
+</style>
 </head>
 
 <body>
