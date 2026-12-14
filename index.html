@@ -436,50 +436,71 @@
     }
   }
 
-  function tampilkanKosakata(data) {
-    const wadah = document.getElementById('daftarKosakata');
-    const status = document.getElementById('status');
+  
+function tampilkanKosakata(data) {
+  const wadah = document.getElementById('daftarKosakata');
+  const status = document.getElementById('status');
 
-    wadah.innerHTML = '';
+  wadah.innerHTML = '';
 
-    if (!data.length) {
-      status.textContent = 'Kosakata tidak ditemukan.';
-      return;
-    }
-
-    status.textContent = 'Ditemukan ' + data.length + ' kosakata.';
-
-    data.forEach(function(item) {
-      const kartu = document.createElement('div');
-      kartu.className = 'vocab-item';
-
-      const korea = document.createElement('div');
-      korea.className = 'korean';
-      korea.textContent = item.korea;
-
-      const arti = document.createElement('div');
-      arti.className = 'meaning';
-      arti.textContent = item.arti;
-
-      const nomor = document.createElement('small');
-      nomor.style.color = '#64748b';
-      nomor.textContent = item.no + '. ';
-
-      const audio = document.createElement('button');
-      audio.className = 'audio-button';
-      audio.textContent = '🔊 Dengarkan';
-      audio.onclick = function() {
-        putarSuara(item.korea);
-      };
-
-      kartu.appendChild(nomor);
-      kartu.appendChild(korea);
-      kartu.appendChild(arti);
-      kartu.appendChild(audio);
-
-      wadah.appendChild(kartu);
-    });
+  if (!data.length) {
+    status.textContent = 'Kosakata tidak ditemukan.';
+    return;
   }
+
+  status.textContent = 'Ditemukan ' + data.length + ' kosakata.';
+
+  data.forEach(function(item) {
+    const kartu = document.createElement('div');
+    kartu.className = 'vocab-item';
+
+    const korea = document.createElement('div');
+    korea.className = 'korean';
+    korea.textContent = item.korea;
+
+    const arti = document.createElement('div');
+    arti.className = 'meaning';
+    arti.textContent = item.arti;
+
+    // Sembunyikan arti saat pertama kali ditampilkan
+    arti.style.display = 'none';
+
+    const tombolArti = document.createElement('button');
+    tombolArti.className = 'audio-button';
+    tombolArti.textContent = '👁 Lihat Arti';
+
+    tombolArti.onclick = function() {
+      if (arti.style.display === 'none') {
+        arti.style.display = 'block';
+        tombolArti.textContent = '🙈 Sembunyikan Arti';
+      } else {
+        arti.style.display = 'none';
+        tombolArti.textContent = '👁 Lihat Arti';
+      }
+    };
+
+    const nomor = document.createElement('small');
+    nomor.style.color = '#64748b';
+    nomor.textContent = item.no + '. ';
+
+    const audio = document.createElement('button');
+    audio.className = 'audio-button';
+    audio.textContent = '🔊 Dengarkan';
+
+    audio.onclick = function() {
+      putarSuara(item.korea);
+    };
+
+    kartu.appendChild(nomor);
+    kartu.appendChild(korea);
+    kartu.appendChild(tombolArti);
+    kartu.appendChild(arti);
+    kartu.appendChild(audio);
+
+    wadah.appendChild(kartu);
+  });
+}
+
 
   function ubahArti(tampilkan) {
     document.querySelectorAll('.meaning').forEach(function(elemen) {
