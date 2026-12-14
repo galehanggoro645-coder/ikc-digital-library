@@ -7,7 +7,6 @@
   <meta name="theme-color" content="#123B68">
 
   <title>IKC Digital Library</title>
-
   <link rel="manifest" href="manifest.json">
 
   <style>
@@ -25,82 +24,500 @@
     header {
       background: #123B68;
       color: white;
-      padding: 25px 20px;
+      padding: 22px 16px;
       text-align: center;
     }
 
     header h1 {
       margin: 0;
-      font-size: 24px;
+      font-size: 23px;
     }
 
     header p {
-      margin-bottom: 0;
+      margin: 7px 0 0;
       color: #dbeafe;
+      font-size: 14px;
     }
 
     main {
-      max-width: 650px;
-      margin: 30px auto;
-      padding: 20px;
+      max-width: 850px;
+      margin: 22px auto;
+      padding: 15px;
     }
 
-    .welcome {
+    .card {
       background: white;
-      padding: 25px;
-      border-radius: 15px;
-      text-align: center;
+      padding: 20px;
+      border-radius: 14px;
       box-shadow: 0 3px 12px #00000010;
+      margin-bottom: 16px;
     }
 
-    .welcome h2 {
+    h2 {
       color: #123B68;
+      margin-top: 0;
+    }
+
+    button, select, input {
+      font: inherit;
+    }
+
+    button {
+      border: none;
+      border-radius: 9px;
+      padding: 11px 15px;
+      cursor: pointer;
+    }
+
+    .primary {
+      background: #123B68;
+      color: white;
+    }
+
+    .secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .menu-button {
+      width: 100%;
+      padding: 17px;
+      font-size: 16px;
+      margin-top: 10px;
+      text-align: left;
+    }
+
+    .field {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: white;
+      margin-top: 7px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: bold;
+      margin-top: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .toolbar button {
+      flex: 1;
+    }
+
+    .vocab-item {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 14px 0;
+    }
+
+    .vocab-item:last-child {
+      border-bottom: none;
+    }
+
+    .korean {
+      font-size: 21px;
+      font-weight: bold;
+      color: #123B68;
+    }
+
+    .meaning {
+      margin-top: 6px;
+      color: #475569;
+    }
+
+    .meaning.hidden {
+      visibility: hidden;
+    }
+
+    .audio-button {
+      background: #eaf2ff;
+      color: #123B68;
+      padding: 7px 11px;
+      margin-top: 9px;
     }
 
     .status {
       color: #64748b;
       font-size: 14px;
+      text-align: center;
+      padding: 15px 5px;
+    }
+
+    .hidden-page {
+      display: none;
+    }
+
+    .chapter-title {
+      font-weight: bold;
+      color: #123B68;
+      margin-bottom: 12px;
+    }
+
+    footer {
+      text-align: center;
+      color: #64748b;
+      font-size: 12px;
+      padding: 20px;
     }
   </style>
 </head>
 
 <body>
 
-  <header>
-    <h1>IKC DIGITAL LIBRARY</h1>
-    <p>Independent Korean Class</p>
-  </header>
+<header>
+  <h1>IKC DIGITAL LIBRARY</h1>
+  <p>Independent Korean Class</p>
+</header>
 
-  <main>
-    <section class="welcome">
-      <h2>Selamat Datang!</h2>
-      <p>
-        Platform pembelajaran bahasa Korea
-        Independent Korean Class.
-      </p>
+<main>
 
-      <p class="status">
-        Aplikasi sedang dalam tahap pengembangan.
-      </p>
-    </section>
-  </main>
+  <!-- HALAMAN HOME -->
+  <section id="homePage" class="card">
+    <h2>Selamat Datang!</h2>
+    <p>Platform pembelajaran bahasa Korea Independent Korean Class.</p>
+
+    <button class="primary menu-button" onclick="bukaKosakata()">
+      📘 Kosakata Textbook
+    </button>
+  </section>
+
+  <!-- HALAMAN KOSAKATA -->
+  <section id="kosakataPage" class="hidden-page">
+
+    <div class="card">
+      <button class="secondary" onclick="keHome()">← Kembali</button>
+
+      <h2 style="margin-top:18px;">📘 Kosakata Textbook</h2>
+
+      <label for="pilihBab">Pilih Bab</label>
+      <select id="pilihBab" class="field" onchange="muatKosakata()">
+        <option value="">Memuat daftar bab...</option>
+      </select>
+
+      <p id="judulBab" class="chapter-title"></p>
+
+      <label for="kataKunci">Cari kosakata</label>
+      <input
+        id="kataKunci"
+        class="field"
+        type="search"
+        placeholder="Masukkan kata Korea atau artinya..."
+      >
+
+      <label for="modePencarian">Wilayah pencarian</label>
+      <select id="modePencarian" class="field">
+        <option value="bab">Bab ini</option>
+        <option value="semua">Semua bab</option>
+      </select>
+
+      <div class="toolbar">
+        <button class="primary" onclick="cariData()">
+          🔍 Cari
+        </button>
+        <button class="secondary" onclick="muatKosakata()">
+          Tampilkan Bab
+        </button>
+      </div>
+
+      <div class="toolbar">
+        <button class="secondary" onclick="ubahArti(true)">
+          Tampilkan Arti
+        </button>
+        <button class="secondary" onclick="ubahArti(false)">
+          Sembunyikan Arti
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div id="status" class="status">
+        Silakan pilih bab.
+      </div>
+
+      <div id="daftarKosakata"></div>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  Independent Korean Class © IKC
+</footer>
 
 <script>
+  const API_URL =
+    'https://script.google.com/macros/s/AKfycbxPFPZcNoVwddUmJYFPoyzTDSnh8U9pobzbcCtTqYI1KiuCuOoADdGKELUoV1v5MPMd6g/exec';
+
+  let dataKosakata = [];
+
+  function panggilAPI(parameter) {
+    return new Promise(function(resolve, reject) {
+      const callback =
+        'ikcCallback_' + Date.now() + '_' +
+        Math.floor(Math.random() * 100000);
+
+      const script = document.createElement('script');
+
+      const query = new URLSearchParams({
+        api: 'kosakata',
+        ...parameter,
+        callback: callback
+      });
+
+      const alamat = API_URL + '?' + query.toString();
+
+      const timeout = setTimeout(function() {
+        bersihkan();
+        reject(new Error('Waktu permintaan habis. Coba lagi.'));
+      }, 20000);
+
+      function bersihkan() {
+        clearTimeout(timeout);
+        delete window[callback];
+        script.remove();
+      }
+
+      window[callback] = function(hasil) {
+        bersihkan();
+        resolve(hasil);
+      };
+
+      script.onerror = function() {
+        bersihkan();
+        reject(new Error('Gagal menghubungi server IKC.'));
+      };
+
+      script.src = alamat;
+      document.body.appendChild(script);
+    });
+  }
+
+  function tampilkanHalaman(nama) {
+    document.getElementById('homePage').classList.add('hidden-page');
+    document.getElementById('kosakataPage').classList.add('hidden-page');
+
+    document.getElementById(nama).classList.remove('hidden-page');
+  }
+
+  function keHome() {
+    tampilkanHalaman('homePage');
+  }
+
+  async function bukaKosakata() {
+    tampilkanHalaman('kosakataPage');
+    await muatDaftarBab();
+  }
+
+  async function muatDaftarBab() {
+    const pilihan = document.getElementById('pilihBab');
+    const status = document.getElementById('status');
+
+    pilihan.innerHTML = '<option value="">Memuat bab...</option>';
+    status.textContent = 'Mengambil daftar bab...';
+
+    try {
+      const hasil = await panggilAPI({
+        aksi: 'daftarBab'
+      });
+
+      if (!Array.isArray(hasil)) {
+        throw new Error(hasil.pesan || 'Format daftar bab tidak sesuai.');
+      }
+
+      pilihan.innerHTML = '';
+
+      hasil.forEach(function(item) {
+        const option = document.createElement('option');
+
+        option.value = item.nomorBab;
+        option.textContent =
+          'Bab ' + item.nomorBab +
+          (item.judulIndonesia ? ' — ' + item.judulIndonesia : '');
+
+        pilihan.appendChild(option);
+      });
+
+      if (hasil.length === 0) {
+        status.textContent = 'Belum ada daftar bab.';
+        return;
+      }
+
+      pilihan.value = hasil.some(item => item.nomorBab === '9')
+        ? '9'
+        : hasil[0].nomorBab;
+
+      await muatKosakata();
+
+    } catch (error) {
+      status.textContent = 'Gagal memuat bab: ' + error.message;
+    }
+  }
+
+  async function muatKosakata() {
+    const bab = document.getElementById('pilihBab').value;
+
+    if (!bab) return;
+
+    document.getElementById('kataKunci').value = '';
+    document.getElementById('modePencarian').value = 'bab';
+
+    document.getElementById('status').textContent =
+      'Memuat kosakata Bab ' + bab + '...';
+
+    document.getElementById('daftarKosakata').innerHTML = '';
+
+    try {
+      const hasil = await panggilAPI({
+        aksi: 'kosakata',
+        bab: bab
+      });
+
+      if (!Array.isArray(hasil)) {
+        throw new Error(hasil.pesan || 'Data kosakata tidak sesuai.');
+      }
+
+      dataKosakata = hasil;
+
+      document.getElementById('judulBab').textContent =
+        'BAB ' + bab;
+
+      tampilkanKosakata(dataKosakata);
+
+    } catch (error) {
+      document.getElementById('status').textContent =
+        'Gagal memuat kosakata: ' + error.message;
+    }
+  }
+
+  async function cariData() {
+    const kata = document.getElementById('kataKunci').value.trim();
+
+    const bab = document.getElementById('pilihBab').value;
+    const mode = document.getElementById('modePencarian').value;
+
+    if (!kata) {
+      await muatKosakata();
+      return;
+    }
+
+    document.getElementById('status').textContent =
+      'Sedang mencari...';
+
+    document.getElementById('daftarKosakata').innerHTML = '';
+
+    try {
+      const hasil = await panggilAPI({
+        aksi: 'cari',
+        kata: kata,
+        mode: mode,
+        bab: bab
+      });
+
+      if (!Array.isArray(hasil)) {
+        throw new Error(hasil.pesan || 'Hasil pencarian tidak sesuai.');
+      }
+
+      dataKosakata = hasil;
+      tampilkanKosakata(dataKosakata);
+
+    } catch (error) {
+      document.getElementById('status').textContent =
+        'Pencarian gagal: ' + error.message;
+    }
+  }
+
+  function tampilkanKosakata(data) {
+    const wadah = document.getElementById('daftarKosakata');
+    const status = document.getElementById('status');
+
+    wadah.innerHTML = '';
+
+    if (!data.length) {
+      status.textContent = 'Kosakata tidak ditemukan.';
+      return;
+    }
+
+    status.textContent = 'Ditemukan ' + data.length + ' kosakata.';
+
+    data.forEach(function(item) {
+      const kartu = document.createElement('div');
+      kartu.className = 'vocab-item';
+
+      const korea = document.createElement('div');
+      korea.className = 'korean';
+      korea.textContent = item.korea;
+
+      const arti = document.createElement('div');
+      arti.className = 'meaning';
+      arti.textContent = item.arti;
+
+      const nomor = document.createElement('small');
+      nomor.style.color = '#64748b';
+      nomor.textContent = item.no + '. ';
+
+      const audio = document.createElement('button');
+      audio.className = 'audio-button';
+      audio.textContent = '🔊 Dengarkan';
+      audio.onclick = function() {
+        putarSuara(item.korea);
+      };
+
+      kartu.appendChild(nomor);
+      kartu.appendChild(korea);
+      kartu.appendChild(arti);
+      kartu.appendChild(audio);
+
+      wadah.appendChild(kartu);
+    });
+  }
+
+  function ubahArti(tampilkan) {
+    document.querySelectorAll('.meaning').forEach(function(elemen) {
+      elemen.classList.toggle('hidden', !tampilkan);
+    });
+  }
+
+  function putarSuara(teks) {
+    if (!('speechSynthesis' in window)) {
+      alert('Browser tidak mendukung fitur audio.');
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const suara = new SpeechSynthesisUtterance(teks);
+    suara.lang = 'ko-KR';
+    suara.rate = 0.85;
+
+    window.speechSynthesis.speak(suara);
+  }
+
+  document.getElementById('kataKunci')
+    .addEventListener('keydown', function(event) {
+      if (event.key === 'Enter') {
+        cariData();
+      }
+    });
+
   // Mengaktifkan Service Worker IKC
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
       navigator.serviceWorker.register('./service-worker.js')
         .then(function(registration) {
-          console.log(
-            'IKC Service Worker aktif:',
-            registration.scope
-          );
+          console.log('IKC Service Worker aktif:', registration.scope);
         })
         .catch(function(error) {
-          console.error(
-            'IKC Service Worker gagal:',
-            error
-          );
+          console.error('IKC Service Worker gagal:', error);
         });
     });
   }
