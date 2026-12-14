@@ -85,5 +85,26 @@
     </section>
   </main>
 
+<script>
+  // Mengaktifkan Service Worker IKC
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('./service-worker.js')
+        .then(function(registration) {
+          console.log(
+            'IKC Service Worker aktif:',
+            registration.scope
+          );
+        })
+        .catch(function(error) {
+          console.error(
+            'IKC Service Worker gagal:',
+            error
+          );
+        });
+    });
+  }
+</script>
+
 </body>
 </html>
