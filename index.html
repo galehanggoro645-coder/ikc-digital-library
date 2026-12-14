@@ -422,10 +422,10 @@ footer {
       const script = document.createElement('script');
 
       const query = new URLSearchParams({
-        api: 'kosakata',
-        ...parameter,
-        callback: callback
-      });
+  ...parameter,
+  api: parameter.api || 'kosakata',
+  callback: callback
+});
 
       const alamat = API_URL + '?' + query.toString();
 
@@ -478,6 +478,116 @@ footer {
     tampilkanHalaman('kosakataPage');
     await muatDaftarBab();
   }
+  // =====================================
+// TATA BAHASA
+// =====================================
+
+let dataTataBahasa = [];
+
+async function bukaTataBahasa() {
+  tampilkanHalaman('tataBahasaPage');
+  await muatTataBahasa();
+}
+
+async function muatTataBahasa() {
+  const bab = document.getElementById('pilihBabGrammar').value;
+  const status = document.getElementById('statusGrammar');
+  const daftar = document.getElementById('daftarTataBahasa');
+  const detail = document.getElementById('detailTataBahasa');
+
+  status.textContent = 'Memuat tata bahasa...';
+  daftar.innerHTML = '';
+  detail.innerHTML = '';
+
+  try {
+    const hasil = await panggilAPI({
+      api: 'tataBahasa',
+      aksi: 'tataBahasa',
+      bab: bab
+    });
+
+    if (!Array.isArray(hasil)) {
+      throw new Error(hasil.pesan || 'Data tata bahasa tidak sesuai.');
+    }
+
+    dataTataBahasa = hasil;
+    tampilkanDaftarTataBahasa(dataTataBahasa);
+
+  } catch (error) {
+    status.textContent = 'Gagal memuat tata bahasa: ' + error.message;
+  }
+}
+
+function tampilkanDaftarTataBahasa(data) {
+  const daftar = document.getElementById('daftarTataBahasa');
+  const status = document.getElementById('statusGrammar');
+
+  daftar.innerHTML = '';
+
+  if (!data.length) {
+    status.textContent = 'Belum ada materi tata bahasa pada bab ini.';
+    return;
+  }
+
+  status.textContent = 'Ditemukan ' + data.length + ' materi tata bahasa.';
+
+  data.forEach(function(item, index) {
+    const kartu = document.createElement('button');
+
+    kartu.type = 'button';
+    kartu.className = 'menu-button secondary';
+    kartu.textContent = item.tataBahasa + ' — ' + item.arti;
+
+    kartu.onclick = function() {
+      tampilkanDetailTataBahasa(index);
+    };
+
+    daftar.appendChild(kartu);
+  });
+}
+
+function tampilkanDetailTataBahasa(index) {
+  const item = dataTataBahasa[index];
+  const detail = document.getElementById('detailTataBahasa');
+
+  detail.innerHTML = '';
+
+  const kartu = document.createElement('div');
+  kartu.className = 'card';
+
+  function tambahBagian(judul, isi) {
+    if (!isi) return;
+
+    const heading = document.createElement('h3');
+    heading.style.color = '#8ecbff';
+    heading.textContent = judul;
+
+    const paragraf = document.createElement('p');
+    paragraf.style.lineHeight = '1.7';
+    paragraf.textContent = isi;
+
+    kartu.appendChild(heading);
+    kartu.appendChild(paragraf);
+  }
+
+  tambahBagian(item.tataBahasa, item.arti);
+  tambahBagian('Rumus', item.rumus);
+  tambahBagian('Penjelasan', item.penjelasan);
+  tambahBagian('Contoh Bahasa Korea', item.contohKorea);
+  tambahBagian('Terjemahan Indonesia', item.contohIndonesia);
+  tambahBagian('Catatan', item.catatan);
+
+  detail.appendChild(kartu);
+
+  detail.scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  });
+}
+
+// Memuat ulang materi saat bab berubah
+document.getElementById('pilihBabGrammar')
+  .addEventListener('change', muatTataBahasa);
 
   // =====================================
   // MEMUAT DAFTAR BAB
