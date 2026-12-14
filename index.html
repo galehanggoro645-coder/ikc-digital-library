@@ -467,10 +467,29 @@ function tampilkanKosakata(data) {
 
   const daftarArti = [];
 
-  tombolSemua.onclick = function() {
-    const adaYangTersembunyi = daftarArti.some(function(arti) {
-      return arti.style.display === 'none';
-    });
+  
+tombolSemua.type = 'button';
+
+tombolSemua.onclick = function() {
+  const tampilkan = tombolSemua.dataset.status !== 'terbuka';
+
+  daftarArti.forEach(function(arti) {
+    arti.hidden = !tampilkan;
+  });
+
+  document.querySelectorAll('.tombol-arti').forEach(function(tombol) {
+    tombol.textContent = tampilkan
+      ? '🙈 Sembunyikan Arti'
+      : '👁 Lihat Arti';
+  });
+
+  tombolSemua.dataset.status = tampilkan ? 'terbuka' : 'tertutup';
+
+  tombolSemua.textContent = tampilkan
+    ? '🙈 Sembunyikan Semua Arti'
+    : '👁 Tampilkan Semua Arti';
+};
+
 
     daftarArti.forEach(function(arti) {
       arti.style.display = adaYangTersembunyi ? 'block' : 'none';
@@ -500,7 +519,7 @@ function tampilkanKosakata(data) {
     const arti = document.createElement('div');
     arti.className = 'meaning';
     arti.textContent = item.arti;
-    arti.style.display = 'none';
+    arti.hidden = true;
 
     daftarArti.push(arti);
 
@@ -508,14 +527,25 @@ function tampilkanKosakata(data) {
     tombolArti.className = 'audio-button tombol-arti';
     tombolArti.textContent = '👁 Lihat Arti';
 
-    tombolArti.onclick = function() {
-      if (arti.style.display === 'none') {
-        arti.style.display = 'block';
-        tombolArti.textContent = '🙈 Sembunyikan Arti';
-      } else {
-        arti.style.display = 'none';
-        tombolArti.textContent = '👁 Lihat Arti';
-      }
+    
+tombolArti.onclick = function() {
+  arti.hidden = !arti.hidden;
+
+  tombolArti.textContent = arti.hidden
+    ? '👁 Lihat Arti'
+    : '🙈 Sembunyikan Arti';
+
+  const semuaTerlihat = daftarArti.every(function(itemArti) {
+    return !itemArti.hidden;
+  });
+
+  tombolSemua.dataset.status = semuaTerlihat ? 'terbuka' : 'tertutup';
+
+  tombolSemua.textContent = semuaTerlihat
+    ? '🙈 Sembunyikan Semua Arti'
+    : '👁 Tampilkan Semua Arti';
+};
+
 
       const semuaTerlihat = daftarArti.every(function(itemArti) {
         return itemArti.style.display !== 'none';
