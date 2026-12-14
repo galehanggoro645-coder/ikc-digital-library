@@ -69,6 +69,10 @@
       cursor: pointer;
     }
 
+    button:active {
+      transform: scale(0.98);
+    }
+
     .primary {
       background: #123B68;
       color: white;
@@ -112,6 +116,7 @@
 
     .toolbar button {
       flex: 1;
+      min-width: 130px;
     }
 
     .vocab-item {
@@ -134,15 +139,12 @@
       color: #475569;
     }
 
-    .meaning.hidden {
-      visibility: hidden;
-    }
-
     .audio-button {
       background: #eaf2ff;
       color: #123B68;
       padding: 7px 11px;
       margin-top: 9px;
+      margin-right: 5px;
     }
 
     .status {
@@ -168,6 +170,10 @@
       font-size: 12px;
       padding: 20px;
     }
+
+    [hidden] {
+      display: none !important;
+    }
   </style>
 </head>
 
@@ -185,7 +191,11 @@
     <h2>Selamat Datang!</h2>
     <p>Platform pembelajaran bahasa Korea Independent Korean Class.</p>
 
-    <button class="primary menu-button" onclick="bukaKosakata()">
+    <button
+      type="button"
+      class="primary menu-button"
+      onclick="bukaKosakata()"
+    >
       📘 Kosakata Textbook
     </button>
   </section>
@@ -194,12 +204,22 @@
   <section id="kosakataPage" class="hidden-page">
 
     <div class="card">
-      <button class="secondary" onclick="keHome()">← Kembali</button>
+      <button
+        type="button"
+        class="secondary"
+        onclick="keHome()"
+      >
+        ← Kembali
+      </button>
 
       <h2 style="margin-top:18px;">📘 Kosakata Textbook</h2>
 
       <label for="pilihBab">Pilih Bab</label>
-      <select id="pilihBab" class="field" onchange="muatKosakata()">
+      <select
+        id="pilihBab"
+        class="field"
+        onchange="muatKosakata()"
+      >
         <option value="">Memuat daftar bab...</option>
       </select>
 
@@ -220,20 +240,38 @@
       </select>
 
       <div class="toolbar">
-        <button class="primary" onclick="cariData()">
+        <button
+          type="button"
+          class="primary"
+          onclick="cariData()"
+        >
           🔍 Cari
         </button>
-        <button class="secondary" onclick="muatKosakata()">
+
+        <button
+          type="button"
+          class="secondary"
+          onclick="muatKosakata()"
+        >
           Tampilkan Bab
         </button>
       </div>
 
       <div class="toolbar">
-        <button class="secondary" onclick="ubahArti(true)">
-          Tampilkan Arti
+        <button
+          type="button"
+          class="secondary"
+          onclick="ubahArti(true)"
+        >
+          👁 Tampilkan Semua Arti
         </button>
-        <button class="secondary" onclick="ubahArti(false)">
-          Sembunyikan Arti
+
+        <button
+          type="button"
+          class="secondary"
+          onclick="ubahArti(false)"
+        >
+          🙈 Sembunyikan Semua Arti
         </button>
       </div>
     </div>
@@ -259,6 +297,10 @@
     'https://script.google.com/macros/s/AKfycbxPFPZcNoVwddUmJYFPoyzTDSnh8U9pobzbcCtTqYI1KiuCuOoADdGKELUoV1v5MPMd6g/exec';
 
   let dataKosakata = [];
+
+  // =====================================
+  // KONEKSI API
+  // =====================================
 
   function panggilAPI(parameter) {
     return new Promise(function(resolve, reject) {
@@ -302,11 +344,19 @@
     });
   }
 
-  function tampilkanHalaman(nama) {
-    document.getElementById('homePage').classList.add('hidden-page');
-    document.getElementById('kosakataPage').classList.add('hidden-page');
+  // =====================================
+  // NAVIGASI HALAMAN
+  // =====================================
 
-    document.getElementById(nama).classList.remove('hidden-page');
+  function tampilkanHalaman(nama) {
+    document.getElementById('homePage')
+      .classList.add('hidden-page');
+
+    document.getElementById('kosakataPage')
+      .classList.add('hidden-page');
+
+    document.getElementById(nama)
+      .classList.remove('hidden-page');
   }
 
   function keHome() {
@@ -317,6 +367,10 @@
     tampilkanHalaman('kosakataPage');
     await muatDaftarBab();
   }
+
+  // =====================================
+  // MEMUAT DAFTAR BAB
+  // =====================================
 
   async function muatDaftarBab() {
     const pilihan = document.getElementById('pilihBab');
@@ -363,6 +417,10 @@
     }
   }
 
+  // =====================================
+  // MEMUAT KOSAKATA
+  // =====================================
+
   async function muatKosakata() {
     const bab = document.getElementById('pilihBab').value;
 
@@ -398,6 +456,10 @@
         'Gagal memuat kosakata: ' + error.message;
     }
   }
+
+  // =====================================
+  // PENCARIAN KOSAKATA
+  // =====================================
 
   async function cariData() {
     const kata = document.getElementById('kataKunci').value.trim();
@@ -436,155 +498,104 @@
     }
   }
 
-  
+  // =====================================
+  // MENAMPILKAN KOSAKATA
+  // =====================================
 
-function tampilkanKosakata(data) {
-  const wadah = document.getElementById('daftarKosakata');
-  const status = document.getElementById('status');
+  function tampilkanKosakata(data) {
+    const wadah = document.getElementById('daftarKosakata');
+    const status = document.getElementById('status');
 
-  wadah.innerHTML = '';
+    wadah.innerHTML = '';
 
-  // Hapus tombol pengaturan sebelumnya jika ada
-  const parent = wadah.parentElement;
-  const tombolLama = document.getElementById('tombolSemuaArti');
+    if (!data.length) {
+      status.textContent = 'Kosakata tidak ditemukan.';
+      return;
+    }
 
-  if (tombolLama) {
-    tombolLama.remove();
+    status.textContent = 'Ditemukan ' + data.length + ' kosakata.';
+
+    data.forEach(function(item) {
+      const kartu = document.createElement('div');
+      kartu.className = 'vocab-item';
+
+      // Nomor kosakata
+      const nomor = document.createElement('small');
+      nomor.style.color = '#64748b';
+      nomor.textContent = item.no + '. ';
+
+      // Kata bahasa Korea
+      const korea = document.createElement('div');
+      korea.className = 'korean';
+      korea.textContent = item.korea;
+
+      // Arti bahasa Indonesia
+      const arti = document.createElement('div');
+      arti.className = 'meaning';
+      arti.textContent = item.arti;
+      arti.hidden = true;
+
+      // Tombol buka/tutup arti individual
+      const tombolArti = document.createElement('button');
+      tombolArti.type = 'button';
+      tombolArti.className = 'audio-button tombol-arti';
+      tombolArti.textContent = '👁 Lihat Arti';
+
+      tombolArti.onclick = function() {
+        arti.hidden = !arti.hidden;
+
+        tombolArti.textContent = arti.hidden
+          ? '👁 Lihat Arti'
+          : '🙈 Sembunyikan Arti';
+      };
+
+      // Tombol audio
+      const audio = document.createElement('button');
+      audio.type = 'button';
+      audio.className = 'audio-button';
+      audio.textContent = '🔊 Dengarkan';
+
+      audio.onclick = function() {
+        putarSuara(item.korea);
+      };
+
+      kartu.appendChild(nomor);
+      kartu.appendChild(korea);
+      kartu.appendChild(tombolArti);
+      kartu.appendChild(arti);
+      kartu.appendChild(audio);
+
+      wadah.appendChild(kartu);
+    });
   }
 
-  if (!data.length) {
-    status.textContent = 'Kosakata tidak ditemukan.';
-    return;
-  }
+  // =====================================
+  // TAMPILKAN / SEMBUNYIKAN SEMUA ARTI
+  // =====================================
 
-  status.textContent = 'Ditemukan ' + data.length + ' kosakata.';
+  function ubahArti(tampilkan) {
+    const daftarArti = document.querySelectorAll(
+      '#daftarKosakata .meaning'
+    );
 
-  // Tombol tampilkan/sembunyikan semua arti
-  const tombolSemua = document.createElement('button');
-  tombolSemua.id = 'tombolSemuaArti';
-  tombolSemua.className = 'audio-button';
-  tombolSemua.textContent = '👁 Tampilkan Semua Arti';
+    const daftarTombol = document.querySelectorAll(
+      '#daftarKosakata .tombol-arti'
+    );
 
-  const daftarArti = [];
-
-  
-tombolSemua.type = 'button';
-
-tombolSemua.onclick = function() {
-  const tampilkan = tombolSemua.dataset.status !== 'terbuka';
-
-  daftarArti.forEach(function(arti) {
-    arti.hidden = !tampilkan;
-  });
-
-  document.querySelectorAll('.tombol-arti').forEach(function(tombol) {
-    tombol.textContent = tampilkan
-      ? '🙈 Sembunyikan Arti'
-      : '👁 Lihat Arti';
-  });
-
-  tombolSemua.dataset.status = tampilkan ? 'terbuka' : 'tertutup';
-
-  tombolSemua.textContent = tampilkan
-    ? '🙈 Sembunyikan Semua Arti'
-    : '👁 Tampilkan Semua Arti';
-};
-
-
-    daftarArti.forEach(function(arti) {
-      arti.style.display = adaYangTersembunyi ? 'block' : 'none';
+    daftarArti.forEach(function(elemen) {
+      elemen.hidden = !tampilkan;
     });
 
-    document.querySelectorAll('.tombol-arti').forEach(function(tombol) {
-      tombol.textContent = adaYangTersembunyi
+    daftarTombol.forEach(function(tombol) {
+      tombol.textContent = tampilkan
         ? '🙈 Sembunyikan Arti'
         : '👁 Lihat Arti';
     });
-
-    tombolSemua.textContent = adaYangTersembunyi
-      ? '🙈 Sembunyikan Semua Arti'
-      : '👁 Tampilkan Semua Arti';
-  };
-
-  parent.insertBefore(tombolSemua, wadah);
-
-  data.forEach(function(item) {
-    const kartu = document.createElement('div');
-    kartu.className = 'vocab-item';
-
-    const korea = document.createElement('div');
-    korea.className = 'korean';
-    korea.textContent = item.korea;
-
-    const arti = document.createElement('div');
-    arti.className = 'meaning';
-    arti.textContent = item.arti;
-    arti.hidden = true;
-
-    daftarArti.push(arti);
-
-    const tombolArti = document.createElement('button');
-    tombolArti.className = 'audio-button tombol-arti';
-    tombolArti.textContent = '👁 Lihat Arti';
-
-    
-tombolArti.onclick = function() {
-  arti.hidden = !arti.hidden;
-
-  tombolArti.textContent = arti.hidden
-    ? '👁 Lihat Arti'
-    : '🙈 Sembunyikan Arti';
-
-  const semuaTerlihat = daftarArti.every(function(itemArti) {
-    return !itemArti.hidden;
-  });
-
-  tombolSemua.dataset.status = semuaTerlihat ? 'terbuka' : 'tertutup';
-
-  tombolSemua.textContent = semuaTerlihat
-    ? '🙈 Sembunyikan Semua Arti'
-    : '👁 Tampilkan Semua Arti';
-};
-
-
-      const semuaTerlihat = daftarArti.every(function(itemArti) {
-        return itemArti.style.display !== 'none';
-      });
-
-      tombolSemua.textContent = semuaTerlihat
-        ? '🙈 Sembunyikan Semua Arti'
-        : '👁 Tampilkan Semua Arti';
-    };
-
-    const nomor = document.createElement('small');
-    nomor.style.color = '#64748b';
-    nomor.textContent = item.no + '. ';
-
-    const audio = document.createElement('button');
-    audio.className = 'audio-button';
-    audio.textContent = '🔊 Dengarkan';
-
-    audio.onclick = function() {
-      putarSuara(item.korea);
-    };
-
-    kartu.appendChild(nomor);
-    kartu.appendChild(korea);
-    kartu.appendChild(tombolArti);
-    kartu.appendChild(arti);
-    kartu.appendChild(audio);
-
-    wadah.appendChild(kartu);
-  });
-}
-
-
-
-  function ubahArti(tampilkan) {
-    document.querySelectorAll('.meaning').forEach(function(elemen) {
-      elemen.classList.toggle('hidden', !tampilkan);
-    });
   }
+
+  // =====================================
+  // AUDIO PELAFALAN KOREA
+  // =====================================
 
   function putarSuara(teks) {
     if (!('speechSynthesis' in window)) {
@@ -601,6 +612,10 @@ tombolArti.onclick = function() {
     window.speechSynthesis.speak(suara);
   }
 
+  // =====================================
+  // PENCARIAN DENGAN TOMBOL ENTER
+  // =====================================
+
   document.getElementById('kataKunci')
     .addEventListener('keydown', function(event) {
       if (event.key === 'Enter') {
@@ -608,7 +623,10 @@ tombolArti.onclick = function() {
       }
     });
 
-  // Mengaktifkan Service Worker IKC
+  // =====================================
+  // SERVICE WORKER PWA
+  // =====================================
+
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
       navigator.serviceWorker.register('./service-worker.js')
