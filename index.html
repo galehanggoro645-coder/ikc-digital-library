@@ -273,7 +273,62 @@ footer {
   visibility: hidden;
   pointer-events: none;
 }
-   
+   /* LOGIN IKC */
+#loginPage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 65vh;
+  padding: 24px 16px;
+}
+
+#loginPage.hidden-page {
+  display: none;
+}
+
+#loginPage .card {
+  width: 100%;
+  max-width: 430px;
+  padding: 30px 24px;
+  text-align: center;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #173e67, #101d35);
+  border: 1px solid rgba(255,255,255,0.12);
+  box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+}
+
+#loginPage h2 {
+  color: #ffffff;
+  margin-bottom: 12px;
+}
+
+#loginPage p {
+  color: #cbd8e8;
+  line-height: 1.6;
+}
+
+#tokenLogin {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px;
+  margin: 18px 0 12px;
+  border-radius: 10px;
+  border: 1px solid #41658b;
+  background: #0c1b2e;
+  color: #ffffff;
+  font-size: 16px;
+}
+
+#loginPage button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(100deg, #1677d2, #36a2ef);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
 </style>
 </head>
 
@@ -283,12 +338,37 @@ footer {
 <header>
   <h1>IKC DIGITAL LIBRARY</h1>
   <p>Independent Korean Class</p>
+
+  <button
+    id="logoutButton"
+    type="button"
+    onclick="logoutIKC()"
+    style="display:none;"
+  >
+    KELUAR
+  </button>
 </header>
 
 <main>
+<section id="loginPage">
+  <div class="card">
+    <h2>SELAMAT DATANG DI IKC</h2>
+    <p>Silakan masukkan token akses untuk membuka Digital Library.</p>
 
+    <input
+      type="text"
+      id="tokenLogin"
+      placeholder="Masukkan token akses IKC"
+      autocomplete="off"
+    >
+
+    <button onclick="loginIKC()">MASUK KE PERPUSTAKAAN</button>
+
+    <p id="pesanLogin"></p>
+  </div>
+</section>
   <!-- HALAMAN HOME -->
-  <section id="homePage" class="card">
+  <section id="homePage" class="hidden-page">
     <h2>Selamat Datang!</h2>
     <p>Platform pembelajaran bahasa Korea Independent Korean Class.</p>
 
@@ -438,6 +518,15 @@ footer {
 </footer>
 
 <script>
+// =====================================
+// AUTENTIKASI IKC DIGITAL LIBRARY
+// =====================================
+
+const IKC_AUTH_URL =
+  'https://ikc-api.galehanggoro645.workers.dev';
+
+let sesiIKC = null;
+let statusLoginIKC = false;
   const API_URL =
     'https://script.google.com/macros/s/AKfycbxPFPZcNoVwddUmJYFPoyzTDSnh8U9pobzbcCtTqYI1KiuCuOoADdGKELUoV1v5MPMd6g/exec';
 
@@ -1052,6 +1141,180 @@ function tampilkanKosakata(data) {
         });
     });
   }
+// =====================================
+// IDENTITAS PERANGKAT IKC
+// =====================================
+
+function dapatkanDeviceIDIKC() {
+  let deviceID = localStorage.getItem('IKC_DEVICE_ID');
+
+  if (!deviceID) {
+    deviceID = (
+      window.crypto && crypto.randomUUID
+        ? crypto.randomUUID()
+        : 'ikc-' + Date.now() + '-' +
+          Math.random().toString(36).substring(2)
+    );
+
+    localStorage.setItem('IKC_DEVICE_ID', deviceID);
+  }
+
+  return deviceID;
+}
+// =====================================
+// KOMUNIKASI AUTENTIKASI IKC
+// =====================================
+
+async function kirimAuthIKC(data) {
+  const response = await fetch(IKC_AUTH_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(data)
+  });
+
+  if (!response.ok) {
+    throw new Error('Koneksi autentikasi gagal. Silakan coba lagi.');
+  }
+
+  return await response.json();
+}
+// =====================================
+// LOGIN PESERTA IKC
+// =====================================
+
+async function loginIKC() {
+  const input = document.getElementById('tokenLogin');
+  const pesan = document.getElementById('pesanLogin');
+  const tombol = document.querySelector('#loginPage button');
+
+  const token = input.value.trim().toUpperCase();
+
+  if (!token) {
+    pesan.textContent = 'Silakan masukkan token akses.';
+    return;
+  }
+
+  tombol.disabled = true;
+  tombol.textContent = 'MEMERIKSA TOKEN...';
+  pesan.textContent = '';
+
+  try {
+    const hasil = await kirimAuthIKC({
+      aksi: 'LOGIN',
+      token: token,
+      deviceID: dapatkanDeviceIDIKC(),
+      namaPerangkat: navigator.userAgent
+    });
+
+    if (!hasil.valid || !hasil.idSesi) {
+      throw new Error(hasil.pesan || 'Token tidak valid.');
+    }
+
+    sesiIKC = hasil.idSesi;
+    sessionStorage.setItem('IKC_SESI', sesiIKC);
+    statusLoginIKC = true;
+
+document.getElementById('logoutButton').style.display = 'inline-block';
+
+    document.getElementById('loginPage')
+      .classList.add('hidden-page');
+
+    document.getElementById('homePage')
+      .classList.remove('hidden-page');
+
+    pesan.textContent = '';
+
+  } catch (error) {
+    pesan.textContent = error.message;
+  } finally {
+    tombol.disabled = false;
+    tombol.textContent = 'MASUK KE PERPUSTAKAAN';
+  }
+}
+// =====================================
+// PEMERIKSAAN SESI IKC
+// =====================================
+
+async function periksaSesiIKC() {
+  const idSesi = sessionStorage.getItem('IKC_SESI');
+
+  if (!idSesi) {
+    return;
+  }
+
+  try {
+    const hasil = await kirimAuthIKC({
+      aksi: 'PERIKSA_SESI',
+      idSesi: idSesi,
+      deviceID: dapatkanDeviceIDIKC()
+    });
+
+    if (hasil.valid) {
+document.getElementById('logoutButton').style.display = 'inline-block';
+      sesiIKC = idSesi;
+      statusLoginIKC = true;
+
+      document.getElementById('loginPage')
+        .classList.add('hidden-page');
+
+      document.getElementById('homePage')
+        .classList.remove('hidden-page');
+
+    } else {
+      sessionStorage.removeItem('IKC_SESI');
+      sesiIKC = null;
+      statusLoginIKC = false;
+    }
+
+  } catch (error) {
+    console.error('Pemeriksaan sesi gagal:', error);
+  }
+}
+// =====================================
+// LOGOUT PESERTA IKC
+// =====================================
+
+async function logoutIKC() {
+  if (!sesiIKC) return;
+
+  try {
+    await kirimAuthIKC({
+      aksi: 'LOGOUT',
+      idSesi: sesiIKC,
+      deviceID: dapatkanDeviceIDIKC()
+    });
+  } catch (error) {
+    console.error('Logout gagal:', error);
+  }
+
+  sessionStorage.removeItem('IKC_SESI');
+
+  sesiIKC = null;
+  statusLoginIKC = false;
+
+document.getElementById('logoutButton').style.display = 'none';
+
+  document.getElementById('homePage')
+    .classList.add('hidden-page');
+
+  document.getElementById('kosakataPage')
+    .classList.add('hidden-page');
+
+  document.getElementById('tataBahasaPage')
+    .classList.add('hidden-page');
+
+  document.getElementById('loginPage')
+    .classList.remove('hidden-page');
+}
+// =====================================
+// PEMERIKSAAN LOGIN SAAT IKC DIBUKA
+// =====================================
+
+window.addEventListener('load', function() {
+  periksaSesiIKC();
+});
 </script>
 
 </body>
