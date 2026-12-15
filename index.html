@@ -372,6 +372,16 @@ footer {
     <h2>Selamat Datang!</h2>
     <p>Platform pembelajaran bahasa Korea Independent Korean Class.</p>
 
+<div class="card" id="pengumumanIKC">
+
+  <h3>📢 Pengumuman IKC</h3>
+
+  <div id="daftarPengumuman">
+    <p>Memuat pengumuman...</p>
+  </div>
+
+</div>
+
     <button
       type="button"
       class="primary menu-button"
@@ -1224,6 +1234,8 @@ document.getElementById('logoutButton').style.display = 'inline-block';
     document.getElementById('homePage')
       .classList.remove('hidden-page');
 
+muatPengumumanIKC();
+
     pesan.textContent = '';
 
   } catch (error) {
@@ -1311,6 +1323,40 @@ document.getElementById('logoutButton').style.display = 'none';
 // =====================================
 // PEMERIKSAAN LOGIN SAAT IKC DIBUKA
 // =====================================
+
+// =====================================
+// MEMUAT PENGUMUMAN IKC
+// =====================================
+
+async function muatPengumumanIKC() {
+  const wadah = document.getElementById('daftarPengumuman');
+
+  if (!wadah) return;
+
+  try {
+    const hasil = await panggilAPI({
+      api: 'kosakata',
+      aksi: 'pengumuman'
+    });
+
+    if (!Array.isArray(hasil) || hasil.length === 0) {
+      wadah.innerHTML = '<p>Belum ada pengumuman terbaru.</p>';
+      return;
+    }
+
+    wadah.innerHTML = hasil.map(item => `
+      <div class="item-pengumuman">
+        <h4>${item.judul}</h4>
+        <p>${item.isi}</p>
+        <small>${item.tanggal || ''} ${item.waktu || ''}</small>
+      </div>
+    `).join('');
+
+  } catch (error) {
+    wadah.innerHTML = '<p>Pengumuman belum dapat dimuat.</p>';
+    console.error(error);
+  }
+}
 
 window.addEventListener('load', function() {
   periksaSesiIKC();
