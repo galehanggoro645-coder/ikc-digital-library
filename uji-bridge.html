@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uji Bridge IKC</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0b1730;
+      color: white;
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    button {
+      padding: 14px 25px;
+      border: none;
+      border-radius: 10px;
+      background: #2878df;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    #status {
+      margin-top: 25px;
+      padding: 18px;
+      background: #172b4d;
+      border-radius: 10px;
+    }
+
+    iframe {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h2>IKC Bridge Test</h2>
+  <p>Pengujian komunikasi aplikasi IKC.</p>
+
+  <iframe
+    id="bridgeFrame"
+    src="https://script.google.com/macros/s/AKfycbydh4mgvXnnxFeESoba7IMuDxFEY8VgEL97HGLOrOKXXgQTUaK5rKKpLZUzH9QvETyFqQ/exec?page=bridge">
+  </iframe>
+
+  <button onclick="ujiBridge()">UJI KONEKSI BRIDGE</button>
+
+  <div id="status">Belum diuji.</div>
+
+  <script>
+    const iframe = document.getElementById('bridgeFrame');
+    const status = document.getElementById('status');
+
+    function ujiBridge() {
+      const idUji = 'IKC_TEST_' + Date.now();
+
+      status.textContent = 'Mengirim pesan ke Bridge...';
+
+      function terimaPesan(event) {
+        if (event.source !== iframe.contentWindow) return;
+
+        const data = event.data || {};
+
+        if (data.id !== idUji) return;
+
+        window.removeEventListener('message', terimaPesan);
+
+        if (data.aksi === 'PONG') {
+          status.textContent =
+            'BERHASIL! Bridge dapat menerima dan mengirim pesan.';
+        }
+      }
+
+      window.addEventListener('message', terimaPesan);
+
+      iframe.contentWindow.postMessage({
+        id: idUji,
+        aksi: 'PING'
+      }, '*');
+
+      setTimeout(function() {
+        window.removeEventListener('message', terimaPesan);
+
+        if (status.textContent === 'Mengirim pesan ke Bridge...') {
+          status.textContent =
+            'BELUM BERHASIL. Bridge tidak memberikan balasan.';
+        }
+      }, 10000);
+    }
+  </script>
+
+</body>
+</html>
