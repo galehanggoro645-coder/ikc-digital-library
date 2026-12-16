@@ -1223,7 +1223,7 @@ async function loginIKC() {
     }
 
     sesiIKC = hasil.idSesi;
-    sessionStorage.setItem('IKC_SESI', sesiIKC);
+    localStorage.setItem('IKC_SESI', sesiIKC);
     statusLoginIKC = true;
 
 document.getElementById('logoutButton').style.display = 'inline-block';
@@ -1250,7 +1250,7 @@ muatPengumumanIKC();
 // =====================================
 
 async function periksaSesiIKC() {
-  const idSesi = sessionStorage.getItem('IKC_SESI');
+  const idSesi = localStorage.getItem('IKC_SESI');
 
   if (!idSesi) {
     return;
@@ -1277,7 +1277,7 @@ document.getElementById('logoutButton').style.display = 'inline-block';
 muatPengumumanIKC();
 
     } else {
-      sessionStorage.removeItem('IKC_SESI');
+      localStorage.removeItem('IKC_SESI');
       sesiIKC = null;
       statusLoginIKC = false;
     }
@@ -1303,7 +1303,7 @@ async function logoutIKC() {
     console.error('Logout gagal:', error);
   }
 
-  sessionStorage.removeItem('IKC_SESI');
+  localStorage.removeItem('IKC_SESI');
 
   sesiIKC = null;
   statusLoginIKC = false;
