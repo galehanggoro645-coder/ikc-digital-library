@@ -1003,6 +1003,226 @@ footer {
     font-size: 14px;
   }
 }
+
+
+/* =====================================
+   IKC VOCABULARY - PREMIUM REDESIGN
+===================================== */
+
+/* Header Kosakata */
+#kosakataPage .vocab-header {
+  background: linear-gradient(135deg, #102E54, #285A91);
+  color: white;
+  padding: 24px 21px;
+  border-radius: 21px;
+  margin-bottom: 20px;
+  box-shadow: 0 9px 24px rgba(25,61,107,0.14);
+}
+
+#kosakataPage .vocab-back {
+  background: rgba(255,255,255,0.13);
+  color: white;
+  border: 1px solid rgba(255,255,255,0.2);
+  padding: 10px 16px;
+  margin-bottom: 23px;
+}
+
+#kosakataPage .vocab-heading {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+#kosakataPage .vocab-heading-icon {
+  width: 55px;
+  height: 55px;
+  flex: 0 0 55px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.15);
+  color: white;
+  font-size: 26px;
+  font-weight: bold;
+}
+
+#kosakataPage .vocab-eyebrow {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 1.7px;
+  color: #BBD7F4;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+#kosakataPage .vocab-heading h2 {
+  color: white;
+  font-size: 23px;
+  margin: 0;
+}
+
+#kosakataPage .vocab-heading p {
+  color: #DCEBFA;
+  font-size: 12px;
+  margin: 7px 0 0;
+  line-height: 1.5;
+}
+
+/* Panel kontrol */
+#kosakataPage .vocab-control-card {
+  border-radius: 19px;
+  padding: 21px;
+  box-shadow: 0 7px 23px rgba(25,61,107,0.055);
+}
+
+#kosakataPage .vocab-section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+
+#kosakataPage .vocab-section-icon {
+  width: 43px;
+  height: 43px;
+  flex: 0 0 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  background: #EAF2FC;
+  font-size: 19px;
+}
+
+#kosakataPage .vocab-section-title h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #193D6B;
+}
+
+#kosakataPage .vocab-section-title p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #8292A6;
+}
+
+#kosakataPage .vocab-control-card label {
+  font-size: 13px;
+  margin-top: 17px;
+  color: #526982;
+}
+
+#kosakataPage .vocab-control-card .field {
+  min-height: 49px;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+#kosakataPage .vocab-control-card .chapter-title {
+  font-size: 17px;
+  margin: 17px 0;
+}
+
+#kosakataPage .vocab-divider {
+  height: 1px;
+  background: #E8EEF5;
+  margin: 23px 0;
+}
+
+/* Tombol pencarian */
+#kosakataPage .vocab-action-primary {
+  margin-top: 19px;
+}
+
+#kosakataPage .vocab-action-primary button,
+#kosakataPage .vocab-show-chapter {
+  width: 100%;
+  min-height: 49px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#kosakataPage .vocab-show-chapter {
+  margin-top: 10px;
+}
+
+/* Pengaturan arti */
+#kosakataPage .vocab-meaning-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 13px;
+}
+
+#kosakataPage .vocab-meaning-heading strong {
+  color: #193D6B;
+  font-size: 14px;
+}
+
+#kosakataPage .vocab-meaning-heading small {
+  color: #8292A6;
+  font-size: 12px;
+}
+
+#kosakataPage .vocab-meaning-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+#kosakataPage .vocab-meaning-actions button {
+  width: 100%;
+  min-height: 45px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Daftar kosakata */
+#kosakataPage .vocab-list-card {
+  border-radius: 19px;
+  padding: 20px;
+  margin-top: 18px;
+  box-shadow: 0 7px 23px rgba(25,61,107,0.055);
+}
+
+#kosakataPage .vocab-page-footer {
+  text-align: center;
+  color: #91A0B2;
+  font-size: 11px;
+  padding: 24px 0 10px;
+}
+
+/* Penyesuaian HP */
+@media (max-width: 600px) {
+  #kosakataPage .vocab-header {
+    padding: 21px 17px;
+    border-radius: 18px;
+  }
+
+  #kosakataPage .vocab-heading {
+    gap: 12px;
+  }
+
+  #kosakataPage .vocab-heading-icon {
+    width: 47px;
+    height: 47px;
+    flex-basis: 47px;
+    font-size: 23px;
+  }
+
+  #kosakataPage .vocab-heading h2 {
+    font-size: 20px;
+  }
+
+  #kosakataPage .vocab-control-card {
+    padding: 17px;
+  }
+
+  #kosakataPage .vocab-list-card {
+    padding: 17px;
+  }
+}
     
     
 </style>
@@ -1169,90 +1389,139 @@ footer {
 
 
   <!-- HALAMAN KOSAKATA -->
-  <section id="kosakataPage" class="hidden-page">
 
-    <div class="card">
+<section id="kosakataPage" class="hidden-page">
+
+  <!-- HEADER KOSAKATA -->
+  <div class="vocab-header">
+    <button
+      type="button"
+      class="secondary vocab-back"
+      onclick="keHome()"
+    >
+      ← Kembali
+    </button>
+
+    <div class="vocab-heading">
+      <span class="vocab-heading-icon">가</span>
+      <div>
+        <span class="vocab-eyebrow">IKC LEARNING LIBRARY</span>
+        <h2>Kosakata Textbook</h2>
+        <p>Perluas penguasaan kosakata bahasa Korea.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL PENCARIAN -->
+  <div class="card vocab-control-card">
+
+    <div class="vocab-section-title">
+      <span class="vocab-section-icon">📚</span>
+      <div>
+        <h3>Pilih Materi</h3>
+        <p>Tentukan bab yang ingin kamu pelajari.</p>
+      </div>
+    </div>
+
+    <label for="pilihBab">Pilih Bab</label>
+    <select
+      id="pilihBab"
+      class="field"
+      onchange="muatKosakata()"
+    >
+      <option value="">Memuat daftar bab...</option>
+    </select>
+
+    <p id="judulBab" class="chapter-title"></p>
+
+    <div class="vocab-divider"></div>
+
+    <div class="vocab-section-title">
+      <span class="vocab-section-icon">🔎</span>
+      <div>
+        <h3>Pencarian Kosakata</h3>
+        <p>Temukan kata Korea atau artinya.</p>
+      </div>
+    </div>
+
+    <label for="kataKunci">Kata kunci</label>
+    <input
+      id="kataKunci"
+      class="field"
+      type="search"
+      placeholder="Masukkan kata Korea atau artinya..."
+    >
+
+    <label for="modePencarian">Wilayah pencarian</label>
+    <select id="modePencarian" class="field">
+      <option value="bab">Bab ini</option>
+      <option value="semua">Semua bab</option>
+    </select>
+
+    <div class="vocab-action-primary">
+      <button
+        type="button"
+        class="primary"
+        onclick="cariData()"
+      >
+        🔍 Cari Kosakata
+      </button>
+    </div>
+
+    <button
+      type="button"
+      class="secondary vocab-show-chapter"
+      onclick="muatKosakata()"
+    >
+      Tampilkan Semua Kosakata Bab
+    </button>
+
+    <div class="vocab-divider"></div>
+
+    <div class="vocab-meaning-heading">
+      <strong>Pengaturan Arti</strong>
+      <small>Atur tampilan terjemahan kosakata.</small>
+    </div>
+
+    <div class="vocab-meaning-actions">
+
       <button
         type="button"
         class="secondary"
-        onclick="keHome()"
+        onclick="ubahArti(true)"
       >
-        ← Kembali
+        👁 Tampilkan Semua Arti
       </button>
 
-      <h2 style="margin-top:18px;">📘 Kosakata Textbook</h2>
-
-      <label for="pilihBab">Pilih Bab</label>
-      <select
-        id="pilihBab"
-        class="field"
-        onchange="muatKosakata()"
+      <button
+        type="button"
+        class="secondary"
+        onclick="ubahArti(false)"
       >
-        <option value="">Memuat daftar bab...</option>
-      </select>
+        🙈 Sembunyikan Semua Arti
+      </button>
 
-      <p id="judulBab" class="chapter-title"></p>
-
-      <label for="kataKunci">Cari kosakata</label>
-      <input
-        id="kataKunci"
-        class="field"
-        type="search"
-        placeholder="Masukkan kata Korea atau artinya..."
-      >
-
-      <label for="modePencarian">Wilayah pencarian</label>
-      <select id="modePencarian" class="field">
-        <option value="bab">Bab ini</option>
-        <option value="semua">Semua bab</option>
-      </select>
-
-      <div class="toolbar">
-        <button
-          type="button"
-          class="primary"
-          onclick="cariData()"
-        >
-          🔍 Cari
-        </button>
-
-        <button
-          type="button"
-          class="secondary"
-          onclick="muatKosakata()"
-        >
-          Tampilkan Bab
-        </button>
-      </div>
-
-      <div class="toolbar">
-        <button
-          type="button"
-          class="secondary"
-          onclick="ubahArti(true)"
-        >
-          👁 Tampilkan Semua Arti
-        </button>
-
-        <button
-          type="button"
-          class="secondary"
-          onclick="ubahArti(false)"
-        >
-          🙈 Sembunyikan Semua Arti
-        </button>
-      </div>
     </div>
 
-    <div class="card">
-      <div id="status" class="status">
-        Silakan pilih bab.
-      </div>
+  </div>
 
-      <div id="daftarKosakata"></div>
+  <!-- DAFTAR KOSAKATA -->
+  <div class="card vocab-list-card">
+
+    <div id="status" class="status">
+      Silakan pilih bab.
     </div>
 
-  </section>
+    <div id="daftarKosakata"></div>
+
+  </div>
+
+  <div class="vocab-page-footer">
+    Independent Korean Class · Vocabulary Learning
+  </div>
+
+</section>
+
   <!-- HALAMAN TATA BAHASA -->
   <section id="tataBahasaPage" class="hidden-page">
 
