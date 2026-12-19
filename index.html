@@ -1101,7 +1101,8 @@ let statusLoginIKC = false;
   // NAVIGASI HALAMAN
   // =====================================
 
- function tampilkanHalaman(nama) {
+
+function tampilkanHalaman(nama) {
   const daftarHalaman = [
     'homePage',
     'kosakataPage',
@@ -1114,18 +1115,17 @@ let statusLoginIKC = false;
       .classList.add('hidden-page');
   });
 
-  document.getElementById(nama)
-    .classList.remove('hidden-page');
+  const halaman = document.getElementById(nama);
+
+  if (!halaman) return;
+
+  halaman.classList.remove('hidden-page');
+
+  // Simpan halaman terakhir yang dibuka
+  sessionStorage.setItem('IKC_HALAMAN_AKTIF', nama);
 }
-
-  function keHome() {
-    tampilkanHalaman('homePage');
-  }
-
-  async function bukaKosakata() {
-    tampilkanHalaman('kosakataPage');
-    await muatDaftarBab();
-  }
+  
+ 
   // =====================================
 // TATA BAHASA
 // =====================================
