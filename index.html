@@ -1223,6 +1223,21 @@ footer {
     padding: 17px;
   }
 }
+
+/* Label sumber bab pada hasil pencarian */
+#kosakataPage .vocab-source-bab {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin-top: 7px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: #EAF2FC;
+  color: #285A91;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+}
     
     
 </style>
@@ -2775,7 +2790,6 @@ async function muatKosakata() {
   // MENAMPILKAN KOSAKATA
   // =====================================
 
- 
 function tampilkanKosakata(data) {
   const wadah = document.getElementById('daftarKosakata');
   const status = document.getElementById('status');
@@ -2793,7 +2807,7 @@ function tampilkanKosakata(data) {
     const kartu = document.createElement('div');
     kartu.className = 'vocab-item';
 
-    // Baris utama: nomor, kosakata, dan tombol
+    // Baris utama
     const barisUtama = document.createElement('div');
     barisUtama.style.display = 'flex';
     barisUtama.style.alignItems = 'center';
@@ -2815,21 +2829,29 @@ function tampilkanKosakata(data) {
     bagianKata.appendChild(nomor);
     bagianKata.appendChild(korea);
 
-    // Kelompok tombol di sebelah kanan
+    // Label sumber bab
+    const sumberBab = document.createElement('div');
+    sumberBab.className = 'vocab-source-bab';
+    sumberBab.textContent = 'BAB ' +
+      String(item.bab).padStart(2, '0');
+
+    bagianKata.appendChild(sumberBab);
+
+    // Kelompok tombol
     const kelompokTombol = document.createElement('div');
     kelompokTombol.style.display = 'flex';
     kelompokTombol.style.alignItems = 'center';
     kelompokTombol.style.gap = '6px';
     kelompokTombol.style.flexShrink = '0';
 
-    // Arti di bawah kosakata Korea
+    // Arti
     const arti = document.createElement('div');
     arti.className = 'meaning';
     arti.textContent = item.arti;
     arti.hidden = true;
     arti.style.marginTop = '10px';
 
-    // Tombol lihat/sembunyikan arti
+    // Tombol arti
     const tombolArti = document.createElement('button');
     tombolArti.type = 'button';
     tombolArti.className = 'audio-button tombol-arti';
