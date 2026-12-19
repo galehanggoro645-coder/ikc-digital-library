@@ -2440,10 +2440,9 @@ document.getElementById('logoutButton').style.display = 'inline-block';
       document.getElementById('loginPage')
         .classList.add('hidden-page');
 
-      document.getElementById('homePage')
-        .classList.remove('hidden-page');
+      muatPengumumanIKC();
 
-muatPengumumanIKC();
+await bukaHalamanTerakhirIKC();
 
     } else {
       localStorage.removeItem('IKC_SESI');
