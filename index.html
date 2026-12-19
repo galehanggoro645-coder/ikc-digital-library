@@ -729,7 +729,7 @@ footer {
 </header>
 
 <main>
-<section id="loginPage">
+<section id="loginPage" class="hidden-page">
   <div class="card">
     <h2>SELAMAT DATANG DI IKC</h2>
     <p>Silakan masukkan token akses untuk membuka Digital Library.</p>
@@ -2427,13 +2427,13 @@ muatPengumumanIKC();
 async function periksaSesiIKC() {
   const idSesi = localStorage.getItem('IKC_SESI');
 
-  if (!idSesi) {
+ if (!idSesi) {
   document.getElementById('loginPage')
-    .style.display = 'block';
+    .classList.remove('hidden-page');
 
   return;
 }
-
+  
   try {
     const hasil = await kirimAuthIKC({
       aksi: 'PERIKSA_SESI',
@@ -2453,13 +2453,13 @@ document.getElementById('logoutButton').style.display = 'inline-block';
 
 await bukaHalamanTerakhirIKC();
 
-    } else {
+   } else {
   localStorage.removeItem('IKC_SESI');
   sesiIKC = null;
   statusLoginIKC = false;
 
   document.getElementById('loginPage')
-    .style.display = 'block';
+    .classList.remove('hidden-page');
 }
 
   } catch (error) {
