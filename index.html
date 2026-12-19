@@ -212,9 +212,12 @@ label {
 }
 
 .hidden-page {
-  display: none;
+  display: none !important;
 }
 
+#loginPage {
+  display: none;
+}
 .chapter-title {
   font-weight: bold;
   color: #193D6B;
@@ -2397,11 +2400,14 @@ async function loginIKC() {
 
 document.getElementById('logoutButton').style.display = 'inline-block';
 
-    document.getElementById('loginPage')
-      .classList.add('hidden-page');
+   document.getElementById('loginPage')
+  .style.display = 'none';
 
-    document.getElementById('homePage')
-      .classList.remove('hidden-page');
+document.getElementById('loginPage')
+  .classList.add('hidden-page');
+
+document.getElementById('homePage')
+  .classList.remove('hidden-page');
 
 muatPengumumanIKC();
 
@@ -2445,10 +2451,13 @@ document.getElementById('logoutButton').style.display = 'inline-block';
 await bukaHalamanTerakhirIKC();
 
     } else {
-      localStorage.removeItem('IKC_SESI');
-      sesiIKC = null;
-      statusLoginIKC = false;
-    }
+  localStorage.removeItem('IKC_SESI');
+  sesiIKC = null;
+  statusLoginIKC = false;
+
+  document.getElementById('loginPage')
+    .style.display = 'block';
+}
 
   } catch (error) {
     console.error('Pemeriksaan sesi gagal:', error);
@@ -2488,7 +2497,10 @@ document.getElementById('logoutButton').style.display = 'none';
     .classList.add('hidden-page');
 
   document.getElementById('loginPage')
-    .classList.remove('hidden-page');
+  .style.display = 'block';
+
+document.getElementById('loginPage')
+  .classList.remove('hidden-page');
 }
 // =====================================
 // PEMERIKSAAN LOGIN SAAT IKC DIBUKA
