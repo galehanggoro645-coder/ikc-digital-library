@@ -673,6 +673,111 @@ footer {
   padding: 15px;
   margin: 15px 0;
 }
+
+
+/* =================================
+   IKC DIGITAL LIBRARY - HOME REDESIGN
+================================= */
+
+#homePage {
+  padding-bottom: 35px;
+}
+
+/* Judul sambutan */
+#homePage > h2 {
+  font-size: 29px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+  margin: 12px 0 10px;
+  color: #15365F;
+}
+
+/* Deskripsi sambutan */
+#homePage > p {
+  font-size: 16px;
+  line-height: 1.7;
+  color: #687D96;
+  margin: 0 0 25px;
+}
+
+/* Kartu pengumuman */
+#homePage #pengumumanIKC {
+  border-radius: 20px;
+  padding: 22px;
+  margin-bottom: 25px;
+  background: #FFFFFF;
+  border: 1px solid #E1EAF4;
+  box-shadow: 0 8px 28px rgba(25, 61, 107, 0.07);
+}
+
+/* Judul pengumuman */
+#homePage #pengumumanIKC > h3 {
+  font-size: 19px;
+  font-weight: 750;
+  margin: 0 0 18px;
+  color: #193D6B;
+}
+
+/* Kartu pengumuman individual */
+#homePage .item-pengumuman {
+  background: #F5F8FD;
+  border: 1px solid #E5ECF5;
+  border-radius: 14px;
+  padding: 16px;
+  margin: 12px 0;
+}
+
+/* Menu pembelajaran */
+#homePage .menu-button {
+  min-height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 20px;
+  margin-top: 13px;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 17px;
+  background: linear-gradient(120deg, #15365F, #285A91);
+  color: #FFFFFF;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: 0.1px;
+  box-shadow: 0 6px 16px rgba(25, 61, 107, 0.13);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#homePage .menu-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(25, 61, 107, 0.18);
+}
+
+#homePage .menu-button:active {
+  transform: scale(0.98);
+}
+
+/* Penyesuaian layar HP */
+@media (max-width: 600px) {
+  #homePage > h2 {
+    font-size: 26px;
+  }
+
+  #homePage > p {
+    font-size: 15px;
+  }
+
+  #homePage #pengumumanIKC {
+    padding: 17px;
+    border-radius: 17px;
+  }
+
+  #homePage .menu-button {
+    min-height: 76px;
+    font-size: 16px;
+    padding: 18px;
+  }
+}
+    
     
 </style>
   
