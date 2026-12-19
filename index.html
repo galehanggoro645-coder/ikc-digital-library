@@ -710,7 +710,15 @@ let statusLoginIKC = false;
 
 let dataTataBahasa = [];
 let dataSemuaTataBahasa = [];
-  let dataBabLatihanSoal = [];
+let dataBabLatihanSoal = [];
+
+let dataSoalLatihan = [];
+let jenisLatihanAktif = '';
+let babLatihanAktif = '';
+let indeksSoalAktif = 0;
+let jawabanPeserta = {};
+let waktuMulaiLatihan = null;
+let timerLatihan = null;
 
 async function bukaTataBahasa() {
   tampilkanHalaman('tataBahasaPage');
