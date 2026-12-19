@@ -1382,14 +1382,33 @@ function tampilkanSoalAktif() {
         konten.appendChild(gambar);
       }
 
-      if (String(media.jenis).toUpperCase() === 'AUDIO') {
-        const audio = document.createElement('audio');
-        audio.controls = true;
-        audio.src = media.urlFile;
-        audio.style.width = '100%';
-        audio.style.margin = '15px 0';
-        konten.appendChild(audio);
-      }
+      
+if (String(media.jenis).toUpperCase() === 'AUDIO') {
+  const cocok = String(media.urlFile).match(
+    /(?:[?&]id=|\/d\/)([a-zA-Z0-9_-]+)/
+  );
+
+  if (!cocok) {
+    console.error('ID audio tidak ditemukan:', media.urlFile);
+    return;
+  }
+
+  const pemutar = document.createElement('iframe');
+
+  pemutar.src =
+    IKC_AUDIO_STREAM_URL +
+    '?id=' + encodeURIComponent(cocok[1]);
+
+  pemutar.title = 'Pemutar Audio Listening IKC';
+  pemutar.style.width = '100%';
+  pemutar.style.height = '75px';
+  pemutar.style.border = 'none';
+  pemutar.style.margin = '10px 0';
+  pemutar.setAttribute('allow', 'autoplay');
+
+  konten.appendChild(pemutar);
+}
+
     });
   }
 
