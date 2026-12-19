@@ -2463,8 +2463,16 @@ await bukaHalamanTerakhirIKC();
 }
 
   } catch (error) {
-    console.error('Pemeriksaan sesi gagal:', error);
-  }
+  console.error('Pemeriksaan sesi gagal:', error);
+
+  sesiIKC = null;
+  statusLoginIKC = false;
+
+  document.getElementById('loginPage')
+    .classList.remove('hidden-page');
+
+  alert('Tidak dapat memeriksa sesi login. Periksa koneksi internet dan silakan coba kembali.');
+}
 }
 // =====================================
 // LOGOUT PESERTA IKC
