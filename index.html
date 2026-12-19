@@ -1732,9 +1732,8 @@ async function selesaikanLatihan() {
     });
 
     // Pindah dari halaman soal ke halaman hasil
-    document.getElementById('areaKerjaSoal').style.display = 'none';
-    document.getElementById('hasilLatihanSoal').style.display = 'none';
-
+document.getElementById('areaKerjaSoal').style.display = 'none';
+document.getElementById('hasilLatihanSoal').style.display = 'block';
   } catch (error) {
     alert('Gagal menyelesaikan latihan: ' + error.message);
   } finally {
