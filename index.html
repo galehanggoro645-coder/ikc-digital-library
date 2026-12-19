@@ -508,6 +508,12 @@ footer {
   border-color: #285A91;
 }
 
+.nomor-soal.nomor-ditandai {
+  background: #FFF3CD;
+  border: 2px solid #E0A800;
+  color: #856404;
+}    
+
 .navigasi-latihan {
   display: flex;
   gap: 10px;
@@ -1190,6 +1196,17 @@ function tampilkanSoalAktif() {
   const total = dataSoalLatihan.length;
   const nomor = indeksSoalAktif + 1;
 
+    // Sinkronisasi tombol tandai soal
+  const tombolTandai = document.getElementById('tombolTandaiSoal');
+
+  if (soalDitandai[soal.idSoal]) {
+    tombolTandai.textContent = '★ Ditandai untuk Ditinjau';
+    tombolTandai.classList.add('terpilih');
+  } else {
+    tombolTandai.textContent = '☆ Tandai untuk Ditinjau';
+    tombolTandai.classList.remove('terpilih');
+  }
+
   // Judul dan progres
   document.getElementById('judulLatihanAktif').textContent =
     jenisLatihanAktif + ' - Bab ' + babLatihanAktif;
@@ -1309,6 +1326,11 @@ function tampilkanNavigasiNomorSoal() {
     // Tandai soal yang sudah dijawab
     if (jawabanPeserta[soal.idSoal]) {
       tombol.classList.add('nomor-terjawab');
+    }
+
+        // Tandai soal yang perlu ditinjau kembali
+    if (soalDitandai[soal.idSoal]) {
+      tombol.classList.add('nomor-ditandai');
     }
 
     tombol.addEventListener('click', function() {
