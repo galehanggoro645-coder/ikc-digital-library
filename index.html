@@ -808,6 +808,55 @@ async function bukaLatihanSoal() {
     status.textContent =
       'Gagal memuat daftar bab: ' + error.message;
   }
+}
+
+function tampilkanPilihanBabLatihan() {
+  const status = document.getElementById('statusLatihanSoal');
+  const daftar = document.getElementById('daftarBabLatihanSoal');
+
+  daftar.innerHTML = '';
+
+  if (dataBabLatihanSoal.length === 0) {
+    status.textContent = 'Belum ada bab yang tersedia.';
+    return;
+  }
+
+  status.textContent = 'Pilih bab yang ingin kamu kerjakan.';
+
+  dataBabLatihanSoal.forEach(function(bab) {
+    const kartu = document.createElement('div');
+    kartu.className = 'bab-latihan-card';
+
+    kartu.innerHTML = `
+      <h3>Bab ${bab.nomorBab}</h3>
+      <p class="judul-bab-latihan">${bab.judulBab}</p>
+
+      <div class="info-jumlah-soal">
+        <span>📖 Reading: ${bab.jumlahReading} soal</span>
+        <span>🎧 Listening: ${bab.jumlahListening} soal</span>
+      </div>
+
+      <div class="pilihan-jenis-latihan">
+        <button
+          type="button"
+          class="primary"
+          onclick="mulaiPilihLatihan('READING', '${bab.idBab}')"
+        >
+          Reading
+        </button>
+
+        <button
+          type="button"
+          class="primary"
+          onclick="mulaiPilihLatihan('LISTENING', '${bab.idBab}')"
+        >
+          Listening
+        </button>
+      </div>
+    `;
+
+    daftar.appendChild(kartu);
+  });
 }  
   
 // Menampilkan daftar berdasarkan bab dan kata kunci
