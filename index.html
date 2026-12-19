@@ -1134,6 +1134,10 @@ function tampilkanHalaman(nama) {
 let dataTataBahasa = [];
 let dataSemuaTataBahasa = [];
 let dataBabLatihanSoal = [];
+  
+  // CACHE DATA KOSAKATA
+let cacheDaftarBabKosakata = null;
+let cacheKosakata = {};
 
 let dataSoalLatihan = [];
 let jenisLatihanAktif = '';
@@ -1912,90 +1916,128 @@ document.getElementById('cariTataBahasa')
   // MEMUAT DAFTAR BAB
   // =====================================
 
-  async function muatDaftarBab() {
-    const pilihan = document.getElementById('pilihBab');
-    const status = document.getElementById('status');
+  
+async function muatDaftarBab() {
+  const pilihan = document.getElementById('pilihBab');
+  const status = document.getElementById('status');
 
-    pilihan.innerHTML = '<option value="">Memuat bab...</option>';
-    status.textContent = 'Mengambil daftar bab...';
-
-    try {
-      const hasil = await panggilAPI({
-        aksi: 'daftarBab'
-      });
-
-      if (!Array.isArray(hasil)) {
-        throw new Error(hasil.pesan || 'Format daftar bab tidak sesuai.');
-      }
-
-      pilihan.innerHTML = '';
-
-      hasil.forEach(function(item) {
-        const option = document.createElement('option');
-
-        option.value = item.nomorBab;
-        option.textContent =
-          'Bab ' + item.nomorBab +
-          (item.judulIndonesia ? ' — ' + item.judulIndonesia : '');
-
-        pilihan.appendChild(option);
-      });
-
-      if (hasil.length === 0) {
-        status.textContent = 'Belum ada daftar bab.';
-        return;
-      }
-
-      pilihan.value = hasil.some(item => item.nomorBab === '9')
-        ? '9'
-        : hasil[0].nomorBab;
-
-      await muatKosakata();
-
-    } catch (error) {
-      status.textContent = 'Gagal memuat bab: ' + error.message;
-    }
+  // Gunakan cache jika daftar bab sudah pernah dimuat
+  if (cacheDaftarBabKosakata) {
+    tampilkanDaftarBabKosakata(cacheDaftarBabKosakata);
+    await muatKosakata();
+    return;
   }
+
+  pilihan.innerHTML = '<option value="">Memuat bab...</option>';
+  status.textContent = 'Mengambil daftar bab...';
+
+  try {
+    const hasil = await panggilAPI({
+      aksi: 'daftarBab'
+    });
+
+    if (!Array.isArray(hasil)) {
+      throw new Error(hasil.pesan || 'Format daftar bab tidak sesuai.');
+    }
+
+    cacheDaftarBabKosakata = hasil;
+    tampilkanDaftarBabKosakata(hasil);
+
+    if (hasil.length === 0) {
+      status.textContent = 'Belum ada daftar bab.';
+      return;
+    }
+
+    await muatKosakata();
+
+  } catch (error) {
+    status.textContent = 'Gagal memuat bab: ' + error.message;
+  }
+}
+
+function tampilkanDaftarBabKosakata(hasil) {
+  const pilihan = document.getElementById('pilihBab');
+  const status = document.getElementById('status');
+
+  pilihan.innerHTML = '';
+
+  hasil.forEach(function(item) {
+    const option = document.createElement('option');
+
+    option.value = item.nomorBab;
+    option.textContent =
+      'Bab ' + item.nomorBab +
+      (item.judulIndonesia ? ' — ' + item.judulIndonesia : '');
+
+    pilihan.appendChild(option);
+  });
+
+  const babTersimpan = sessionStorage.getItem('IKC_BAB_KOSAKATA');
+
+  pilihan.value = hasil.some(item =>
+    item.nomorBab === babTersimpan
+  )
+    ? babTersimpan
+    : hasil.some(item => item.nomorBab === '9')
+      ? '9'
+      : hasil[0]?.nomorBab || '';
+
+  status.textContent = '';
+}
+
 
   // =====================================
   // MEMUAT KOSAKATA
   // =====================================
 
-  async function muatKosakata() {
-    const bab = document.getElementById('pilihBab').value;
+  
+async function muatKosakata() {
+  const bab = document.getElementById('pilihBab').value;
 
-    if (!bab) return;
+  if (!bab) return;
 
-    document.getElementById('kataKunci').value = '';
-    document.getElementById('modePencarian').value = 'bab';
+  sessionStorage.setItem('IKC_BAB_KOSAKATA', bab);
 
-    document.getElementById('status').textContent =
-      'Memuat kosakata Bab ' + bab + '...';
+  document.getElementById('kataKunci').value = '';
+  document.getElementById('modePencarian').value = 'bab';
 
-    document.getElementById('daftarKosakata').innerHTML = '';
+  document.getElementById('judulBab').textContent =
+    'BAB ' + bab;
 
-    try {
-      const hasil = await panggilAPI({
-        aksi: 'kosakata',
-        bab: bab
-      });
-
-      if (!Array.isArray(hasil)) {
-        throw new Error(hasil.pesan || 'Data kosakata tidak sesuai.');
-      }
-
-      dataKosakata = hasil;
-
-      document.getElementById('judulBab').textContent =
-        'BAB ' + bab;
-
-      tampilkanKosakata(dataKosakata);
-
-    } catch (error) {
-      document.getElementById('status').textContent =
-        'Gagal memuat kosakata: ' + error.message;
-    }
+  // Gunakan cache jika data bab sudah tersedia
+  if (cacheKosakata[bab]) {
+    dataKosakata = cacheKosakata[bab];
+    tampilkanKosakata(dataKosakata);
+    return;
   }
+
+  document.getElementById('status').textContent =
+    'Memuat kosakata Bab ' + bab + '...';
+
+  document.getElementById('daftarKosakata').innerHTML = '';
+
+  try {
+    const hasil = await panggilAPI({
+      aksi: 'kosakata',
+      bab: bab
+    });
+
+    if (!Array.isArray(hasil)) {
+      throw new Error(hasil.pesan || 'Data kosakata tidak sesuai.');
+    }
+
+    // Simpan data untuk penggunaan berikutnya
+    cacheKosakata[bab] = hasil;
+    dataKosakata = hasil;
+
+    tampilkanKosakata(dataKosakata);
+
+  } catch (error) {
+    document.getElementById('status').textContent =
+      'Gagal memuat kosakata: ' + error.message;
+  }
+}
+
 
   // =====================================
   // PENCARIAN KOSAKATA
