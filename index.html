@@ -790,13 +790,17 @@ async function bukaLatihanSoal() {
       aksi: 'daftarBab'
     });
 
-    if (!Array.isArray(hasil)) {
+    if (
+      !hasil ||
+      hasil.status !== 'success' ||
+      !Array.isArray(hasil.data)
+    ) {
       throw new Error(
         hasil.pesan || 'Data daftar bab tidak sesuai.'
       );
     }
 
-    dataBabLatihanSoal = hasil;
+    dataBabLatihanSoal = hasil.data;
 
     tampilkanPilihanBabLatihan();
 
