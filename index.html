@@ -445,6 +445,13 @@ footer {
 >
   📗 Tata Bahasa
 </button>
+    <button
+  type="button"
+  class="primary menu-button"
+  onclick="bukaLatihanSoal()"
+>
+  📝 Latihan Soal Textbook
+</button>
   </section>
 
   <!-- HALAMAN KOSAKATA -->
@@ -570,6 +577,45 @@ footer {
     <div id="detailTataBahasa"></div>
 
   </section>
+
+<!-- HALAMAN LATIHAN SOAL TEXTBOOK -->
+<section id="latihanSoalPage" class="page" style="display: none;">
+
+  <div class="page-header">
+    <button
+      type="button"
+      class="secondary"
+      onclick="tampilkanHalaman('homePage')"
+    >
+      ← Kembali
+    </button>
+
+    <h2>📝 Latihan Soal Textbook</h2>
+    <p>Uji pemahamanmu melalui latihan Reading dan Listening.</p>
+  </div>
+
+  <div class="menu-container">
+
+    <button
+      type="button"
+      class="primary menu-button"
+      onclick="mulaiPilihLatihan('READING')"
+    >
+      📖 Reading
+    </button>
+
+    <button
+      type="button"
+      class="primary menu-button"
+      onclick="mulaiPilihLatihan('LISTENING')"
+    >
+      🎧 Listening
+    </button>
+
+  </div>
+
+</section>
+  
 </main>
 
 <footer>
@@ -641,16 +687,22 @@ let statusLoginIKC = false;
   // NAVIGASI HALAMAN
   // =====================================
 
-  function tampilkanHalaman(nama) {
-    document.getElementById('homePage')
-      .classList.add('hidden-page');
+ function tampilkanHalaman(nama) {
+  const daftarHalaman = [
+    'homePage',
+    'kosakataPage',
+    'tataBahasaPage',
+    'latihanSoalPage'
+  ];
 
-    document.getElementById('kosakataPage')
+  daftarHalaman.forEach(function(id) {
+    document.getElementById(id)
       .classList.add('hidden-page');
+  });
 
-    document.getElementById(nama)
-      .classList.remove('hidden-page');
-  }
+  document.getElementById(nama)
+    .classList.remove('hidden-page');
+}
 
   function keHome() {
     tampilkanHalaman('homePage');
@@ -667,6 +719,7 @@ let statusLoginIKC = false;
 
 let dataTataBahasa = [];
 let dataSemuaTataBahasa = [];
+  let dataBabLatihanSoal = [];
 
 async function bukaTataBahasa() {
   tampilkanHalaman('tataBahasaPage');
@@ -732,6 +785,36 @@ async function muatSemuaTataBahasa() {
   }
 }
 
+// Membuka halaman Latihan Soal Textbook
+async function bukaLatihanSoal() {
+  tampilkanHalaman('latihanSoalPage');
+
+  const status = document.getElementById('statusLatihanSoal');
+
+  status.textContent = 'Memuat daftar bab...';
+
+  try {
+    const hasil = await panggilAPI({
+      api: 'latihanSoal',
+      aksi: 'daftarBab'
+    });
+
+    if (!Array.isArray(hasil)) {
+      throw new Error(
+        hasil.pesan || 'Data daftar bab tidak sesuai.'
+      );
+    }
+
+    dataBabLatihanSoal = hasil;
+
+    tampilkanPilihanBabLatihan();
+
+  } catch (error) {
+    status.textContent =
+      'Gagal memuat daftar bab: ' + error.message;
+  }
+}  
+  
 // Menampilkan daftar berdasarkan bab dan kata kunci
 function tampilkanDaftarTataBahasa() {
   const daftar = document.getElementById('daftarTataBahasa');
