@@ -377,6 +377,199 @@ footer {
     min-height: 60vh;
   }
 }
+
+/* ===== LATIHAN SOAL TEXTBOOK ===== */
+
+#areaKerjaSoal {
+  margin-top: 20px;
+}
+
+#headerLatihanSoal {
+  background: #193D6B;
+  color: white;
+  padding: 18px;
+  border-radius: 14px;
+  margin-bottom: 15px;
+}
+
+#headerLatihanSoal h3 {
+  margin: 0 0 8px;
+}
+
+#infoProgresSoal {
+  margin: 0;
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.progress-latihan {
+  width: 100%;
+  height: 9px;
+  background: #E1EAF5;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 15px;
+}
+
+#barProgresLatihan {
+  width: 0;
+  height: 100%;
+  background: #285A91;
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+#timerLatihanSoal {
+  text-align: right;
+  font-size: 17px;
+  font-weight: bold;
+  color: #193D6B;
+  margin-bottom: 15px;
+}
+
+#kontenSoalAktif {
+  background: #FFFFFF;
+  border: 1px solid #DCE5F0;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+.pertanyaan-latihan {
+  font-size: 18px;
+  line-height: 1.8;
+  color: #193D6B;
+  font-weight: 600;
+  margin: 20px 0;
+  white-space: pre-wrap;
+}
+
+.teks-bacaan-latihan {
+  background: #F2F6FC;
+  padding: 16px;
+  border-radius: 10px;
+  line-height: 1.9;
+  font-size: 16px;
+  white-space: pre-wrap;
+  margin: 15px 0;
+}
+
+.daftar-pilihan-latihan {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.pilihan-jawaban {
+  width: 100%;
+  padding: 15px;
+  text-align: left;
+  background: #FFFFFF;
+  color: #193D6B;
+  border: 1px solid #D3DFED;
+  border-radius: 10px;
+  font-size: 16px;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.pilihan-jawaban.terpilih {
+  background: #EAF1FA;
+  border: 2px solid #285A91;
+  font-weight: bold;
+}
+
+#navigasiNomorSoal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 20px 0;
+}
+
+.nomor-soal {
+  width: 42px;
+  height: 42px;
+  border-radius: 9px;
+  border: 1px solid #D3DFED;
+  background: #FFFFFF;
+  color: #193D6B;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.nomor-soal.nomor-aktif {
+  background: #193D6B;
+  color: #FFFFFF;
+}
+
+.nomor-soal.nomor-terjawab:not(.nomor-aktif) {
+  background: #EAF1FA;
+  border-color: #285A91;
+}
+
+.navigasi-latihan {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+.navigasi-latihan button {
+  flex: 1;
+  padding: 14px 10px;
+}
+
+.bab-latihan-card {
+  background: #FFFFFF;
+  border: 1px solid #DCE5F0;
+  border-radius: 14px;
+  padding: 18px;
+  margin-top: 15px;
+}
+
+.judul-bab-latihan {
+  font-size: 17px;
+  font-weight: bold;
+  color: #193D6B;
+}
+
+.info-jumlah-soal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 14px;
+  margin: 12px 0;
+}
+
+.pilihan-jenis-latihan {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.pilihan-jenis-latihan button {
+  flex: 1;
+  padding: 12px;
+}
+
+@media (max-width: 480px) {
+  #kontenSoalAktif {
+    padding: 15px;
+  }
+
+  .pertanyaan-latihan {
+    font-size: 17px;
+  }
+
+  .pilihan-jawaban {
+    font-size: 15px;
+  }
+
+  .navigasi-latihan button {
+    font-size: 14px;
+  }
+}    
 </style>
   
 </head>
@@ -947,6 +1140,7 @@ async function mulaiPilihLatihan(jenisSoal, idBab) {
     indeksSoalAktif = 0;
     jawabanPeserta = {};
     waktuMulaiLatihan = Date.now();
+    mulaiTimerLatihan();
 
     // Sembunyikan daftar bab
 document.getElementById('statusLatihanSoal')
@@ -1074,6 +1268,81 @@ function tampilkanSoalAktif() {
 
   tampilkanNavigasiNomorSoal();
 }
+
+function tampilkanNavigasiNomorSoal() {
+  const navigasi = document.getElementById('navigasiNomorSoal');
+
+  navigasi.innerHTML = '';
+
+  dataSoalLatihan.forEach(function(soal, indeks) {
+    const tombol = document.createElement('button');
+
+    tombol.type = 'button';
+    tombol.className = 'nomor-soal';
+
+    tombol.textContent = indeks + 1;
+
+    // Tandai nomor yang sedang dibuka
+    if (indeks === indeksSoalAktif) {
+      tombol.classList.add('nomor-aktif');
+    }
+
+    // Tandai soal yang sudah dijawab
+    if (jawabanPeserta[soal.idSoal]) {
+      tombol.classList.add('nomor-terjawab');
+    }
+
+    tombol.addEventListener('click', function() {
+      indeksSoalAktif = indeks;
+      tampilkanSoalAktif();
+    });
+
+    navigasi.appendChild(tombol);
+  });
+}  
+
+// Berpindah ke soal sebelumnya
+function soalSebelumnya() {
+  if (indeksSoalAktif > 0) {
+    indeksSoalAktif--;
+    tampilkanSoalAktif();
+  }
+}
+
+// Berpindah ke soal berikutnya
+function soalBerikutnya() {
+  if (indeksSoalAktif < dataSoalLatihan.length - 1) {
+    indeksSoalAktif++;
+    tampilkanSoalAktif();
+  } else {
+    selesaikanLatihan();
+  }
+}
+
+function mulaiTimerLatihan() {
+  if (timerLatihan) {
+    clearInterval(timerLatihan);
+  }
+
+  timerLatihan = setInterval(function() {
+    if (!waktuMulaiLatihan) return;
+
+    const detik = Math.floor(
+      (Date.now() - waktuMulaiLatihan) / 1000
+    );
+
+    const menit = Math.floor(detik / 60);
+    const sisaDetik = detik % 60;
+
+    const tampilan =
+      String(menit).padStart(2, '0') + ':' +
+      String(sisaDetik).padStart(2, '0');
+
+    document.getElementById('timerLatihanSoal')
+      .textContent = tampilan;
+
+  }, 1000);
+}  
   
 // Menampilkan daftar berdasarkan bab dan kata kunci
 function tampilkanDaftarTataBahasa() {
