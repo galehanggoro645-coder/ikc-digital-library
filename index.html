@@ -777,6 +777,232 @@ footer {
     padding: 18px;
   }
 }
+
+
+/* =====================================
+   IKC HOME DASHBOARD - MODERN DESIGN
+===================================== */
+
+/* Welcome Hero */
+#homePage .home-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 27px 23px;
+  margin-bottom: 30px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #102E54, #285A91);
+  color: white;
+  box-shadow: 0 12px 28px rgba(25, 61, 107, 0.16);
+}
+
+#homePage .home-hero::after {
+  content: "";
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  right: -65px;
+  top: -65px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.07);
+}
+
+#homePage .hero-label {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  color: #B9D8F8;
+  margin-bottom: 15px;
+}
+
+#homePage .home-hero h2 {
+  position: relative;
+  z-index: 1;
+  color: white;
+  font-size: 28px;
+  margin: 0 0 10px;
+}
+
+#homePage .home-hero p {
+  position: relative;
+  z-index: 1;
+  color: #DCEBFA;
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 0;
+  max-width: 420px;
+}
+
+/* Section Heading */
+#homePage .home-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 25px 2px 14px;
+}
+
+#homePage .section-eyebrow {
+  display: block;
+  color: #7890AB;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1.6px;
+  margin-bottom: 5px;
+}
+
+#homePage .home-section-heading h3 {
+  color: #193D6B;
+  font-size: 20px;
+  margin: 0;
+}
+
+#homePage .announcement-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: 43px;
+  border-radius: 13px;
+  background: #E0ECF9;
+  font-size: 20px;
+}
+
+/* Announcement Card */
+#homePage #pengumumanIKC {
+  padding: 17px;
+  border-radius: 18px;
+  margin-bottom: 28px;
+}
+
+#homePage #pengumumanIKC .item-pengumuman {
+  border-radius: 13px;
+  background: #F4F7FC;
+  padding: 15px;
+}
+
+/* Learning Menu */
+#homePage .learning-heading {
+  margin-top: 30px;
+}
+
+#homePage .learning-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+#homePage .learning-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 17px;
+  min-height: 88px;
+  text-align: left;
+  border: 1px solid #E0E8F2;
+  border-radius: 17px;
+  background: #FFFFFF;
+  color: #193D6B;
+  box-shadow: 0 5px 16px rgba(25, 61, 107, 0.055);
+}
+
+#homePage .learning-card:hover {
+  background: #F8FAFD;
+  border-color: #B9CDE3;
+  transform: translateY(-2px);
+}
+
+#homePage .learning-icon {
+  flex: 0 0 49px;
+  width: 49px;
+  height: 49px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+#homePage .vocab-icon {
+  background: #E5F0FF;
+  color: #2862A0;
+}
+
+#homePage .grammar-icon {
+  background: #E9E9FF;
+  color: #5555A0;
+}
+
+#homePage .exercise-icon {
+  background: #E3F5ED;
+  color: #25815A;
+}
+
+#homePage .learning-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+}
+
+#homePage .learning-info strong {
+  font-size: 15px;
+  color: #193D6B;
+}
+
+#homePage .learning-info small {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #7B8DA3;
+  font-weight: normal;
+}
+
+#homePage .learning-arrow {
+  color: #91A7BF;
+  font-size: 27px;
+  font-weight: 300;
+}
+
+/* Home Footer */
+#homePage .home-footer {
+  text-align: center;
+  color: #91A0B2;
+  font-size: 11px;
+  margin-top: 35px;
+  padding: 15px 0;
+}
+
+/* Mobile Adjustment */
+@media (max-width: 600px) {
+  #homePage .home-hero {
+    padding: 24px 19px;
+    border-radius: 19px;
+  }
+
+  #homePage .home-hero h2 {
+    font-size: 25px;
+  }
+
+  #homePage .learning-card {
+    padding: 15px;
+    min-height: 82px;
+    gap: 12px;
+  }
+
+  #homePage .learning-icon {
+    flex-basis: 45px;
+    width: 45px;
+    height: 45px;
+  }
+
+  #homePage .learning-info strong {
+    font-size: 14px;
+  }
+}
     
     
 </style>
@@ -852,42 +1078,95 @@ footer {
   </div>
 </section>
   <!-- HALAMAN HOME -->
-  <section id="homePage" class="hidden-page">
+  
+<section id="homePage" class="hidden-page">
+
+  <!-- WELCOME SECTION -->
+  <div class="home-hero">
+    <div class="hero-label">
+      INDEPENDENT KOREAN CLASS
+    </div>
+
     <h2>Selamat Datang!</h2>
-    <p>Platform pembelajaran bahasa Korea Independent Korean Class.</p>
 
-<div class="card" id="pengumumanIKC">
-
-  <h3>📢 Pengumuman IKC</h3>
-
-  <div id="daftarPengumuman">
-    <p>Memuat pengumuman...</p>
+    <p>
+      Tingkatkan kemampuan bahasa Korea melalui
+      pembelajaran mandiri bersama IKC.
+    </p>
   </div>
 
-</div>
+  <!-- ANNOUNCEMENT SECTION -->
+  <div class="home-section-heading">
+    <div>
+      <span class="section-eyebrow">INFORMASI TERBARU</span>
+      <h3>Pengumuman</h3>
+    </div>
+    <span class="announcement-icon">📢</span>
+  </div>
+
+  <div class="card" id="pengumumanIKC">
+    <div id="daftarPengumuman">
+      <p>Memuat pengumuman...</p>
+    </div>
+  </div>
+
+  <!-- LEARNING MENU -->
+  <div class="home-section-heading learning-heading">
+    <div>
+      <span class="section-eyebrow">MULAI BELAJAR</span>
+      <h3>Menu Pembelajaran</h3>
+    </div>
+  </div>
+
+  <div class="learning-menu">
 
     <button
       type="button"
-      class="primary menu-button"
+      class="learning-card"
       onclick="bukaKosakata()"
     >
-      📘 Kosakata Textbook
+      <span class="learning-icon vocab-icon">가</span>
+      <span class="learning-info">
+        <strong>Kosakata Textbook</strong>
+        <small>Pelajari kosakata bahasa Korea berdasarkan bab.</small>
+      </span>
+      <span class="learning-arrow">›</span>
     </button>
+
     <button
-  type="button"
-  class="primary menu-button"
-  onclick="bukaTataBahasa()"
->
-  📗 Tata Bahasa
-</button>
+      type="button"
+      class="learning-card"
+      onclick="bukaTataBahasa()"
+    >
+      <span class="learning-icon grammar-icon">文</span>
+      <span class="learning-info">
+        <strong>Tata Bahasa</strong>
+        <small>Pelajari pola kalimat dan tata bahasa Korea.</small>
+      </span>
+      <span class="learning-arrow">›</span>
+    </button>
+
     <button
-  type="button"
-  class="primary menu-button"
-  onclick="bukaLatihanSoal()"
->
-  📝 Latihan Soal Textbook
-</button>
-  </section>
+      type="button"
+      class="learning-card"
+      onclick="bukaLatihanSoal()"
+    >
+      <span class="learning-icon exercise-icon">✎</span>
+      <span class="learning-info">
+        <strong>Latihan Soal Textbook</strong>
+        <small>Uji pemahaman melalui latihan Reading dan Listening.</small>
+      </span>
+      <span class="learning-arrow">›</span>
+    </button>
+
+  </div>
+
+  <div class="home-footer">
+    Independent Korean Class · IKC
+  </div>
+
+</section>
+
 
   <!-- HALAMAN KOSAKATA -->
   <section id="kosakataPage" class="hidden-page">
