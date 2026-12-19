@@ -2428,8 +2428,11 @@ async function periksaSesiIKC() {
   const idSesi = localStorage.getItem('IKC_SESI');
 
   if (!idSesi) {
-    return;
-  }
+  document.getElementById('loginPage')
+    .style.display = 'block';
+
+  return;
+}
 
   try {
     const hasil = await kirimAuthIKC({
