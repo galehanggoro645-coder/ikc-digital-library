@@ -1314,6 +1314,9 @@ document.getElementById('daftarBabLatihanSoal')
 document.getElementById('areaKerjaSoal')
   .style.display = 'block';
 
+document.getElementById('hasilLatihanSoal')
+  .style.display = 'none';    
+
     tampilkanHalaman('latihanSoalPage');
 
     tampilkanSoalAktif();
@@ -1407,7 +1410,7 @@ function tampilkanSoalAktif() {
   pilihan.className = 'daftar-pilihan-latihan';
 
   ['A', 'B', 'C', 'D'].forEach(function(huruf) {
-    const isi = soal.pilihan[huruf];
+  const isi = soal.pilihan ? soal.pilihan[huruf] : '';
 
     if (!isi) return;
 
