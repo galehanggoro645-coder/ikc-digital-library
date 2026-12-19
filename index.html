@@ -603,6 +603,50 @@ footer {
   <div id="daftarBabLatihanSoal" class="menu-container">
   </div>
 
+ <!-- AREA PENGERJAAN SOAL -->
+<div id="areaKerjaSoal" style="display: none;">
+
+  <div id="headerLatihanSoal">
+    <h3 id="judulLatihanAktif">Latihan Soal</h3>
+    <p id="infoProgresSoal">Soal 1 dari 5</p>
+  </div>
+
+  <div class="progress-latihan">
+    <div id="barProgresLatihan"></div>
+  </div>
+
+  <div id="timerLatihanSoal">
+    00:00
+  </div>
+
+  <div id="kontenSoalAktif">
+  </div>
+
+  <div id="navigasiNomorSoal">
+  </div>
+
+  <div class="navigasi-latihan">
+    <button
+      type="button"
+      class="secondary"
+      id="tombolSebelumnya"
+      onclick="soalSebelumnya()"
+    >
+      ← Sebelumnya
+    </button>
+
+    <button
+      type="button"
+      class="primary"
+      id="tombolBerikutnya"
+      onclick="soalBerikutnya()"
+    >
+      Berikutnya →
+    </button>
+  </div>
+
+</div>   
+
 </div>
 
 </section>
@@ -865,7 +909,171 @@ function tampilkanPilihanBabLatihan() {
 
     daftar.appendChild(kartu);
   });
-}  
+}
+
+async function mulaiPilihLatihan(jenisSoal, idBab) {
+  jenisLatihanAktif = jenisSoal;
+  babLatihanAktif = idBab;
+
+  const status = document.getElementById('statusLatihanSoal');
+  const daftar = document.getElementById('daftarBabLatihanSoal');
+
+  status.textContent = 'Memuat soal ' + jenisSoal + '...';
+  daftar.innerHTML = '';
+
+  try {
+    const hasil = await panggilAPI({
+      api: 'latihanSoal',
+      aksi: 'persiapan',
+      idBab: idBab,
+      jenisSoal: jenisSoal
+    });
+
+    if (
+      !hasil ||
+      hasil.status !== 'success' ||
+      !Array.isArray(hasil.data)
+    ) {
+      throw new Error(
+        hasil.pesan || 'Data soal tidak sesuai.'
+      );
+    }
+
+    if (hasil.data.length === 0) {
+      throw new Error('Belum ada soal yang tersedia.');
+    }
+
+    dataSoalLatihan = hasil.data;
+    indeksSoalAktif = 0;
+    jawabanPeserta = {};
+    waktuMulaiLatihan = Date.now();
+
+    // Sembunyikan daftar bab
+document.getElementById('statusLatihanSoal')
+  .style.display = 'none';
+
+document.getElementById('daftarBabLatihanSoal')
+  .style.display = 'none';
+
+// Tampilkan area pengerjaan
+document.getElementById('areaKerjaSoal')
+  .style.display = 'block';
+
+    tampilkanHalaman('latihanSoalPage');
+
+    tampilkanSoalAktif();
+
+  } catch (error) {
+    status.textContent =
+      'Gagal memuat soal: ' + error.message;
+  }
+}
+
+function tampilkanSoalAktif() {
+  const soal = dataSoalLatihan[indeksSoalAktif];
+
+  if (!soal) return;
+
+  const total = dataSoalLatihan.length;
+  const nomor = indeksSoalAktif + 1;
+
+  // Judul dan progres
+  document.getElementById('judulLatihanAktif').textContent =
+    jenisLatihanAktif + ' - Bab ' + babLatihanAktif;
+
+  document.getElementById('infoProgresSoal').textContent =
+    'Soal ' + nomor + ' dari ' + total;
+
+  document.getElementById('barProgresLatihan').style.width =
+    (nomor / total * 100) + '%';
+
+  // Area pertanyaan
+  const konten = document.getElementById('kontenSoalAktif');
+  konten.innerHTML = '';
+
+  const nomorSoal = document.createElement('h3');
+  nomorSoal.textContent = 'Nomor ' + soal.nomorSoal;
+  konten.appendChild(nomorSoal);
+
+  // Media gambar atau audio
+  if (Array.isArray(soal.media)) {
+    soal.media.forEach(function(media) {
+      if (!media.urlFile) return;
+
+      if (String(media.jenis).toUpperCase() === 'GAMBAR') {
+        const gambar = document.createElement('img');
+        gambar.src = media.urlFile;
+        gambar.alt = 'Gambar soal';
+        gambar.style.maxWidth = '100%';
+        gambar.style.height = 'auto';
+        gambar.style.display = 'block';
+        gambar.style.margin = '15px auto';
+        konten.appendChild(gambar);
+      }
+
+      if (String(media.jenis).toUpperCase() === 'AUDIO') {
+        const audio = document.createElement('audio');
+        audio.controls = true;
+        audio.src = media.urlFile;
+        audio.style.width = '100%';
+        audio.style.margin = '15px 0';
+        konten.appendChild(audio);
+      }
+    });
+  }
+
+  // Teks bacaan
+  if (soal.teksBacaan) {
+    const bacaan = document.createElement('div');
+    bacaan.textContent = soal.teksBacaan;
+    bacaan.className = 'teks-bacaan-latihan';
+    konten.appendChild(bacaan);
+  }
+
+  // Pertanyaan
+  const pertanyaan = document.createElement('p');
+  pertanyaan.textContent = soal.pertanyaan || '';
+  pertanyaan.className = 'pertanyaan-latihan';
+  konten.appendChild(pertanyaan);
+
+  // Pilihan jawaban
+  const pilihan = document.createElement('div');
+  pilihan.className = 'daftar-pilihan-latihan';
+
+  ['A', 'B', 'C', 'D'].forEach(function(huruf) {
+    const isi = soal.pilihan[huruf];
+
+    if (!isi) return;
+
+    const tombol = document.createElement('button');
+    tombol.type = 'button';
+    tombol.className = 'pilihan-jawaban';
+
+    tombol.textContent = huruf + '. ' + isi;
+
+    if (jawabanPeserta[soal.idSoal] === huruf) {
+      tombol.classList.add('terpilih');
+    }
+
+    tombol.addEventListener('click', function() {
+      jawabanPeserta[soal.idSoal] = huruf;
+      tampilkanSoalAktif();
+    });
+
+    pilihan.appendChild(tombol);
+  });
+
+  konten.appendChild(pilihan);
+
+  // Tombol navigasi
+  document.getElementById('tombolSebelumnya').disabled =
+    indeksSoalAktif === 0;
+
+  document.getElementById('tombolBerikutnya').textContent =
+    nomor === total ? 'Selesai' : 'Berikutnya →';
+
+  tampilkanNavigasiNomorSoal();
+}
   
 // Menampilkan daftar berdasarkan bab dan kata kunci
 function tampilkanDaftarTataBahasa() {
