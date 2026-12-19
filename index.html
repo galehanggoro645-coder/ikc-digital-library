@@ -1124,6 +1124,18 @@ function tampilkanHalaman(nama) {
   // Simpan halaman terakhir yang dibuka
   sessionStorage.setItem('IKC_HALAMAN_AKTIF', nama);
 }
+
+
+// Membuka halaman Kosakata
+async function bukaKosakata() {
+  tampilkanHalaman('kosakataPage');
+  await muatDaftarBab();
+}
+
+// Kembali ke halaman utama
+function keHome() {
+  tampilkanHalaman('homePage');
+}
   
  
   // =====================================
