@@ -575,7 +575,102 @@ footer {
   .navigasi-latihan button {
     font-size: 14px;
   }
-}    
+}   
+
+/* TAMPILAN HASIL LATIHAN */
+#hasilLatihanSoal {
+  margin-top: 20px;
+}
+
+#ringkasanHasilLatihan {
+  background: linear-gradient(135deg, #193D6B, #285A91);
+  color: white;
+  padding: 25px 18px;
+  border-radius: 16px;
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+#ringkasanHasilLatihan h2 {
+  margin: 0 0 12px;
+}
+
+#nilaiAkhirLatihan {
+  font-size: 52px;
+  margin: 5px 0;
+}
+
+.statistik-hasil {
+  display: flex;
+  justify-content: space-around;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.statistik-hasil div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.statistik-hasil strong {
+  font-size: 22px;
+}
+
+.statistik-hasil span {
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+#hasilLatihanSoal > h3 {
+  color: #193D6B;
+  margin-bottom: 15px;
+}
+
+.kartu-pembahasan {
+  background: white;
+  border: 1px solid #DCE5F0;
+  border-radius: 13px;
+  padding: 17px;
+  margin-bottom: 15px;
+  line-height: 1.7;
+}
+
+.kartu-pembahasan h4 {
+  color: #193D6B;
+  margin: 0 0 12px;
+}
+
+.hasil-benar {
+  color: #16803C;
+  font-weight: bold;
+}
+
+.hasil-salah {
+  color: #C0392B;
+  font-weight: bold;
+}
+
+.detail-pembahasan {
+  background: #F2F6FC;
+  padding: 12px;
+  border-radius: 9px;
+  margin-top: 12px;
+}
+
+.analisis-pilihan {
+  border-top: 1px solid #E1E8F0;
+  padding-top: 10px;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+#hasilLatihanSoal > button {
+  width: 100%;
+  padding: 15px;
+  margin: 15px 0;
+}
+    
 </style>
   
 </head>
@@ -855,6 +950,47 @@ footer {
 
 </div>   
 
+
+<!-- AREA HASIL LATIHAN -->
+<div id="hasilLatihanSoal" style="display: none;">
+
+  <div id="ringkasanHasilLatihan">
+    <h2>Hasil Latihan</h2>
+    <h1 id="nilaiAkhirLatihan">0</h1>
+    <p>Nilai Akhir</p>
+
+    <div class="statistik-hasil">
+      <div>
+        <strong id="jumlahBenarHasil">0</strong>
+        <span>Benar</span>
+      </div>
+
+      <div>
+        <strong id="jumlahSalahHasil">0</strong>
+        <span>Salah</span>
+      </div>
+
+      <div>
+        <strong id="durasiHasil">00:00</strong>
+        <span>Durasi</span>
+      </div>
+    </div>
+  </div>
+
+  <h3>Pembahasan Soal</h3>
+  <div id="daftarPembahasanSoal"></div>
+
+  <button
+    type="button"
+    class="primary"
+    onclick="bukaLatihanSoal()"
+  >
+    Kembali ke Daftar Bab
+  </button>
+
+</div>
+    
+    
 </div>
 
 </section>
@@ -1406,6 +1542,182 @@ function mulaiTimerLatihan() {
 
   }, 1000);
 }  
+
+
+async function selesaikanLatihan() {
+  const total = dataSoalLatihan.length;
+  const terjawab = Object.keys(jawabanPeserta).length;
+  const belumDijawab = total - terjawab;
+
+  let pesanKonfirmasi =
+    'Apakah kamu yakin ingin menyelesaikan latihan?';
+
+  if (belumDijawab > 0) {
+    pesanKonfirmasi =
+      'Masih ada ' + belumDijawab +
+      ' soal yang belum dijawab. Tetap selesaikan latihan?';
+  }
+
+  if (!confirm(pesanKonfirmasi)) return;
+
+  const tombol = document.getElementById('tombolBerikutnya');
+  tombol.disabled = true;
+  tombol.textContent = 'Mengirim jawaban...';
+
+  try {
+    const respons = await fetch(IKC_AUTH_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        action: 'KIRIM_JAWABAN_SOAL',
+        idSesi: localStorage.getItem('IKC_SESI'),
+        deviceID: localStorage.getItem('IKC_DEVICE_ID'),
+        idBab: babLatihanAktif,
+        jenisSoal: jenisLatihanAktif,
+        jawaban: jawabanPeserta,
+        waktuMulai: waktuMulaiLatihan
+      })
+    });
+
+    const hasil = await respons.json();
+
+    if (!hasil || hasil.status !== 'success') {
+      throw new Error(
+        hasil.pesan || 'Gagal mengirim jawaban.'
+      );
+    }
+
+    clearInterval(timerLatihan);
+    timerLatihan = null;
+
+    // Tampilkan ringkasan nilai
+    document.getElementById('nilaiAkhirLatihan').textContent =
+      hasil.nilai;
+
+    document.getElementById('jumlahBenarHasil').textContent =
+      hasil.jumlahBenar ?? 0;
+
+    document.getElementById('jumlahSalahHasil').textContent =
+      hasil.jumlahSalah ?? 0;
+
+    // Tampilkan durasi
+    const durasi = Number(
+      hasil.durasiDetik ?? hasil.durasi ?? 0
+    );
+
+    const menit = Math.floor(durasi / 60);
+    const detik = durasi % 60;
+
+    document.getElementById('durasiHasil').textContent =
+      String(menit).padStart(2, '0') + ':' +
+      String(detik).padStart(2, '0');
+
+    // Siapkan tempat pembahasan
+    const daftarPembahasan =
+      document.getElementById('daftarPembahasanSoal');
+
+    daftarPembahasan.replaceChildren();
+
+    // Tampilkan pembahasan setiap soal
+    (hasil.pembahasan || []).forEach(function(item) {
+      const kartu = document.createElement('div');
+      kartu.className = 'kartu-pembahasan';
+
+      const judul = document.createElement('h4');
+      judul.textContent = 'Soal Nomor ' + item.nomorSoal;
+      kartu.appendChild(judul);
+
+      const status = document.createElement('p');
+      status.className = item.benar
+        ? 'hasil-benar'
+        : 'hasil-salah';
+
+      status.textContent = item.benar
+        ? '✓ Jawaban Benar'
+        : '✗ Jawaban Salah';
+
+      kartu.appendChild(status);
+
+      function tambahParagraf(label, isi) {
+        const paragraf = document.createElement('p');
+        paragraf.textContent = label + ': ' + (isi || '-');
+        kartu.appendChild(paragraf);
+      }
+
+      tambahParagraf('Pertanyaan', item.pertanyaan);
+      tambahParagraf(
+        'Jawaban kamu',
+        item.jawabanPeserta || 'Tidak dijawab'
+      );
+      tambahParagraf(
+        'Kunci jawaban',
+        item.kunciJawaban
+      );
+
+      if (item.artiSoal) {
+        tambahParagraf('Arti soal', item.artiSoal);
+      }
+
+      // Tampilkan pilihan dan analisisnya
+      const detail = document.createElement('div');
+      detail.className = 'detail-pembahasan';
+
+      const judulPilihan = document.createElement('strong');
+      judulPilihan.textContent = 'Pilihan Jawaban dan Analisis';
+      detail.appendChild(judulPilihan);
+
+      ['A', 'B', 'C', 'D'].forEach(function(huruf) {
+        const pilihan = item.pilihan
+          ? item.pilihan[huruf]
+          : '';
+
+        const analisis = item.analisisPilihan
+          ? item.analisisPilihan[huruf]
+          : '';
+
+        if (pilihan || analisis) {
+          const baris = document.createElement('p');
+          baris.textContent =
+            huruf + '. ' + (pilihan || '') +
+            (analisis ? ' — ' + analisis : '');
+
+          detail.appendChild(baris);
+        }
+      });
+
+      kartu.appendChild(detail);
+
+      if (item.pembahasan) {
+        const penjelasan = document.createElement('div');
+        penjelasan.className = 'analisis-pilihan';
+
+        const judulPenjelasan = document.createElement('strong');
+        judulPenjelasan.textContent = 'Pembahasan';
+        penjelasan.appendChild(judulPenjelasan);
+
+        const isiPenjelasan = document.createElement('p');
+        isiPenjelasan.textContent = item.pembahasan;
+        penjelasan.appendChild(isiPenjelasan);
+
+        kartu.appendChild(penjelasan);
+      }
+
+      daftarPembahasan.appendChild(kartu);
+    });
+
+    // Pindah dari halaman soal ke halaman hasil
+    document.getElementById('areaKerjaSoal').style.display = 'none';
+    document.getElementById('hasilLatihanSoal').style.display = 'none';
+
+  } catch (error) {
+    alert('Gagal menyelesaikan latihan: ' + error.message);
+  } finally {
+    tombol.disabled = false;
+    tombol.textContent = 'Selesai';
+  }
+}
   
 // Menampilkan daftar berdasarkan bab dan kata kunci
 function tampilkanDaftarTataBahasa() {
