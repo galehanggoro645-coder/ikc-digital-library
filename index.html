@@ -815,6 +815,15 @@ footer {
   <div id="kontenSoalAktif">
   </div>
 
+  <button
+  type="button"
+  class="secondary"
+  id="tombolTandaiSoal"
+  onclick="tandaiSoalAktif()"
+>
+  ☆ Tandai untuk Ditinjau
+</button>
+
   <div id="navigasiNomorSoal">
   </div>
 
@@ -954,6 +963,7 @@ let jenisLatihanAktif = '';
 let babLatihanAktif = '';
 let indeksSoalAktif = 0;
 let jawabanPeserta = {};
+let soalDitandai = {};
 let waktuMulaiLatihan = null;
 let timerLatihan = null;
 
@@ -1028,6 +1038,14 @@ async function bukaLatihanSoal() {
   const status = document.getElementById('statusLatihanSoal');
 
   status.textContent = 'Memuat daftar bab...';
+
+  const daftar = document.getElementById('daftarBabLatihanSoal');
+
+status.style.display = 'block';
+daftar.style.display = 'block';
+
+document.getElementById('areaKerjaSoal')
+  .style.display = 'none';
 
   try {
     const hasil = await panggilAPI({
@@ -1319,6 +1337,28 @@ function soalBerikutnya() {
   }
 }
 
+function tandaiSoalAktif() {
+  const soal = dataSoalLatihan[indeksSoalAktif];
+
+  if (!soal) return;
+
+  if (soalDitandai[soal.idSoal]) {
+    delete soalDitandai[soal.idSoal];
+  } else {
+    soalDitandai[soal.idSoal] = true;
+  }
+
+  const tombol = document.getElementById('tombolTandaiSoal');
+
+  if (soalDitandai[soal.idSoal]) {
+    tombol.textContent = '★ Ditandai untuk Ditinjau';
+    tombol.classList.add('terpilih');
+  } else {
+    tombol.textContent = '☆ Tandai untuk Ditinjau';
+    tombol.classList.remove('terpilih');
+  }
+}
+  
 function mulaiTimerLatihan() {
   if (timerLatihan) {
     clearInterval(timerLatihan);
