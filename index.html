@@ -174,7 +174,10 @@ label {
    IKC VOCABULARY ITEM - NEW DESIGN
 ===================================== */
 
-/* Kartu kosakata */
+/* =====================================
+   IKC VOCABULARY ITEM - NEW DESIGN
+===================================== */
+
 #kosakataPage .vocab-item {
   position: relative;
   background: #FFFFFF;
@@ -183,21 +186,18 @@ label {
   padding: 17px;
   margin-bottom: 12px;
   box-shadow: 0 3px 12px rgba(25, 61, 107, 0.035);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 #kosakataPage .vocab-item:last-child {
   margin-bottom: 0;
 }
 
-/* Nomor kosakata */
 #kosakataPage .vocab-item small {
   color: #8796A9 !important;
   font-size: 11px;
   font-weight: 600;
 }
 
-/* Tulisan Korea */
 #kosakataPage .vocab-item .korean {
   font-family: 'Noto Sans KR', sans-serif;
   font-size: 23px;
@@ -208,8 +208,6 @@ label {
   word-break: keep-all;
 }
 
-
-/* Arti kosakata */
 #kosakataPage .vocab-item .meaning {
   margin-top: 12px;
   padding: 11px 13px;
@@ -221,7 +219,6 @@ label {
   line-height: 1.7;
 }
 
-/* Tombol audio dan arti */
 #kosakataPage .vocab-item .audio-button {
   display: inline-flex;
   align-items: center;
@@ -236,31 +233,13 @@ label {
   border: 1px solid #DCE7F4;
   font-size: 15px;
   cursor: pointer;
-  transition: all 0.2s ease;
 }
 
-/* Efek ketika tombol ditekan */
 #kosakataPage .vocab-item .audio-button:active {
   transform: scale(0.92);
   background: #DCE9F8;
 }
 
-/* Label sumber bab */
-#kosakataPage .vocab-source-bab {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  margin-top: 8px;
-  padding: 5px 10px;
-  border-radius: 7px;
-  background: #EAF2FC;
-  color: #285A91;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-}
-
-/* Penyesuaian layar HP */
 @media (max-width: 600px) {
   #kosakataPage .vocab-item {
     padding: 15px;
@@ -271,7 +250,6 @@ label {
     font-size: 21px;
   }
 }
-
 
 .status {
   color: #718198;
