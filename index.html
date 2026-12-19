@@ -1137,7 +1137,30 @@ function keHome() {
   tampilkanHalaman('homePage');
 }
   
- 
+// Membuka kembali halaman terakhir setelah refresh
+async function bukaHalamanTerakhirIKC() {
+  const halamanTerakhir =
+    sessionStorage.getItem('IKC_HALAMAN_AKTIF');
+
+  switch (halamanTerakhir) {
+    case 'kosakataPage':
+      await bukaKosakata();
+      break;
+
+    case 'tataBahasaPage':
+      await bukaTataBahasa();
+      break;
+
+    case 'latihanSoalPage':
+      await bukaLatihanSoal();
+      break;
+
+    default:
+      tampilkanHalaman('homePage');
+      break;
+  }
+}
+  
   // =====================================
 // TATA BAHASA
 // =====================================
