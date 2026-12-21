@@ -2433,6 +2433,28 @@ function tampilkanPilihanBabLatihan() {
       ? riwayat.tanggalGabungan
       : 'Selesaikan keduanya';
 
+    const adaNilaiGabungan =
+  riwayat.gabungan !== null &&
+  riwayat.gabungan !== undefined;
+
+const targetTercapai =
+  adaNilaiGabungan &&
+  Number(riwayat.gabungan) >= 90;
+
+const lebarProgress = adaNilaiGabungan
+  ? Math.min(100, Math.max(0, Number(riwayat.gabungan)))
+  : 0;
+
+const teksStatus = !adaNilaiGabungan
+  ? 'Selesaikan Reading dan Listening'
+  : targetTercapai
+    ? 'Target Tercapai'
+    : 'Belum Mencapai Target';
+
+const kelasStatus = targetTercapai
+  ? 'target-tercapai'
+  : 'target-belum';
+
     kartu.innerHTML = `
       <div class="bab-card-heading">
         <div class="bab-number">
@@ -2461,33 +2483,57 @@ function tampilkanPilihanBabLatihan() {
         </div>
       </div>
 
-      <div class="bab-card-scores">
+      
+<div class="bab-card-scores">
 
-        <div class="nilai-latihan-item">
-          <div class="nilai-latihan-heading">
-            <span>📖 Reading</span>
-            <strong>${nilaiReading}</strong>
-          </div>
-          <small>${tanggalReading}</small>
-        </div>
+  <div class="nilai-latihan-item">
+    <div class="nilai-latihan-heading">
+      <span>📖 Reading</span>
+      <strong>${nilaiReading}</strong>
+    </div>
+    <small>${tanggalReading}</small>
+  </div>
 
-        <div class="nilai-latihan-item">
-          <div class="nilai-latihan-heading">
-            <span>🎧 Listening</span>
-            <strong>${nilaiListening}</strong>
-          </div>
-          <small>${tanggalListening}</small>
-        </div>
+  <div class="nilai-latihan-item">
+    <div class="nilai-latihan-heading">
+      <span>🎧 Listening</span>
+      <strong>${nilaiListening}</strong>
+    </div>
+    <small>${tanggalListening}</small>
+  </div>
 
-        <div class="nilai-gabungan-item">
-          <div class="nilai-latihan-heading">
-            <span>🏆 Nilai Gabungan</span>
-            <strong>${nilaiGabungan}</strong>
-          </div>
-          <small>${tanggalGabungan}</small>
-        </div>
+</div>
 
-      </div>
+<div class="nilai-gabungan-item">
+
+  <div class="nilai-latihan-heading">
+    <span>🏆 Nilai Gabungan</span>
+    <strong>${adaNilaiGabungan ? riwayat.gabungan : '—'}</strong>
+  </div>
+
+  <small>
+    ${adaNilaiGabungan
+      ? 'Diperbarui: ' + tanggalGabungan
+      : 'Nilai tersedia setelah kedua latihan selesai'}
+  </small>
+
+  <div class="nilai-progress-track">
+    <div
+      class="nilai-progress-fill"
+      style="width: ${lebarProgress}%"
+    ></div>
+  </div>
+
+  <div class="nilai-target-info">
+    <span>Target minimum: 90</span>
+    <span>${lebarProgress}%</span>
+  </div>
+
+  <span class="nilai-gabungan-status ${kelasStatus}">
+    ${teksStatus}
+  </span>
+
+</div>
 
       <div class="pilihan-jenis-latihan">
         <button
