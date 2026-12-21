@@ -2758,7 +2758,10 @@ function tampilkanSoalAktif() {
 
       if (String(media.jenis).toUpperCase() === 'GAMBAR') {
         const gambar = document.createElement('img');
-        gambar.src = media.urlFile;
+        gambar.src = media.urlFile.replace(
+  'uc?export=view&id=',
+  'thumbnail?id='
+) + '&sz=w1600';
         gambar.alt = 'Gambar soal';
         gambar.style.width = '100%';
         gambar.style.maxWidth = '650px';
