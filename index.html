@@ -2757,20 +2757,22 @@ function tampilkanSoalAktif() {
       if (!media.urlFile) return;
 
       if (String(media.jenis).toUpperCase() === 'GAMBAR') {
-        const gambar = document.createElement('img');
-        gambar.src = media.urlFile.replace(
-  'uc?export=view&id=',
-  'thumbnail?id='
-) + '&sz=w1600';
-        gambar.alt = 'Gambar soal';
-        gambar.style.width = '100%';
-        gambar.style.maxWidth = '650px';
-        gambar.style.height = 'auto';
-        gambar.style.objectFit = 'contain';
-        gambar.style.display = 'block';
-        gambar.style.margin = '15px auto';
-        konten.appendChild(gambar);
-      }
+  const gambar = document.createElement('img');
+
+  const fileId = '1azGn8ebjAnSZaBRWBGWdBX94nbby_7c_';
+
+  gambar.src = 'https://drive.google.com/uc?export=view&id=' + fileId;
+  gambar.alt = 'Gambar soal';
+
+  gambar.style.width = '100%';
+  gambar.style.maxWidth = '900px';
+  gambar.style.height = 'auto';
+  gambar.style.objectFit = 'contain';
+  gambar.style.display = 'block';
+  gambar.style.margin = '15px auto';
+
+  konten.appendChild(gambar);
+}
 
       
 if (String(media.jenis).toUpperCase() === 'AUDIO') {
