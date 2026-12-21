@@ -1345,6 +1345,7 @@ footer {
    IKC - KARTU LATIHAN SOAL
 ===================================== */
 
+
 #latihanSoalPage .menu-container {
   display: flex;
   flex-direction: column;
@@ -1359,11 +1360,14 @@ footer {
   line-height: 1.6;
 }
 
+/* KARTU BAB */
+
 #latihanSoalPage .bab-latihan-card {
   background: #FFFFFF;
-  border: 1px solid #E3EAF3;
+  border: 1px solid #DCE5F0;
   border-radius: 18px;
   padding: 19px;
+  margin-top: 15px;
   box-shadow: 0 5px 18px rgba(25, 61, 107, 0.055);
 }
 
@@ -1400,6 +1404,8 @@ footer {
   line-height: 1.5;
 }
 
+/* JUMLAH SOAL */
+
 #latihanSoalPage .bab-card-info {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1434,6 +1440,101 @@ footer {
   margin-top: 3px;
 }
 
+/* NILAI READING DAN LISTENING */
+
+#latihanSoalPage .bab-card-scores {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+#latihanSoalPage .nilai-latihan-item {
+  background: #142F50;
+  color: #FFFFFF;
+  border-radius: 12px;
+  padding: 14px;
+  min-width: 0;
+}
+
+#latihanSoalPage .nilai-latihan-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+#latihanSoalPage .nilai-latihan-item .nilai-latihan-heading span {
+  color: #D6E8FF;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+#latihanSoalPage .nilai-latihan-item .nilai-latihan-heading strong {
+  color: #FFFFFF;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+#latihanSoalPage .nilai-latihan-item small {
+  display: block;
+  color: #B9D0E8;
+  font-size: 10px;
+  margin-top: 8px;
+}
+
+/* NILAI GABUNGAN */
+
+#latihanSoalPage .nilai-gabungan-item {
+  background: #E5EDF8;
+  color: #123B68;
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 17px;
+}
+
+#latihanSoalPage .nilai-gabungan-item .nilai-latihan-heading span {
+  color: #24466C;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#latihanSoalPage .nilai-gabungan-item .nilai-latihan-heading strong {
+  color: #123B68;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+#latihanSoalPage .nilai-gabungan-item small {
+  display: block;
+  color: #52677F;
+  font-size: 10px;
+  margin-top: 7px;
+}
+
+/* INDIKATOR TARGET NILAI */
+
+#latihanSoalPage .nilai-gabungan-status {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+#latihanSoalPage .target-tercapai {
+  background: #D9F2E3;
+  color: #176B3A;
+}
+
+#latihanSoalPage .target-belum {
+  background: #FFF0D6;
+  color: #946000;
+}
+
+/* TOMBOL LATIHAN */
+
 #latihanSoalPage .pilihan-jenis-latihan {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1457,7 +1558,10 @@ footer {
   background: #193D6B;
 }
 
+/* TAMPILAN HP */
+
 @media (max-width: 600px) {
+
   #latihanSoalPage .bab-latihan-card {
     padding: 16px;
     border-radius: 15px;
@@ -1472,10 +1576,23 @@ footer {
     gap: 7px;
   }
 
+  #latihanSoalPage .nilai-latihan-item {
+    padding: 11px;
+  }
+
+  #latihanSoalPage .nilai-latihan-item .nilai-latihan-heading strong {
+    font-size: 20px;
+  }
+
+  #latihanSoalPage .nilai-gabungan-item {
+    padding: 13px;
+  }
+
   #latihanSoalPage .pilihan-jenis-latihan {
     grid-template-columns: 1fr;
   }
 }
+
 
     
 </style>
