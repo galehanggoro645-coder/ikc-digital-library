@@ -2762,7 +2762,9 @@ function tampilkanSoalAktif() {
   gambar.src = media.urlFile;
   gambar.alt = 'Gambar soal';
   gambar.onload = function() {
-  console.log(
+  console.log('Sumber gambar:', gambar.src);
+    
+    console.log(
     'Resolusi asli:',
     gambar.naturalWidth,
     'x',
