@@ -2197,9 +2197,26 @@ document.getElementById('areaKerjaSoal')
       );
     }
 
-    dataBabLatihanSoal = hasil.data;
+    
+dataBabLatihanSoal = hasil.data;
 
-    tampilkanPilihanBabLatihan();
+// Ambil riwayat nilai peserta
+try {
+  await ambilRiwayatNilaiLatihan();
+} catch (error) {
+  console.warn(
+    'Riwayat nilai belum berhasil dimuat:',
+    error.message
+  );
+
+  // Jangan sampai kegagalan riwayat
+  // menghalangi peserta membuka latihan.
+  dataRiwayatNilaiLatihan = {};
+}
+
+// Tampilkan daftar bab
+tampilkanPilihanBabLatihan();
+
 
   } catch (error) {
     status.textContent =
