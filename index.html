@@ -2268,6 +2268,7 @@ async function ambilRiwayatNilaiLatihan() {
 }
 
   
+
 function tampilkanPilihanBabLatihan() {
   const status = document.getElementById('statusLatihanSoal');
   const daftar = document.getElementById('daftarBabLatihanSoal');
@@ -2284,6 +2285,36 @@ function tampilkanPilihanBabLatihan() {
   dataBabLatihanSoal.forEach(function(bab) {
     const kartu = document.createElement('div');
     kartu.className = 'bab-latihan-card';
+
+    const riwayat = dataRiwayatNilaiLatihan[bab.idBab] || {};
+
+    const reading = riwayat.reading;
+    const listening = riwayat.listening;
+
+    const nilaiReading = reading
+      ? reading.nilai
+      : 'Belum ada';
+
+    const tanggalReading = reading
+      ? reading.tanggal
+      : 'Belum dikerjakan';
+
+    const nilaiListening = listening
+      ? listening.nilai
+      : 'Belum ada';
+
+    const tanggalListening = listening
+      ? listening.tanggal
+      : 'Belum dikerjakan';
+
+    const nilaiGabungan = riwayat.gabungan !== null &&
+      riwayat.gabungan !== undefined
+        ? riwayat.gabungan
+        : 'Belum tersedia';
+
+    const tanggalGabungan = riwayat.tanggalGabungan
+      ? riwayat.tanggalGabungan
+      : 'Selesaikan keduanya';
 
     kartu.innerHTML = `
       <div class="bab-card-heading">
@@ -2311,6 +2342,34 @@ function tampilkanPilihanBabLatihan() {
             <small>Soal Listening</small>
           </div>
         </div>
+      </div>
+
+      <div class="bab-card-scores">
+
+        <div class="nilai-latihan-item">
+          <div class="nilai-latihan-heading">
+            <span>📖 Reading</span>
+            <strong>${nilaiReading}</strong>
+          </div>
+          <small>${tanggalReading}</small>
+        </div>
+
+        <div class="nilai-latihan-item">
+          <div class="nilai-latihan-heading">
+            <span>🎧 Listening</span>
+            <strong>${nilaiListening}</strong>
+          </div>
+          <small>${tanggalListening}</small>
+        </div>
+
+        <div class="nilai-gabungan-item">
+          <div class="nilai-latihan-heading">
+            <span>🏆 Nilai Gabungan</span>
+            <strong>${nilaiGabungan}</strong>
+          </div>
+          <small>${tanggalGabungan}</small>
+        </div>
+
       </div>
 
       <div class="pilihan-jenis-latihan">
