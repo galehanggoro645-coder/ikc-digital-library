@@ -2759,9 +2759,7 @@ function tampilkanSoalAktif() {
       if (String(media.jenis).toUpperCase() === 'GAMBAR') {
   const gambar = document.createElement('img');
 
-  const fileId = '1azGn8ebjAnSZaBRWBGWdBX94nbby_7c_';
-
-  gambar.src = 'https://drive.google.com/uc?export=view&id=' + fileId;
+  gambar.src = media.urlFile;
   gambar.alt = 'Gambar soal';
 
   gambar.style.width = '100%';
