@@ -2208,6 +2208,49 @@ document.getElementById('areaKerjaSoal')
 }
 
 
+async function ambilRiwayatNilaiLatihan() {
+
+  const idSesi = localStorage.getItem('IKC_SESI');
+  const deviceID = localStorage.getItem('IKC_DEVICE_ID');
+
+  if (!idSesi || !deviceID) {
+    throw new Error(
+      'Sesi login tidak ditemukan. Silakan login kembali.'
+    );
+  }
+
+  const respons = await fetch(IKC_AUTH_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      action: 'AMBIL_RIWAYAT_NILAI',
+      idSesi: idSesi,
+      deviceID: deviceID
+    })
+  });
+
+  if (!respons.ok) {
+    throw new Error(
+      'Gagal menghubungi server riwayat nilai.'
+    );
+  }
+
+  const hasil = await respons.json();
+
+  if (!hasil || hasil.status !== 'success') {
+    throw new Error(
+      hasil.pesan || 'Gagal mengambil riwayat nilai.'
+    );
+  }
+
+  dataRiwayatNilaiLatihan = hasil.data || {};
+
+  return dataRiwayatNilaiLatihan;
+}
+
+  
 function tampilkanPilihanBabLatihan() {
   const status = document.getElementById('statusLatihanSoal');
   const daftar = document.getElementById('daftarBabLatihanSoal');
