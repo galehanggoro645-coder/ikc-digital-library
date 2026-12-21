@@ -2698,8 +2698,10 @@ function tampilkanSoalAktif() {
         const gambar = document.createElement('img');
         gambar.src = media.urlFile;
         gambar.alt = 'Gambar soal';
-        gambar.style.maxWidth = '100%';
+        gambar.style.width = '100%';
+        gambar.style.maxWidth = '650px';
         gambar.style.height = 'auto';
+        gambar.style.objectFit = 'contain';
         gambar.style.display = 'block';
         gambar.style.margin = '15px auto';
         konten.appendChild(gambar);
@@ -2735,13 +2737,20 @@ if (String(media.jenis).toUpperCase() === 'AUDIO') {
     });
   }
 
-  // Teks bacaan
-  if (soal.teksBacaan) {
-    const bacaan = document.createElement('div');
-    bacaan.textContent = soal.teksBacaan;
-    bacaan.className = 'teks-bacaan-latihan';
-    konten.appendChild(bacaan);
-  }
+  
+// Teks bacaan
+const adaGambar = Array.isArray(soal.media) &&
+  soal.media.some(function(media) {
+    return String(media.jenis).toUpperCase() === 'GAMBAR'
+      && media.urlFile;
+  });
+
+if (soal.teksBacaan && !adaGambar) {
+  const bacaan = document.createElement('div');
+  bacaan.textContent = soal.teksBacaan;
+  bacaan.className = 'teks-bacaan-latihan';
+  konten.appendChild(bacaan);
+}
 
   // Pertanyaan
   const pertanyaan = document.createElement('p');
