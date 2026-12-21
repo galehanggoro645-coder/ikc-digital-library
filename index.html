@@ -2761,6 +2761,21 @@ function tampilkanSoalAktif() {
 
   gambar.src = media.urlFile;
   gambar.alt = 'Gambar soal';
+  gambar.onload = function() {
+  console.log(
+    'Resolusi asli:',
+    gambar.naturalWidth,
+    'x',
+    gambar.naturalHeight
+  );
+
+  console.log(
+    'Ukuran tampilan:',
+    gambar.clientWidth,
+    'x',
+    gambar.clientHeight
+  );
+};
 
   gambar.style.width = '100%';
   gambar.style.maxWidth = '900px';
