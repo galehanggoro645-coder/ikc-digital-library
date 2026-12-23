@@ -2455,12 +2455,24 @@ async function muatKontenRingkasan(idBab) {
         kartu.appendChild(judul);
 
         // KOSAKATA
-        if (namaKategori === 'KOSAKATA') {
-          buatTombolTerjemahan(
-            kartu,
-            'Terjemahan',
-            item.ARTI
-          );
+if (namaKategori === 'KOSAKATA') {
+
+  if (item.URL_GAMBAR) {
+    const gambar = document.createElement('img');
+
+    gambar.src = item.URL_GAMBAR;
+    gambar.alt = item.JUDUL || 'Ilustrasi kosakata';
+    gambar.className = 'gambar-kosakata';
+
+    kartu.appendChild(gambar);
+  }
+
+  buatTombolTerjemahan(
+    kartu,
+    'Terjemahan',
+    item.ARTI
+  );
+}
         }
 
         // TATA BAHASA
