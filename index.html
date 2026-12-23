@@ -1692,6 +1692,112 @@ footer {
 }
 
     
+
+/* =====================================
+   RINGKASAN TEXTBOOK - KARTU KOSAKATA
+===================================== */
+#ringkasanKosakata {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+}
+
+#ringkasanKosakata > .card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  margin: 0;
+  padding: 14px;
+  border-radius: 16px;
+  background: linear-gradient(155deg, #F2F7FD 0%, #FFFFFF 58%, #EAF2FB 100%);
+  border-color: #D9E6F4;
+  text-align: center;
+}
+
+#ringkasanKosakata > .card:nth-child(4n + 2) {
+  background: linear-gradient(155deg, #F0F5FF 0%, #FFFFFF 58%, #E8EEFA 100%);
+}
+#ringkasanKosakata > .card:nth-child(4n + 3) {
+  background: linear-gradient(155deg, #EFF8FA 0%, #FFFFFF 58%, #E5F2F5 100%);
+}
+#ringkasanKosakata > .card:nth-child(4n + 4) {
+  background: linear-gradient(155deg, #F5F2FC 0%, #FFFFFF 58%, #EEEAF8 100%);
+}
+
+#ringkasanKosakata .ringkasan-kosakata-gambar {
+  display: block;
+  width: 100%;
+  height: 170px;
+  object-fit: contain;
+  margin: 0;
+  border-radius: 11px;
+}
+
+#ringkasanKosakata .ringkasan-kosakata-judul {
+  width: 100%;
+  margin: 2px 0 0;
+  color: #193D6B;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+}
+
+#ringkasanKosakata .ringkasan-terjemahan-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-top: auto;
+  padding-top: 3px;
+}
+
+#ringkasanKosakata .ringkasan-terjemahan-btn {
+  padding: 6px 13px;
+  min-height: 0;
+  border: 1px solid #C9D9EA;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.72);
+  color: #426487;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  box-shadow: none;
+}
+
+#ringkasanKosakata .ringkasan-terjemahan-btn:hover {
+  background: #E7F0FA;
+  box-shadow: none;
+}
+
+#ringkasanKosakata .ringkasan-terjemahan-isi {
+  width: 100%;
+  margin-top: 3px;
+  color: #405B78;
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+@media (max-width: 480px) {
+  #ringkasanKosakata {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  #ringkasanKosakata > .card {
+    padding: 10px;
+  }
+  #ringkasanKosakata .ringkasan-kosakata-gambar {
+    height: 135px;
+  }
+  #ringkasanKosakata .ringkasan-kosakata-judul {
+    font-size: 17px;
+  }
+}
+
 </style>
 
 
@@ -2386,26 +2492,33 @@ async function muatKontenRingkasan(idBab) {
     POIN_PENTING: 'ringkasanPoinPenting'
   };
 
-  function buatTombolTerjemahan(kartu, label, isi) {
+  function buatTombolTerjemahan(kartu, label, isi, minimalis = false) {
     if (!isi || !isi.trim()) return;
 
     const tombol = document.createElement('button');
     tombol.type = 'button';
-    tombol.textContent = 'Buka Terjemahan';
+    tombol.textContent = 'Terjemahan';
 
     const konten = document.createElement('div');
     konten.hidden = true;
-    konten.style.marginTop = '10px';
     konten.textContent = isi;
+
+    if (minimalis) {
+      const pembungkus = document.createElement('div');
+      pembungkus.className = 'ringkasan-terjemahan-wrap';
+      tombol.className = 'ringkasan-terjemahan-btn';
+      konten.className = 'ringkasan-terjemahan-isi';
+      pembungkus.appendChild(tombol);
+      kartu.append(pembungkus, konten);
+    } else {
+      konten.style.marginTop = '10px';
+      kartu.append(tombol, konten);
+    }
 
     tombol.addEventListener('click', () => {
       konten.hidden = !konten.hidden;
-      tombol.textContent = konten.hidden
-        ? 'Buka Terjemahan'
-        : 'Tutup Terjemahan';
+      tombol.textContent = konten.hidden ? 'Terjemahan' : 'Tutup';
     });
-
-    kartu.append(tombol, konten);
   }
 
   Object.values(kategori).forEach(id => {
@@ -2452,7 +2565,12 @@ async function muatKontenRingkasan(idBab) {
         const judul = document.createElement('h4');
         judul.textContent = item.JUDUL || '';
 
-        kartu.appendChild(judul);
+        // KOSAKATA menggunakan susunan gambar, Hangeul, lalu terjemahan.
+        if (namaKategori === 'KOSAKATA') {
+          judul.className = 'ringkasan-kosakata-judul';
+        } else {
+          kartu.appendChild(judul);
+        }
 
         // KOSAKATA
         if (namaKategori === 'KOSAKATA') {
@@ -2481,12 +2599,7 @@ async function muatKontenRingkasan(idBab) {
                 gambar.src = sumberGambar;
                 gambar.alt = item.JUDUL || 'Gambar kosakata';
                 gambar.loading = 'lazy';
-                gambar.style.display = 'block';
-                gambar.style.width = '100%';
-                gambar.style.maxHeight = '240px';
-                gambar.style.objectFit = 'contain';
-                gambar.style.margin = '10px 0';
-                gambar.style.borderRadius = '12px';
+                gambar.className = 'ringkasan-kosakata-gambar';
 
                 gambar.addEventListener('error', () => {
                   console.error('Gagal memuat gambar kosakata:', sumberGambar);
@@ -2500,10 +2613,13 @@ async function muatKontenRingkasan(idBab) {
             }
           }
 
+          kartu.appendChild(judul);
+
           buatTombolTerjemahan(
             kartu,
             'Terjemahan',
-            item.ARTI
+            item.ARTI,
+            true
           );
         }
 
