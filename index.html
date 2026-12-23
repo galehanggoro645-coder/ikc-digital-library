@@ -1847,6 +1847,19 @@ footer {
       <span class="learning-arrow">›</span>
     </button>
 
+    <button
+      type="button"
+      class="learning-card"
+      onclick="bukaRingkasanTextbook()"
+    >
+      <span class="learning-icon">📖</span>
+      <span class="learning-info">
+        <strong>Ringkasan Textbook</strong>
+        <small>Pelajari kosakata, tata bahasa, percakapan, budaya, dan informasi setiap bab.</small>
+      </span>
+      <span class="learning-arrow">›</span>
+    </button>
+    
   </div>
 
   <div class="home-footer">
@@ -1990,6 +2003,69 @@ footer {
 
 </section>
 
+<!-- HALAMAN RINGKASAN TEXTBOOK -->
+<section id="ringkasanTextbookPage" class="hidden-page">
+
+  <div class="card">
+
+    <button
+      type="button"
+      class="secondary"
+      onclick="keHome()"
+    >
+      ← Kembali
+    </button>
+
+    <div class="vocab-heading" style="margin-top:20px;">
+      <span class="vocab-heading-icon">📖</span>
+      <div>
+        <span class="vocab-eyebrow">IKC LEARNING LIBRARY</span>
+        <h2>Ringkasan Textbook</h2>
+        <p>Materi pembelajaran lengkap berdasarkan bab.</p>
+      </div>
+    </div>
+
+    <label for="pilihBabRingkasan">Pilih Bab</label>
+    <select
+      id="pilihBabRingkasan"
+      class="field"
+    >
+      <option value="">Pilih bab yang ingin dipelajari</option>
+    </select>
+
+  </div>
+
+  <div id="kontenRingkasanTextbook">
+
+    <div class="card">
+      <h3>어휘 · Kosakata</h3>
+      <div id="ringkasanKosakata"></div>
+    </div>
+
+    <div class="card">
+      <h3>문법 · Tata Bahasa</h3>
+      <div id="ringkasanGrammar"></div>
+    </div>
+
+    <div class="card">
+      <h3>대화 · Percakapan</h3>
+      <div id="ringkasanDialog"></div>
+    </div>
+
+    <div class="card">
+      <h3>문화와 정보 · Budaya dan Informasi</h3>
+      <div id="ringkasanBudaya"></div>
+    </div>
+
+    <div class="card">
+      <h3>핵심 정리 · Poin Penting</h3>
+      <div id="ringkasanPoinPenting"></div>
+    </div>
+
+  </div>
+
+</section>
+  
   <!-- HALAMAN TATA BAHASA -->
   <section id="tataBahasaPage" class="hidden-page">
 
@@ -2230,6 +2306,7 @@ function tampilkanHalaman(nama) {
   const daftarHalaman = [
     'homePage',
     'kosakataPage',
+    'ringkasanTextbookPage',
     'tataBahasaPage',
     'latihanSoalPage'
   ];
@@ -2256,6 +2333,41 @@ async function bukaKosakata() {
   await muatDaftarBab();
 }
 
+// Membuka halaman Ringkasan Textbook
+async function bukaRingkasanTextbook() {
+  tampilkanHalaman('ringkasanTextbookPage');
+
+  const pilihan = document.getElementById('pilihBabRingkasan');
+
+  if (!pilihan || pilihan.dataset.terisi === 'ya') return;
+
+  pilihan.innerHTML = '<option value="">Memuat daftar bab...</option>';
+
+  try {
+    const response = await fetch('https://script.google.com/macros/s/AKfycbzHatI3cAE2mzUs_Xi-uFX_QiJfaazzHN2tkTAORArZVk9-QLuQiR9Oo5bPbXRLhjy50A/exec?aksi=daftarBab');
+    const hasil = await response.json();
+
+    if (hasil.status !== 'success') {
+      throw new Error(hasil.message || 'Gagal mengambil daftar bab.');
+    }
+
+    pilihan.innerHTML = '<option value="">Pilih bab yang ingin dipelajari</option>';
+
+    hasil.data.forEach(bab => {
+      const option = document.createElement('option');
+      option.value = bab.idBab;
+      option.textContent = `${bab.judulKorea} — ${bab.judulIndonesia}`;
+      pilihan.appendChild(option);
+    });
+
+    pilihan.dataset.terisi = 'ya';
+
+  } catch (error) {
+    console.error('Gagal memuat daftar bab:', error);
+    pilihan.innerHTML = '<option value="">Gagal memuat bab. Silakan coba lagi.</option>';
+  }
+}
+  
 // Kembali ke halaman utama
 function keHome() {
   tampilkanHalaman('homePage');
@@ -2277,6 +2389,10 @@ async function bukaHalamanTerakhirIKC() {
 
     case 'latihanSoalPage':
       await bukaLatihanSoal();
+      break;
+
+    case 'ringkasanTextbookPage':
+      bukaRingkasanTextbook();
       break;
 
     default:
