@@ -2391,8 +2391,8 @@ async function muatKontenRingkasan(idBab) {
   }
 
   try {
-    const url = 'https://script.google.com/macros/s/AKfycbzHatI3cAE2mzUs_Xi-uFX_QiJfaazzHN2tkTAORArZVk9-QLuQiR9Oo5bPbXRLhjy50A/exec?aksi=daftarBab'
-      + encodeURIComponent(idBab);
+    const url = 'https://script.google.com/macros/s/AKfycbzHatI3cAE2mzUs_Xi-uFX_QiJfaazzHN2tkTAORArZVk9-QLuQiR9Oo5bPbXRLhjy50A/exec?aksi=kontenBab&idBab='
+  + encodeURIComponent(idBab);
 
     const response = await fetch(url);
     const hasil = await response.json();
