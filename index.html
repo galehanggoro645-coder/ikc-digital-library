@@ -2027,9 +2027,10 @@ footer {
 
     <label for="pilihBabRingkasan">Pilih Bab</label>
     <select
-      id="pilihBabRingkasan"
-      class="field"
-    >
+  id="pilihBabRingkasan"
+  class="field"
+  onchange="muatKontenRingkasan(this.value)"
+>
       <option value="">Pilih bab yang ingin dipelajari</option>
     </select>
 
@@ -2367,6 +2368,78 @@ async function bukaRingkasanTextbook() {
     pilihan.innerHTML = '<option value="">Gagal memuat bab. Silakan coba lagi.</option>';
   }
 }
+
+
+async function muatKontenRingkasan(idBab) {
+  const kategori = {
+    KOSAKATA: 'ringkasanKosakata',
+    TATA_BAHASA: 'ringkasanGrammar',
+    PERCAKAPAN: 'ringkasanDialog',
+    BUDAYA_INFORMASI: 'ringkasanBudaya',
+    POIN_PENTING: 'ringkasanPoinPenting'
+  };
+
+  Object.values(kategori).forEach(id => {
+    document.getElementById(id).textContent = 'Memuat materi...';
+  });
+
+  if (!idBab) {
+    Object.values(kategori).forEach(id => {
+      document.getElementById(id).textContent = '';
+    });
+    return;
+  }
+
+  try {
+    const url = 'https://script.google.com/macros/s/AKfycbzHatI3cAE2mzUs_Xi-uFX_QiJfaazzHN2tkTAORArZVk9-QLuQiR9Oo5bPbXRLhjy50A/exec?aksi=daftarBab'
+      + encodeURIComponent(idBab);
+
+    const response = await fetch(url);
+    const hasil = await response.json();
+
+    if (hasil.status !== 'success') {
+      throw new Error(hasil.message || 'Gagal mengambil materi.');
+    }
+
+    Object.entries(kategori).forEach(([namaKategori, id]) => {
+      const wadah = document.getElementById(id);
+
+      const daftar = hasil.data.filter(item =>
+        (item.KATEGORI || '').trim().toUpperCase() === namaKategori
+      );
+
+      wadah.replaceChildren();
+
+      if (daftar.length === 0) {
+        wadah.textContent = 'Materi belum tersedia.';
+        return;
+      }
+
+      daftar.forEach(item => {
+        const kartu = document.createElement('div');
+        kartu.className = 'card';
+
+        const judul = document.createElement('h4');
+        judul.textContent = item.JUDUL || '';
+
+        const isi = document.createElement('p');
+        isi.textContent = item.ISI || '';
+
+        kartu.append(judul, isi);
+        wadah.appendChild(kartu);
+      });
+    });
+
+  } catch (error) {
+    console.error('Gagal memuat materi:', error);
+
+    Object.values(kategori).forEach(id => {
+      document.getElementById(id).textContent =
+        'Gagal memuat materi. Silakan coba lagi.';
+    });
+  }
+}
+  
   
 // Kembali ke halaman utama
 function keHome() {
