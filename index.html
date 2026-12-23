@@ -2467,8 +2467,18 @@ async function muatKontenRingkasan(idBab) {
                 alamatGambar.protocol === 'https:' ||
                 alamatGambar.protocol === 'http:'
               ) {
+                // Ubah tautan Google Drive menjadi tautan thumbnail
+                // agar gambar dapat ditampilkan langsung di dalam aplikasi.
+                const idDrive = alamatGambar.searchParams.get('id');
+
+                const sumberGambar = alamatGambar.hostname.includes('drive.google.com') && idDrive
+                  ? 'https://drive.google.com/thumbnail?id='
+                    + encodeURIComponent(idDrive)
+                    + '&sz=w1000'
+                  : alamatGambar.href;
+
                 const gambar = document.createElement('img');
-                gambar.src = alamatGambar.href;
+                gambar.src = sumberGambar;
                 gambar.alt = item.JUDUL || 'Gambar kosakata';
                 gambar.loading = 'lazy';
                 gambar.style.display = 'block';
@@ -2479,7 +2489,8 @@ async function muatKontenRingkasan(idBab) {
                 gambar.style.borderRadius = '12px';
 
                 gambar.addEventListener('error', () => {
-                  gambar.remove();
+                  console.error('Gagal memuat gambar kosakata:', sumberGambar);
+                  gambar.alt = 'Gambar tidak dapat dimuat';
                 });
 
                 kartu.appendChild(gambar);
