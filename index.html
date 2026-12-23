@@ -2456,6 +2456,39 @@ async function muatKontenRingkasan(idBab) {
 
         // KOSAKATA
         if (namaKategori === 'KOSAKATA') {
+          // Tampilkan gambar textbook jika URL_GAMBAR tersedia
+          const urlGambar = (item.URL_GAMBAR || '').trim();
+
+          if (urlGambar) {
+            try {
+              const alamatGambar = new URL(urlGambar);
+
+              if (
+                alamatGambar.protocol === 'https:' ||
+                alamatGambar.protocol === 'http:'
+              ) {
+                const gambar = document.createElement('img');
+                gambar.src = alamatGambar.href;
+                gambar.alt = item.JUDUL || 'Gambar kosakata';
+                gambar.loading = 'lazy';
+                gambar.style.display = 'block';
+                gambar.style.width = '100%';
+                gambar.style.maxHeight = '240px';
+                gambar.style.objectFit = 'contain';
+                gambar.style.margin = '10px 0';
+                gambar.style.borderRadius = '12px';
+
+                gambar.addEventListener('error', () => {
+                  gambar.remove();
+                });
+
+                kartu.appendChild(gambar);
+              }
+            } catch (error) {
+              console.warn('URL gambar kosakata tidak valid:', urlGambar);
+            }
+          }
+
           buatTombolTerjemahan(
             kartu,
             'Terjemahan',
