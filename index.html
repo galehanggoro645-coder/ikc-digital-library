@@ -2376,6 +2376,7 @@ async function bukaRingkasanTextbook() {
 
 
 
+
 async function muatKontenRingkasan(idBab) {
   const kategori = {
     KOSAKATA: 'ringkasanKosakata',
@@ -2385,7 +2386,6 @@ async function muatKontenRingkasan(idBab) {
     POIN_PENTING: 'ringkasanPoinPenting'
   };
 
-  // Membuat tombol buka/tutup terjemahan
   function buatTombolTerjemahan(kartu, label, isi) {
     if (!isi || !isi.trim()) return;
 
@@ -2455,25 +2455,94 @@ async function muatKontenRingkasan(idBab) {
         kartu.appendChild(judul);
 
         // KOSAKATA
-if (namaKategori === 'KOSAKATA') {
-
-  if (item.URL_GAMBAR) {
-    const gambar = document.createElement('img');
-
-    gambar.src = item.URL_GAMBAR;
-    gambar.alt = item.JUDUL || 'Ilustrasi kosakata';
-    gambar.className = 'gambar-kosakata';
-
-    kartu.appendChild(gambar);
-  }
-
-  buatTombolTerjemahan(
-    kartu,
-    'Terjemahan',
-    item.ARTI
-  );
-}
+        if (namaKategori === 'KOSAKATA') {
+          buatTombolTerjemahan(
+            kartu,
+            'Terjemahan',
+            item.ARTI
+          );
         }
+
+        // TATA BAHASA
+        else if (namaKategori === 'TATA_BAHASA') {
+          if (item.RUMUS) {
+            const rumus = document.createElement('p');
+            rumus.textContent = item.RUMUS;
+            kartu.appendChild(rumus);
+          }
+
+          [1, 2, 3].forEach(nomor => {
+            const korea = item['CONTOH_KOREA_' + nomor];
+
+            if (korea) {
+              const contoh = document.createElement('p');
+              contoh.textContent = korea;
+              kartu.appendChild(contoh);
+            }
+          });
+
+          const penjelasan = [];
+
+          if (item.PENJELASAN) {
+            penjelasan.push(item.PENJELASAN);
+          }
+
+          [1, 2, 3].forEach(nomor => {
+            const indonesia = item['CONTOH_INDONESIA_' + nomor];
+
+            if (indonesia) {
+              penjelasan.push(indonesia);
+            }
+          });
+
+          buatTombolTerjemahan(
+            kartu,
+            'Penjelasan',
+            penjelasan.join('\n\n')
+          );
+        }
+
+        // PERCAKAPAN DAN BUDAYA INFORMASI
+        else if (
+          namaKategori === 'PERCAKAPAN' ||
+          namaKategori === 'BUDAYA_INFORMASI'
+        ) {
+          if (item.ISI) {
+            const isi = document.createElement('p');
+            isi.textContent = item.ISI;
+            kartu.appendChild(isi);
+          }
+
+          buatTombolTerjemahan(
+            kartu,
+            'Terjemahan',
+            item.TERJEMAHAN
+          );
+        }
+
+        // POIN PENTING
+        else if (namaKategori === 'POIN_PENTING') {
+          if (item.ISI) {
+            const isi = document.createElement('p');
+            isi.textContent = item.ISI;
+            kartu.appendChild(isi);
+          }
+        }
+
+        wadah.appendChild(kartu);
+      });
+    });
+
+  } catch (error) {
+    console.error('Gagal memuat ringkasan:', error);
+
+    Object.values(kategori).forEach(id => {
+      document.getElementById(id).textContent =
+        'Gagal memuat materi. Silakan coba lagi.';
+    });
+  }
+}
+
 
         // TATA BAHASA
         else if (namaKategori === 'TATA_BAHASA') {
