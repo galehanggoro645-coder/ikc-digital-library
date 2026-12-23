@@ -2370,6 +2370,7 @@ async function bukaRingkasanTextbook() {
 }
 
 
+
 async function muatKontenRingkasan(idBab) {
   const kategori = {
     KOSAKATA: 'ringkasanKosakata',
@@ -2378,6 +2379,29 @@ async function muatKontenRingkasan(idBab) {
     BUDAYA_INFORMASI: 'ringkasanBudaya',
     POIN_PENTING: 'ringkasanPoinPenting'
   };
+
+  // Membuat tombol buka/tutup terjemahan
+  function buatTombolTerjemahan(kartu, label, isi) {
+    if (!isi || !isi.trim()) return;
+
+    const tombol = document.createElement('button');
+    tombol.type = 'button';
+    tombol.textContent = 'Buka Terjemahan';
+
+    const konten = document.createElement('div');
+    konten.hidden = true;
+    konten.style.marginTop = '10px';
+    konten.textContent = isi;
+
+    tombol.addEventListener('click', () => {
+      konten.hidden = !konten.hidden;
+      tombol.textContent = konten.hidden
+        ? 'Buka Terjemahan'
+        : 'Tutup Terjemahan';
+    });
+
+    kartu.append(tombol, konten);
+  }
 
   Object.values(kategori).forEach(id => {
     document.getElementById(id).textContent = 'Memuat materi...';
@@ -2391,8 +2415,9 @@ async function muatKontenRingkasan(idBab) {
   }
 
   try {
-    const url = 'https://script.google.com/macros/s/AKfycbzHatI3cAE2mzUs_Xi-uFX_QiJfaazzHN2tkTAORArZVk9-QLuQiR9Oo5bPbXRLhjy50A/exec?aksi=kontenBab&idBab='
-  + encodeURIComponent(idBab);
+    const url =
+      'https://script.google.com/macros/s/AKfycbzHatI3cAE2mzUs_Xi-uFX_QiJfaazzHN2tkTAORArZVk9-QLuQiR9Oo5bPbXRLhjy50A/exec?aksi=kontenBab&idBab='
+      + encodeURIComponent(idBab);
 
     const response = await fetch(url);
     const hasil = await response.json();
@@ -2422,10 +2447,79 @@ async function muatKontenRingkasan(idBab) {
         const judul = document.createElement('h4');
         judul.textContent = item.JUDUL || '';
 
-        const isi = document.createElement('p');
-        isi.textContent = item.ISI || '';
+        kartu.appendChild(judul);
 
-        kartu.append(judul, isi);
+        // KOSAKATA
+        if (namaKategori === 'KOSAKATA') {
+          buatTombolTerjemahan(
+            kartu,
+            'Terjemahan',
+            item.ARTI
+          );
+        }
+
+        // TATA BAHASA
+        else if (namaKategori === 'TATA_BAHASA') {
+          if (item.RUMUS) {
+            const rumus = document.createElement('p');
+            rumus.textContent = item.RUMUS;
+            kartu.appendChild(rumus);
+          }
+
+          const contohKorea = [];
+          const contohIndonesia = [];
+
+          for (let i = 1; i <= 3; i++) {
+            if (item[`CONTOH_KOREA_${i}`]) {
+              contohKorea.push(item[`CONTOH_KOREA_${i}`]);
+            }
+
+            if (item[`CONTOH_INDONESIA_${i}`]) {
+              contohIndonesia.push(item[`CONTOH_INDONESIA_${i}`]);
+            }
+          }
+
+          contohKorea.forEach(teks => {
+            const contoh = document.createElement('p');
+            contoh.textContent = teks;
+            kartu.appendChild(contoh);
+          });
+
+          const terjemahan = [
+            item.PENJELASAN,
+            ...contohIndonesia
+          ].filter(Boolean).join('\n\n');
+
+          buatTombolTerjemahan(
+            kartu,
+            'Terjemahan',
+            terjemahan
+          );
+        }
+
+        // PERCAKAPAN DAN BUDAYA
+        else if (
+          namaKategori === 'PERCAKAPAN' ||
+          namaKategori === 'BUDAYA_INFORMASI'
+        ) {
+          const isi = document.createElement('p');
+          isi.textContent = item.ISI || '';
+          kartu.appendChild(isi);
+
+          buatTombolTerjemahan(
+            kartu,
+            'Terjemahan',
+            item.TERJEMAHAN
+          );
+        }
+
+        // POIN PENTING
+        else if (namaKategori === 'POIN_PENTING') {
+          const isi = document.createElement('p');
+          isi.textContent = item.ISI || '';
+          kartu.appendChild(isi);
+        }
+
         wadah.appendChild(kartu);
       });
     });
@@ -2439,6 +2533,7 @@ async function muatKontenRingkasan(idBab) {
     });
   }
 }
+
   
   
 // Kembali ke halaman utama
