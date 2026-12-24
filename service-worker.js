@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'ikc-library-v3';
+const CACHE_NAME = 'ikc-library-v4';
 
 const FILES_TO_CACHE = [
   './',
