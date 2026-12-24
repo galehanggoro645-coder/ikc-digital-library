@@ -4330,12 +4330,36 @@ function tambahkanContohDenganSorotan(teks, wadah, pola, warna) {
   const sumber = String(teks || '');
   const polaAsli = String(pola || '').trim().replace(/^[-~]+\\s*/, '');
   if (!sumber) return;
-  if (!polaAsli) {
-    wadah.textContent = sumber;
-    return;
+  if (!polaAsli) { wadah.textContent = sumber; return; }
+  let posisi = 0;
+  let adaSorotan = false;
+  while (posisi < sumber.length) {
+    let indeks = sumber.indexOf(polaAsli, posisi);
+    // Untuk -기, hindari menandai 기 yang berada di tengah kata.
+    if (polaAsli === '기') {
+      while (indeks !== -1) {
+        const sesudah = sumber.slice(indeks + 1);
+        const batas = /^(?:는|가|를|에|도|만|와|과|의|로|부터|까지)?(?:\\s|[.,!?…]|$)/.test(sesudah);
+        if (batas) break;
+        indeks = sumber.indexOf(polaAsli, indeks + 1);
+      }
+    }
+    if (indeks === -1) break;
+    adaSorotan = true;
+    if (indeks > posisi) wadah.appendChild(document.createTextNode(sumber.slice(posisi, indeks)));
+    const penanda = document.createElement('span');
+    penanda.className = 'grammar-pattern-highlight';
+    penanda.textContent = polaAsli;
+    penanda.style.color = warna;
+    penanda.style.backgroundColor = warna + '18';
+    penanda.style.borderBottomColor = warna;
+    wadah.appendChild(penanda);
+    posisi = indeks + polaAsli.length;
   }
-
-  const aman = polaAsli.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\// Menampilkan materi Tata Bahasa sebagai kartu infografis ringkas
+  if (!adaSorotan) wadah.textContent = sumber;
+  else if (posisi < sumber.length) wadah.appendChild(document.createTextNode(sumber.slice(posisi)));
+}
+// Menampilkan materi Tata Bahasa sebagai kartu infografis ringkas
 function tampilkanDaftarTataBahasa() {');
   // Untuk akhiran satu suku kata seperti -기, batasi pada akhir unsur kata
   // sebelum partikel umum, spasi, tanda baca, atau akhir kalimat.
