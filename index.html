@@ -2138,6 +2138,205 @@ footer {
 body.ringkasan-mode > header {
   display: none !important;
 }
+
+/* =====================================
+   IKC GRAMMAR - VISUAL STUDY GRID
+===================================== */
+#tataBahasaPage {
+  max-width: 1480px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+#tataBahasaPage > .card:first-child {
+  padding: 20px 22px;
+  border-radius: 18px;
+}
+
+#tataBahasaPage #daftarTataBahasa {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 13px;
+  margin-top: 16px;
+}
+
+#tataBahasaPage .grammar-study-card {
+  --grammar-accent: #4D91D5;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #DFE8F2;
+  border-top: 4px solid var(--grammar-accent);
+  border-radius: 13px;
+  background: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(25, 61, 107, 0.055);
+  overflow-wrap: anywhere;
+}
+
+#tataBahasaPage .grammar-card-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 9px;
+}
+
+#tataBahasaPage .grammar-card-number,
+#tataBahasaPage .grammar-card-chapter {
+  color: #71849A;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .55px;
+}
+
+#tataBahasaPage .grammar-card-title {
+  color: #173B63;
+  font-size: 21px;
+  line-height: 1.3;
+  margin: 0 0 3px;
+  word-break: keep-all;
+}
+
+#tataBahasaPage .grammar-card-meaning {
+  color: #54708D;
+  font-size: 11px;
+  line-height: 1.5;
+  margin: 0 0 11px;
+}
+
+#tataBahasaPage .grammar-card-section {
+  padding: 9px 0 0;
+  margin-top: 8px;
+  border-top: 1px solid #EAF0F6;
+}
+
+#tataBahasaPage .grammar-card-section h4 {
+  color: #315B83;
+  font-size: 10px;
+  line-height: 1.35;
+  margin: 0 0 4px;
+  letter-spacing: .15px;
+}
+
+#tataBahasaPage .grammar-card-copy {
+  color: #40566E;
+  font-size: 10.5px;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+#tataBahasaPage .grammar-formula {
+  background: #F0F6FD;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px;
+  margin-top: 9px;
+}
+
+#tataBahasaPage .grammar-formula h4 {
+  color: #28639A;
+}
+
+#tataBahasaPage .grammar-formula .grammar-card-copy {
+  color: #174D80;
+  font-weight: 700;
+}
+
+#tataBahasaPage .grammar-example-korean .grammar-card-copy {
+  color: #173B63;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.75;
+}
+
+#tataBahasaPage .grammar-example-meaning .grammar-card-copy {
+  color: #647B92;
+  font-size: 10px;
+}
+
+#tataBahasaPage .grammar-tips {
+  background: #FFF6E8;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px;
+  margin-top: 9px;
+}
+
+#tataBahasaPage .grammar-tips h4 {
+  color: #966B2D;
+}
+
+#tataBahasaPage .grammar-tips .grammar-card-copy {
+  color: #765B36;
+}
+
+#tataBahasaPage #detailTataBahasa {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  #tataBahasaPage #daftarTataBahasa {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+@media (max-width: 600px) {
+  #tataBahasaPage {
+    padding: 0 2px 20px;
+  }
+
+  #tataBahasaPage > .card:first-child {
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  #tataBahasaPage #daftarTataBahasa {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  #tataBahasaPage .grammar-study-card {
+    padding: 10px;
+    border-radius: 11px;
+  }
+
+  #tataBahasaPage .grammar-card-title {
+    font-size: 17px;
+  }
+
+  #tataBahasaPage .grammar-card-meaning {
+    font-size: 10px;
+  }
+
+  #tataBahasaPage .grammar-card-copy {
+    font-size: 9.5px;
+    line-height: 1.55;
+  }
+
+  #tataBahasaPage .grammar-example-korean .grammar-card-copy {
+    font-size: 11px;
+  }
+
+  #tataBahasaPage .grammar-card-section h4 {
+    font-size: 9px;
+  }
+
+  #tataBahasaPage .grammar-card-number,
+  #tataBahasaPage .grammar-card-chapter {
+    font-size: 8px;
+  }
+}
+
+@media (max-width: 350px) {
+  #tataBahasaPage #daftarTataBahasa {
+    grid-template-columns: 1fr;
+  }
+}
+
 </style>
 
 
@@ -4001,7 +4200,7 @@ document.getElementById('hasilLatihanSoal').style.display = 'block';
   }
 }
   
-// Menampilkan daftar berdasarkan bab dan kata kunci
+// Menampilkan seluruh materi sebagai kartu visual dalam grid
 function tampilkanDaftarTataBahasa() {
   const daftar = document.getElementById('daftarTataBahasa');
   const status = document.getElementById('statusGrammar');
@@ -4038,28 +4237,74 @@ function tampilkanDaftarTataBahasa() {
   }
 
   status.textContent = kataKunci
-    ? 'Ditemukan ' + hasilFilter.length + ' hasil pencarian.'
-    : 'Ditemukan ' + hasilFilter.length + ' materi tata bahasa.';
+    ? 'Ditemukan ' + hasilFilter.length + ' materi.'
+    : 'Menampilkan ' + hasilFilter.length + ' materi tata bahasa.';
 
-  hasilFilter.forEach(function(item) {
-    const kartu = document.createElement('button');
+  hasilFilter.forEach(function(item, index) {
+    const kartu = document.createElement('article');
+    kartu.className = 'grammar-study-card';
 
-    kartu.type = 'button';
-    kartu.className = 'menu-button secondary';
+    const warna = String(item.warnaPola || item.warna_pola || '').trim();
+    if (/^#[0-9a-fA-F]{6}$/.test(warna)) {
+      kartu.style.setProperty('--grammar-accent', warna);
+    }
 
-    kartu.textContent =
-      'BAB ' + item.bab + '  |  ' +
-      item.tataBahasa + ' — ' + item.arti;
+    const kepala = document.createElement('div');
+    kepala.className = 'grammar-card-topline';
 
-    kartu.onclick = function() {
-      tampilkanDetailTataBahasa(item.id);
-    };
+    const nomor = document.createElement('span');
+    nomor.className = 'grammar-card-number';
+    nomor.textContent = 'POLA ' + String(index + 1).padStart(2, '0');
+
+    const babLabel = document.createElement('span');
+    babLabel.className = 'grammar-card-chapter';
+    babLabel.textContent = 'BAB ' + item.bab;
+
+    kepala.appendChild(nomor);
+    kepala.appendChild(babLabel);
+    kartu.appendChild(kepala);
+
+    const judul = document.createElement('h3');
+    judul.className = 'grammar-card-title';
+    judul.textContent = item.tataBahasa || 'Pola Tata Bahasa';
+    kartu.appendChild(judul);
+
+    if (item.arti) {
+      const arti = document.createElement('p');
+      arti.className = 'grammar-card-meaning';
+      arti.textContent = item.arti;
+      kartu.appendChild(arti);
+    }
+
+    function tambahBagian(judulBagian, isi, kelas) {
+      if (isi === undefined || isi === null || String(isi).trim() === '') return;
+
+      const bagian = document.createElement('section');
+      bagian.className = 'grammar-card-section' + (kelas ? ' ' + kelas : '');
+
+      const heading = document.createElement('h4');
+      heading.textContent = judulBagian;
+
+      const teks = document.createElement('p');
+      teks.textContent = String(isi);
+      teks.className = 'grammar-card-copy';
+
+      bagian.appendChild(heading);
+      bagian.appendChild(teks);
+      kartu.appendChild(bagian);
+    }
+
+    tambahBagian('Rumus', item.rumus, 'grammar-formula');
+    tambahBagian('Penjelasan', item.penjelasan, 'grammar-explanation');
+    tambahBagian('Contoh Bahasa Korea', item.contohKorea, 'grammar-example-korean');
+    tambahBagian('Arti Contoh', item.contohIndonesia, 'grammar-example-meaning');
+    tambahBagian('Catatan & Tips', item.catatan, 'grammar-tips');
 
     daftar.appendChild(kartu);
   });
 }
 
-// Menampilkan detail berdasarkan ID materi
+// Tetap tersedia untuk tautan internal atau pemanggilan lama.
 function tampilkanDetailTataBahasa(id) {
   const item = dataSemuaTataBahasa.find(function(data) {
     return String(data.id) === String(id);
@@ -4067,57 +4312,17 @@ function tampilkanDetailTataBahasa(id) {
 
   if (!item) return;
 
-  const pilihan = document.getElementById('pilihBabGrammar');
-
-  // Otomatis memilih bab sumber materi
-  pilihan.value = String(item.bab).trim();
-
-  // Memperbarui daftar sesuai bab sumber
+  document.getElementById('pilihBabGrammar').value = String(item.bab).trim();
+  document.getElementById('cariTataBahasa').value = '';
   tampilkanDaftarTataBahasa();
 
-  const detail = document.getElementById('detailTataBahasa');
-  detail.innerHTML = '';
-
-  const kartu = document.createElement('div');
-  kartu.className = 'card';
-
-  const judulBab = document.createElement('p');
-  judulBab.style.color = '#193D6B';
-  judulBab.style.fontWeight = 'bold';
-  judulBab.textContent = '📘 BAB ' + item.bab;
-
-  kartu.appendChild(judulBab);
-
-  function tambahBagian(judul, isi) {
-    if (isi === undefined || isi === null || String(isi).trim() === '') {
-      return;
-    }
-
-    const heading = document.createElement('h3');
-    heading.style.color = '#193D6B';
-    heading.textContent = judul;
-
-    const paragraf = document.createElement('p');
-    paragraf.style.lineHeight = '1.7';
-    paragraf.textContent = isi;
-
-    kartu.appendChild(heading);
-    kartu.appendChild(paragraf);
-  }
-
-  tambahBagian(item.tataBahasa, item.arti);
-  tambahBagian('Rumus', item.rumus);
-  tambahBagian('Penjelasan', item.penjelasan);
-  tambahBagian('Contoh Bahasa Korea', item.contohKorea);
-  tambahBagian('Terjemahan Indonesia', item.contohIndonesia);
-  tambahBagian('Catatan', item.catatan);
-
-  detail.appendChild(kartu);
-
-  detail.scrollIntoView({
-    behavior: 'smooth',
-    block: 'start'
+  const kartu = Array.from(
+    document.querySelectorAll('#daftarTataBahasa .grammar-study-card')
+  ).find(function(elemen) {
+    return elemen.querySelector('.grammar-card-title')?.textContent === item.tataBahasa;
   });
+
+  if (kartu) kartu.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 // Memperbarui tampilan ketika bab berubah
