@@ -1798,6 +1798,340 @@ footer {
   }
 }
 
+
+/* ==========================================
+   IKC RINGKASAN TEXTBOOK — DARK BLUE EDITION
+   Tampilan khusus halaman rangkuman.
+========================================== */
+
+#ringkasanTextbookPage {
+  --summary-navy: #0B1D34;
+  --summary-blue: #17395E;
+  --summary-accent: #68A6E3;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(14px, 3vw, 28px);
+  border: 1px solid rgba(117, 165, 214, 0.22);
+  border-radius: 26px;
+  color: #EAF3FF;
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(56, 112, 171, 0.28), transparent 34%),
+    radial-gradient(ellipse at 92% 42%, rgba(41, 91, 143, 0.22), transparent 32%),
+    repeating-linear-gradient(135deg, rgba(255,255,255,0.018) 0, rgba(255,255,255,0.018) 1px, transparent 1px, transparent 9px),
+    linear-gradient(145deg, #0B1D34 0%, #102B49 52%, #0C2038 100%);
+  box-shadow: 0 18px 48px rgba(7, 24, 44, 0.18);
+}
+
+#ringkasanTextbookPage::before,
+#ringkasanTextbookPage::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border: 1px solid rgba(150, 190, 229, 0.10);
+  border-radius: 50%;
+}
+
+#ringkasanTextbookPage::before {
+  width: 330px;
+  height: 330px;
+  top: -190px;
+  right: -90px;
+  box-shadow: 0 0 0 22px rgba(150,190,229,0.025), 0 0 0 46px rgba(150,190,229,0.018);
+}
+
+#ringkasanTextbookPage::after {
+  width: 220px;
+  height: 220px;
+  bottom: 110px;
+  left: -165px;
+  box-shadow: 0 0 0 22px rgba(150,190,229,0.025), 0 0 0 44px rgba(150,190,229,0.018);
+}
+
+#ringkasanTextbookPage .ringkasan-hero {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(20px, 4vw, 34px);
+  margin-bottom: 18px;
+  border: 1px solid rgba(164, 201, 237, 0.18);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 88% 15%, rgba(115, 173, 229, 0.26), transparent 30%),
+    linear-gradient(120deg, #1A426B 0%, #17385C 54%, #214E7A 100%);
+  box-shadow: 0 14px 32px rgba(0,0,0,0.16);
+}
+
+#ringkasanTextbookPage .ringkasan-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+#ringkasanTextbookPage .ringkasan-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 13px;
+  border: 1px solid rgba(223, 239, 255, 0.25);
+  border-radius: 11px;
+  color: #F4F9FF;
+  background: rgba(7, 26, 47, 0.24);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#ringkasanTextbookPage .ringkasan-back:hover {
+  background: rgba(7, 26, 47, 0.42);
+}
+
+#ringkasanTextbookPage .ringkasan-brand,
+#ringkasanTextbookPage .ringkasan-kicker,
+#ringkasanTextbookPage .ringkasan-step {
+  color: #B8D5F2;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.35px;
+}
+
+#ringkasanTextbookPage .ringkasan-hero-content {
+  position: relative;
+  z-index: 1;
+  max-width: 590px;
+  margin-top: 30px;
+}
+
+#ringkasanTextbookPage .ringkasan-hero h2 {
+  margin: 10px 0 9px;
+  color: #FFFFFF;
+  font-size: clamp(27px, 5vw, 39px);
+  line-height: 1.15;
+  letter-spacing: -0.7px;
+}
+
+#ringkasanTextbookPage .ringkasan-hero p {
+  max-width: 540px;
+  margin: 0;
+  color: #D5E6F7;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+#ringkasanTextbookPage .ringkasan-hero-mark {
+  position: absolute;
+  right: 24px;
+  bottom: 8px;
+  color: rgba(225, 240, 255, 0.075);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: clamp(48px, 10vw, 100px);
+  font-weight: 800;
+  letter-spacing: -5px;
+  pointer-events: none;
+}
+
+#ringkasanTextbookPage .ringkasan-picker-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 0.8fr);
+  align-items: end;
+  gap: 18px 24px;
+  padding: 21px 23px;
+  margin-bottom: 20px;
+  border: 1px solid #DCE8F5;
+  border-radius: 18px;
+  color: #193653;
+  background: linear-gradient(135deg, #FFFFFF 0%, #F1F7FD 100%);
+  box-shadow: 0 9px 24px rgba(0,0,0,0.12);
+}
+
+#ringkasanTextbookPage .ringkasan-picker-copy h3 {
+  margin: 5px 0 4px;
+  color: #17395E;
+  font-size: 18px;
+}
+
+#ringkasanTextbookPage .ringkasan-picker-copy p {
+  margin: 0;
+  color: #687F98;
+  font-size: 12px;
+}
+
+#ringkasanTextbookPage .ringkasan-step {
+  color: #4A82B8;
+}
+
+#ringkasanTextbookPage .ringkasan-select-label {
+  margin: 0 0 6px;
+  color: #526C87;
+  font-size: 10px;
+  letter-spacing: 0.8px;
+}
+
+#ringkasanTextbookPage .ringkasan-select {
+  min-height: 46px;
+  margin: 0;
+  border: 1px solid #CAD9E9;
+  border-radius: 11px;
+  color: #183B60;
+  background: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#ringkasanTextbookPage #kontenRingkasanTextbook {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+#ringkasanTextbookPage .ringkasan-section {
+  min-width: 0;
+  padding: 19px;
+  border: 1px solid #DCE7F2;
+  border-radius: 19px;
+  color: #263E58;
+  background: linear-gradient(155deg, #FFFFFF 0%, #F7FAFE 100%);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.13);
+}
+
+#ringkasanTextbookPage .ringkasan-section-wide {
+  grid-column: 1 / -1;
+}
+
+#ringkasanTextbookPage .ringkasan-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding-bottom: 15px;
+  margin-bottom: 15px;
+  border-bottom: 1px solid #E5EDF6;
+}
+
+#ringkasanTextbookPage .ringkasan-section-icon {
+  display: flex;
+  flex: 0 0 43px;
+  width: 43px;
+  height: 43px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #D4E4F4;
+  border-radius: 13px;
+  color: #1D568B;
+  background: linear-gradient(145deg, #EAF4FF, #DCEBFA);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+#ringkasanTextbookPage .ringkasan-section-korean {
+  display: block;
+  margin-bottom: 2px;
+  color: #6486A8;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+#ringkasanTextbookPage .ringkasan-section-heading h3 {
+  margin: 0;
+  color: #17395E;
+  font-size: 17px;
+}
+
+#ringkasanTextbookPage .ringkasan-section-heading p {
+  margin: 3px 0 0;
+  color: #7A8DA2;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+#ringkasanTextbookPage .ringkasan-section > div[id^="ringkasan"] {
+  min-width: 0;
+}
+
+#ringkasanTextbookPage .ringkasan-section > div[id^="ringkasan"] > .card {
+  margin: 0 0 11px;
+  padding: 15px;
+  border: 1px solid #E0EAF4;
+  border-radius: 14px;
+  color: #2A4058;
+  background: #FFFFFF;
+  box-shadow: 0 3px 12px rgba(31, 69, 108, 0.055);
+}
+
+#ringkasanTextbookPage .ringkasan-section > div[id^="ringkasan"] > .card:last-child {
+  margin-bottom: 0;
+}
+
+#ringkasanTextbookPage .ringkasan-section > div[id^="ringkasan"] > .card h4 {
+  margin-top: 0;
+  color: #1C4D7C;
+}
+
+#ringkasanTextbookPage .ringkasan-page-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 5px 2px;
+  color: #8EACCB;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+}
+
+@media (max-width: 650px) {
+  #ringkasanTextbookPage {
+    padding: 11px;
+    border-radius: 19px;
+  }
+
+  #ringkasanTextbookPage .ringkasan-hero {
+    padding: 19px;
+    border-radius: 17px;
+  }
+
+  #ringkasanTextbookPage .ringkasan-hero-content {
+    margin-top: 24px;
+  }
+
+  #ringkasanTextbookPage .ringkasan-brand {
+    font-size: 8px;
+    letter-spacing: 0.8px;
+  }
+
+  #ringkasanTextbookPage .ringkasan-picker-panel {
+    grid-template-columns: 1fr;
+    gap: 13px;
+    padding: 17px;
+  }
+
+  #ringkasanTextbookPage #kontenRingkasanTextbook {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  #ringkasanTextbookPage .ringkasan-section-wide {
+    grid-column: auto;
+  }
+
+  #ringkasanTextbookPage .ringkasan-section {
+    padding: 15px;
+    border-radius: 16px;
+  }
+
+  #ringkasanTextbookPage .ringkasan-page-footer {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 5px;
+  }
+}
+
 </style>
 
 
@@ -2117,63 +2451,113 @@ footer {
 <!-- HALAMAN RINGKASAN TEXTBOOK -->
 <section id="ringkasanTextbookPage" class="hidden-page">
 
-  <div class="card">
-
-    <button
-      type="button"
-      class="secondary"
-      onclick="keHome()"
-    >
-      ← Kembali
-    </button>
-
-    <div class="vocab-heading" style="margin-top:20px;">
-      <span class="vocab-heading-icon">📖</span>
-      <div>
-        <span class="vocab-eyebrow">IKC LEARNING LIBRARY</span>
-        <h2>Ringkasan Textbook</h2>
-        <p>Materi pembelajaran lengkap berdasarkan bab.</p>
-      </div>
+  <div class="ringkasan-hero">
+    <div class="ringkasan-topbar">
+      <button
+        type="button"
+        class="ringkasan-back"
+        onclick="keHome()"
+        aria-label="Kembali ke menu utama"
+      >
+        <span aria-hidden="true">←</span>
+        <span>Kembali</span>
+      </button>
+      <span class="ringkasan-brand">IKC LEARNING LIBRARY</span>
     </div>
 
-    <label for="pilihBabRingkasan">Pilih Bab</label>
+    <div class="ringkasan-hero-content">
+      <span class="ringkasan-kicker">EPS-TOPIK 2024 · STUDY MODULE</span>
+      <h2>Ringkasan Textbook</h2>
+      <p>Pelajari setiap bab dengan rangkuman visual, kosakata, tata bahasa, percakapan, serta wawasan budaya Korea.</p>
+    </div>
+
+    <div class="ringkasan-hero-mark" aria-hidden="true">한국어</div>
+  </div>
+
+  <div class="ringkasan-picker-panel">
+    <div class="ringkasan-picker-copy">
+      <span class="ringkasan-step">MULAI BELAJAR</span>
+      <h3>Pilih bab pembelajaran</h3>
+      <p>Pilih bab untuk membuka seluruh rangkuman materinya.</p>
+    </div>
+
+    <label class="ringkasan-select-label" for="pilihBabRingkasan">DAFTAR BAB</label>
     <select
-  id="pilihBabRingkasan"
-  class="field"
-  onchange="muatKontenRingkasan(this.value)"
->
+      id="pilihBabRingkasan"
+      class="field ringkasan-select"
+      onchange="muatKontenRingkasan(this.value)"
+    >
       <option value="">Pilih bab yang ingin dipelajari</option>
     </select>
-
   </div>
 
   <div id="kontenRingkasanTextbook">
 
-    <div class="card">
-      <h3>어휘 · Kosakata</h3>
+    <div class="ringkasan-section ringkasan-section-vocab">
+      <div class="ringkasan-section-heading">
+        <span class="ringkasan-section-icon">가</span>
+        <div>
+          <span class="ringkasan-section-korean">어휘</span>
+          <h3>Kosakata</h3>
+          <p>Kenali kata-kata penting melalui ilustrasi dan arti.</p>
+        </div>
+      </div>
       <div id="ringkasanKosakata"></div>
     </div>
 
-    <div class="card">
-      <h3>문법 · Tata Bahasa</h3>
+    <div class="ringkasan-section">
+      <div class="ringkasan-section-heading">
+        <span class="ringkasan-section-icon">文</span>
+        <div>
+          <span class="ringkasan-section-korean">문법</span>
+          <h3>Tata Bahasa</h3>
+          <p>Pahami pola kalimat dan cara penggunaannya.</p>
+        </div>
+      </div>
       <div id="ringkasanGrammar"></div>
     </div>
 
-    <div class="card">
-      <h3>대화 · Percakapan</h3>
+    <div class="ringkasan-section">
+      <div class="ringkasan-section-heading">
+        <span class="ringkasan-section-icon">話</span>
+        <div>
+          <span class="ringkasan-section-korean">대화</span>
+          <h3>Percakapan</h3>
+          <p>Pelajari ungkapan dan percakapan sehari-hari.</p>
+        </div>
+      </div>
       <div id="ringkasanDialog"></div>
     </div>
 
-    <div class="card">
-      <h3>문화와 정보 · Budaya dan Informasi</h3>
+    <div class="ringkasan-section ringkasan-section-wide">
+      <div class="ringkasan-section-heading">
+        <span class="ringkasan-section-icon">文化</span>
+        <div>
+          <span class="ringkasan-section-korean">문화와 정보</span>
+          <h3>Budaya dan Informasi</h3>
+          <p>Kenali kebiasaan, kehidupan, dan budaya masyarakat Korea.</p>
+        </div>
+      </div>
       <div id="ringkasanBudaya"></div>
     </div>
 
-    <div class="card">
-      <h3>핵심 정리 · Poin Penting</h3>
+    <div class="ringkasan-section ringkasan-section-wide">
+      <div class="ringkasan-section-heading">
+        <span class="ringkasan-section-icon">✓</span>
+        <div>
+          <span class="ringkasan-section-korean">핵심 정리</span>
+          <h3>Poin Penting</h3>
+          <p>Ingat kembali inti pembelajaran dari bab ini.</p>
+        </div>
+      </div>
       <div id="ringkasanPoinPenting"></div>
     </div>
 
+  </div>
+
+  <div class="ringkasan-page-footer">
+    <span>INDEPENDENT KOREAN CLASS</span>
+    <span>IKC DIGITAL LIBRARY</span>
   </div>
 
 </section>
