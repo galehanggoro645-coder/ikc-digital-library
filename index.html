@@ -2338,6 +2338,17 @@ body.ringkasan-mode > header {
 }
 
 
+/* Sorotan pola pada contoh kalimat Korea */
+#tataBahasaPage .grammar-pattern-highlight {
+  display: inline;
+  padding: 0 2px 1px;
+  border-bottom: 2px solid;
+  border-radius: 3px;
+  font-weight: 800;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
 /* Grammar infographic details */
 #tataBahasaPage .grammar-card-hero {
   position: relative;
@@ -4314,6 +4325,50 @@ document.getElementById('hasilLatihanSoal').style.display = 'block';
   }
 }
   
+// Menandai bagian pola tata bahasa tanpa mengubah teks Hangeul.
+function tambahkanContohDenganSorotan(teks, wadah, pola, warna) {
+  const sumber = String(teks || '');
+  const polaAsli = String(pola || '').trim().replace(/^[-~]+\\s*/, '');
+  if (!sumber) return;
+  if (!polaAsli) {
+    wadah.textContent = sumber;
+    return;
+  }
+
+  const aman = polaAsli.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\// Menampilkan materi Tata Bahasa sebagai kartu infografis ringkas
+function tampilkanDaftarTataBahasa() {');
+  // Untuk akhiran satu suku kata seperti -기, batasi pada akhir unsur kata
+  // sebelum partikel umum, spasi, tanda baca, atau akhir kalimat.
+  const ekspresi = polaAsli === '기'
+    ? new RegExp('기(?=(?:는|가|를|에|도|만|와|과|의|로|부터|까지)?(?:\\\\s|[.,!?…]|$))', 'g')
+    : new RegExp(aman, 'g');
+
+  let posisi = 0;
+  let cocok;
+  let adaSorotan = false;
+  while ((cocok = ekspresi.exec(sumber)) !== null) {
+    adaSorotan = true;
+    if (cocok.index > posisi) {
+      wadah.appendChild(document.createTextNode(sumber.slice(posisi, cocok.index)));
+    }
+    const penanda = document.createElement('span');
+    penanda.className = 'grammar-pattern-highlight';
+    penanda.textContent = cocok[0];
+    penanda.style.color = warna;
+    penanda.style.backgroundColor = warna + '18';
+    penanda.style.borderBottomColor = warna;
+    wadah.appendChild(penanda);
+    posisi = cocok.index + cocok[0].length;
+    if (cocok[0].length === 0) ekspresi.lastIndex++;
+  }
+
+  if (!adaSorotan) {
+    wadah.textContent = sumber;
+  } else if (posisi < sumber.length) {
+    wadah.appendChild(document.createTextNode(sumber.slice(posisi)));
+  }
+}
+
 // Menampilkan materi Tata Bahasa sebagai kartu infografis ringkas
 function tampilkanDaftarTataBahasa() {
   const daftar = document.getElementById('daftarTataBahasa');
@@ -4409,8 +4464,18 @@ function tampilkanDaftarTataBahasa() {
       heading.textContent = judulBagian;
 
       const teks = document.createElement('p');
-      teks.textContent = String(isi);
       teks.className = 'grammar-card-copy';
+
+      if (kelas === 'grammar-example-korean') {
+        tambahkanContohDenganSorotan(
+          isi,
+          teks,
+          item.tataBahasa,
+          /^#[0-9a-fA-F]{6}$/.test(warna) ? warna : '#4D91D5'
+        );
+      } else {
+        teks.textContent = String(isi);
+      }
 
       bagian.append(heading, teks);
       kartu.appendChild(bagian);
