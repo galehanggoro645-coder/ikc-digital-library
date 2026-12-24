@@ -2132,6 +2132,12 @@ footer {
   }
 }
 
+
+
+/* Header global disembunyikan khusus di halaman Rangkuman Textbook */
+body.ringkasan-mode > header {
+  display: none !important;
+}
 </style>
 
 
@@ -2799,6 +2805,9 @@ let statusLoginIKC = false;
 
 
 function tampilkanHalaman(nama) {
+  // Sembunyikan header global hanya saat membuka Rangkuman Textbook.
+  document.body.classList.toggle('ringkasan-mode', nama === 'ringkasanTextbookPage');
+
   const daftarHalaman = [
     'homePage',
     'kosakataPage',
