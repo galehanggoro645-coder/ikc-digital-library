@@ -1735,6 +1735,17 @@ footer {
   border-radius: 11px;
 }
 
+/* Ilustrasi untuk materi Budaya dan Informasi */
+.ringkasan-budaya-gambar {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  object-fit: contain;
+  margin: 12px auto 16px;
+  border-radius: 12px;
+  background: #EEF3F9;
+}
+
 #ringkasanKosakata .ringkasan-kosakata-judul {
   width: 100%;
   margin: 2px 0 0;
@@ -3383,6 +3394,50 @@ async function muatKontenRingkasan(idBab) {
           namaKategori === 'PERCAKAPAN' ||
           namaKategori === 'BUDAYA_INFORMASI'
         ) {
+          // Ilustrasi khusus materi Budaya dan Informasi.
+          // Nama file Drive dipetakan melalui ID_KONTEN ke kolom URL_GAMBAR.
+          if (namaKategori === 'BUDAYA_INFORMASI') {
+            const urlGambar = (item.URL_GAMBAR || '').trim();
+
+            if (urlGambar) {
+              try {
+                const alamatGambar = new URL(urlGambar);
+
+                if (
+                  alamatGambar.protocol === 'https:' ||
+                  alamatGambar.protocol === 'http:'
+                ) {
+                  const idDrive =
+                    alamatGambar.searchParams.get('id') ||
+                    (alamatGambar.pathname.match(/\/file\/d\/([^/]+)/) || [])[1] ||
+                    (alamatGambar.pathname.match(/\/d\/([^/]+)/) || [])[1];
+
+                  const sumberGambar =
+                    alamatGambar.hostname.includes('drive.google.com') && idDrive
+                      ? 'https://drive.google.com/thumbnail?id='
+                        + encodeURIComponent(idDrive)
+                        + '&sz=w1200'
+                      : alamatGambar.href;
+
+                  const gambar = document.createElement('img');
+                  gambar.src = sumberGambar;
+                  gambar.alt = item.JUDUL || 'Ilustrasi budaya dan informasi';
+                  gambar.loading = 'lazy';
+                  gambar.className = 'ringkasan-budaya-gambar';
+
+                  gambar.addEventListener('error', () => {
+                    console.error('Gagal memuat ilustrasi budaya:', sumberGambar);
+                    gambar.alt = 'Ilustrasi tidak dapat dimuat';
+                  });
+
+                  kartu.appendChild(gambar);
+                }
+              } catch (error) {
+                console.warn('URL ilustrasi budaya tidak valid:', urlGambar);
+              }
+            }
+          }
+
           if (item.ISI) {
             const isi = document.createElement('p');
             isi.textContent = item.ISI;
