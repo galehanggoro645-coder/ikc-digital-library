@@ -2470,19 +2470,6 @@ body.ringkasan-mode > header {
   window.setTimeout(function () {
     var splash = document.getElementById('ikcSplash');
     if (splash) splash.remove();
-
-    var login = document.getElementById('loginPage');
-    var home = document.getElementById('homePage');
-
-    // Jika proses utama gagal sebelum menampilkan halaman, tampilkan login.
-    if (
-      login &&
-      login.classList.contains('hidden-page') &&
-      home &&
-      home.classList.contains('hidden-page')
-    ) {
-      login.classList.remove('hidden-page');
-    }
   }, 7000);
 })();
 </script>
