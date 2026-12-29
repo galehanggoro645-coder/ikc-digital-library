@@ -4161,7 +4161,7 @@ const adaGambar = Array.isArray(soal.media) &&
       && media.urlFile;
   });
 
-if (soal.teksBacaan && !adaGambar) {
+if (soal.teksBacaan) {
   const bacaan = document.createElement('div');
   bacaan.textContent = soal.teksBacaan;
   bacaan.className = 'teks-bacaan-latihan';
