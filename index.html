@@ -2283,6 +2283,117 @@ body.ringkasan-mode > header {
   color: #765B36;
 }
 
+/* Perbesar kartu tata bahasa menjadi tampilan layar penuh */
+body.grammar-card-open {
+  overflow: hidden;
+}
+
+#tataBahasaPage .grammar-card-expand {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 29px;
+  height: 27px;
+  padding: 0;
+  border: 1px solid #D8E5F2;
+  border-radius: 8px;
+  background: #F2F7FC;
+  color: #285A91;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#tataBahasaPage .grammar-card-expand:hover {
+  background: #E4EFFA;
+  box-shadow: none;
+}
+
+#tataBahasaPage .grammar-study-card.grammar-card-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: clamp(20px, 4vw, 42px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 0;
+  border-top: 5px solid var(--grammar-accent);
+  border-radius: 0;
+  background: #FFFFFF;
+  box-shadow: none;
+  overscroll-behavior: contain;
+}
+
+#tataBahasaPage .grammar-card-expanded .grammar-card-topline {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 8px 0 12px;
+  margin: -4px 0 16px;
+  background: #FFFFFF;
+  border-bottom: 1px solid #EAF0F6;
+}
+
+#tataBahasaPage .grammar-card-expanded .grammar-card-expand {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: #EAF2FC;
+  font-size: 23px;
+}
+
+#tataBahasaPage .grammar-card-expanded .grammar-card-title {
+  font-size: clamp(25px, 4vw, 36px);
+}
+
+#tataBahasaPage .grammar-card-expanded .grammar-card-meaning {
+  font-size: clamp(14px, 2vw, 17px);
+}
+
+#tataBahasaPage .grammar-card-expanded .grammar-card-section {
+  padding-top: 16px;
+  margin-top: 16px;
+}
+
+#tataBahasaPage .grammar-card-expanded .grammar-card-section h4 {
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+#tataBahasaPage .grammar-card-expanded .grammar-card-copy {
+  font-size: clamp(15px, 2vw, 18px);
+  line-height: 1.85;
+}
+
+#tataBahasaPage .grammar-card-expanded .grammar-example-korean .grammar-card-copy {
+  font-size: clamp(18px, 2.5vw, 23px);
+}
+
+#tataBahasaPage .grammar-card-expanded .grammar-example-meaning .grammar-card-copy {
+  font-size: clamp(14px, 1.8vw, 17px);
+}
+
+#tataBahasaPage .grammar-card-expanded .grammar-card-image {
+  max-height: 280px;
+}
+
+@media (max-width: 600px) {
+  #tataBahasaPage .grammar-card-expanded {
+    padding: 15px 17px 30px;
+  }
+
+  #tataBahasaPage .grammar-card-expanded .grammar-card-topline {
+    margin-bottom: 14px;
+  }
+}
+
+
 #tataBahasaPage #detailTataBahasa {
   display: none;
 }
@@ -4379,6 +4490,51 @@ document.getElementById('hasilLatihanSoal').style.display = 'block';
   }
 }
   
+// Membuka/menutup satu kartu tata bahasa dalam tampilan layar penuh.
+// Hanya kartu pada halaman Tata Bahasa yang memakai fitur ini.
+let posisiScrollSebelumKartuPenuh = 0;
+
+function ubahTampilanPenuhKartuGrammar(kartu, tombol) {
+  const sedangPenuh = kartu.classList.contains('grammar-card-expanded');
+
+  if (sedangPenuh) {
+    kartu.classList.remove('grammar-card-expanded');
+    document.body.classList.remove('grammar-card-open');
+    tombol.textContent = '⛶';
+    tombol.title = 'Buka kartu dalam tampilan layar penuh';
+    tombol.setAttribute('aria-label', 'Perbesar kartu tata bahasa');
+
+    window.requestAnimationFrame(function() {
+      window.scrollTo(0, posisiScrollSebelumKartuPenuh);
+      tombol.focus({ preventScroll: true });
+    });
+    return;
+  }
+
+  // Simpan posisi daftar agar pengguna kembali ke kartu yang sama.
+  posisiScrollSebelumKartuPenuh = window.scrollY;
+  kartu.classList.add('grammar-card-expanded');
+  document.body.classList.add('grammar-card-open');
+  tombol.textContent = '×';
+  tombol.title = 'Tutup tampilan layar penuh';
+  tombol.setAttribute('aria-label', 'Tutup tampilan layar penuh');
+  kartu.scrollTop = 0;
+  tombol.focus({ preventScroll: true });
+}
+
+// Tombol Escape juga menutup kartu yang sedang diperbesar.
+document.addEventListener('keydown', function(event) {
+  if (event.key !== 'Escape') return;
+
+  const kartuAktif = document.querySelector(
+    '#tataBahasaPage .grammar-study-card.grammar-card-expanded'
+  );
+  if (!kartuAktif) return;
+
+  const tombol = kartuAktif.querySelector('.grammar-card-expand');
+  if (tombol) ubahTampilanPenuhKartuGrammar(kartuAktif, tombol);
+});
+
 // Menampilkan materi Tata Bahasa sebagai kartu infografis ringkas
 function tampilkanDaftarTataBahasa() {
   const daftar = document.getElementById('daftarTataBahasa');
@@ -4429,7 +4585,18 @@ function tampilkanDaftarTataBahasa() {
     const babLabel = document.createElement('span');
     babLabel.className = 'grammar-card-chapter';
     babLabel.textContent = 'BAB ' + item.bab;
-    kepala.append(nomor, babLabel);
+
+    const tombolPerbesar = document.createElement('button');
+    tombolPerbesar.type = 'button';
+    tombolPerbesar.className = 'grammar-card-expand';
+    tombolPerbesar.textContent = '⛶';
+    tombolPerbesar.title = 'Buka kartu dalam tampilan layar penuh';
+    tombolPerbesar.setAttribute('aria-label', 'Perbesar kartu tata bahasa');
+    tombolPerbesar.addEventListener('click', function() {
+      ubahTampilanPenuhKartuGrammar(kartu, tombolPerbesar);
+    });
+
+    kepala.append(nomor, babLabel, tombolPerbesar);
     kartu.appendChild(kepala);
 
     const hero = document.createElement('div');
