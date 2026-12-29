@@ -3724,6 +3724,11 @@ daftar.style.display = 'block';
 document.getElementById('areaKerjaSoal')
   .style.display = 'none';
 
+// Pastikan area hasil dan pembahasan tersembunyi
+// saat pengguna kembali ke daftar bab.
+document.getElementById('hasilLatihanSoal')
+  .style.display = 'none';
+
   try {
     const hasil = await panggilAPI({
       api: 'latihanSoal',
