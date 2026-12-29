@@ -4179,7 +4179,7 @@ if (soal.teksBacaan) {
   pilihan.className = 'daftar-pilihan-latihan';
 
   ['A', 'B', 'C', 'D'].forEach(function(huruf) {
-  const isi = soal.pilihan ? soal.pilihan[huruf] : '';
+    const isi = soal.pilihan ? soal.pilihan[huruf] : '';
 
     if (!isi) return;
 
@@ -4187,7 +4187,34 @@ if (soal.teksBacaan) {
     tombol.type = 'button';
     tombol.className = 'pilihan-jawaban';
 
-    tombol.textContent = huruf + '. ' + isi;
+    // Awalan huruf pilihan
+    const labelHuruf = document.createElement('span');
+    labelHuruf.textContent = huruf + '. ';
+    tombol.appendChild(labelHuruf);
+
+    // Tampilkan format teks dari Google Sheets, termasuk garis bawah.
+    const bagianFormat = soal.pilihanFormat
+      ? soal.pilihanFormat[huruf]
+      : null;
+
+    if (Array.isArray(bagianFormat) && bagianFormat.length > 0) {
+      bagianFormat.forEach(function(bagian) {
+        const rentang = document.createElement('span');
+        rentang.textContent = bagian.text || '';
+
+        if (bagian.underline) {
+          rentang.style.textDecoration = 'underline';
+          rentang.style.textDecorationThickness = '1.5px';
+          rentang.style.textUnderlineOffset = '3px';
+        }
+
+        tombol.appendChild(rentang);
+      });
+    } else {
+      const teksPilihan = document.createElement('span');
+      teksPilihan.textContent = isi;
+      tombol.appendChild(teksPilihan);
+    }
 
     if (jawabanPeserta[soal.idSoal] === huruf) {
       tombol.classList.add('terpilih');
