@@ -3080,6 +3080,10 @@ body.grammar-card-open {
 .admin-coming-soon p{margin:7px 0 0;color:#8191A5;font-size:11px;line-height:1.6}
 @media(max-width:560px){.admin-panel-shell{width:min(100% - 24px,760px);padding-top:18px}.admin-panel-top h2{font-size:24px}.admin-welcome-card{padding:17px}.admin-module-grid{grid-template-columns:1fr;gap:9px}.admin-module-card{min-height:80px}.admin-module-detail{padding:21px 18px}}
 
+
+/* Manajemen Pengguna Admin */
+.admin-users-panel{margin-top:22px}.admin-user-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.admin-user-stats>div{padding:16px;border:1px solid #E2EAF3;border-radius:13px;background:#F5F8FC}.admin-user-stats strong{display:block;color:#173B60;font-size:25px}.admin-user-stats span{display:block;margin-top:4px;color:#72839A;font-size:11px}.admin-user-search{display:flex;align-items:center;gap:9px;margin:18px 0 15px;padding:0 13px;border:1px solid #DCE5EF;border-radius:11px;background:#fff}.admin-user-search>span{font-size:22px;color:#718198}.admin-user-search input{width:100%;height:44px;border:0;outline:0;background:transparent;font:inherit;font-size:13px;color:#243B53}.admin-user-list-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:#244563;font-size:13px}.admin-user-list-head button{border:0;background:transparent;color:#376B9C;font:inherit;font-size:11px;cursor:pointer}.admin-users-message{margin:8px 0;color:#75869A;font-size:11px}.admin-user-list{display:grid;gap:10px}.admin-user-card{padding:14px;border:1px solid #E2EAF3;border-radius:13px;background:#fff}.admin-user-card-top{display:flex;align-items:center;gap:10px}.admin-user-avatar{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:11px;background:#EAF2FB;color:#315F8B;font-size:19px}.admin-user-main{display:grid;gap:3px;min-width:0;flex:1}.admin-user-main strong{overflow:hidden;color:#203D59;font-size:13px;text-overflow:ellipsis;white-space:nowrap}.admin-user-main span{color:#8291A4;font-size:10px}.admin-user-status{padding:5px 8px;border-radius:20px;font-size:9px;font-weight:700}.admin-user-status.is-active{background:#E8F6EE;color:#25804B}.admin-user-status.is-inactive{background:#FCEDEE;color:#B44A50}.admin-user-meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0 48px;color:#718198;font-size:10px}.admin-user-note{margin:9px 0 0 48px;color:#8291A4;font-size:10px}@media(max-width:560px){.admin-user-meta{margin-left:0}.admin-user-note{margin-left:0}}
+
 </style>
 
 
@@ -3255,7 +3259,17 @@ body.grammar-card-open {
       <span class="admin-pin-eyebrow">MODUL ADMIN IKC</span>
       <h2 id="judulModulAdmin">Modul Admin</h2>
       <p id="deskripsiModulAdmin"></p>
-      <div class="admin-coming-soon"><span aria-hidden="true">✦</span><strong>Modul sedang disiapkan</strong><p id="statusModulAdmin">Fitur ini akan diaktifkan setelah alur data dan keamanannya siap.</p></div>
+      <div id="adminPenggunaPanel" class="admin-users-panel" style="display:none">
+        <div class="admin-user-stats">
+          <div><strong id="jumlahPesertaAdmin">—</strong><span>Total peserta</span></div>
+          <div><strong id="jumlahTokenAktifAdmin">—</strong><span>Token aktif</span></div>
+        </div>
+        <div class="admin-user-search"><span>⌕</span><input id="cariPesertaAdmin" type="search" placeholder="Cari nama atau ID peserta..." oninput="filterDaftarPenggunaAdmin()"></div>
+        <div class="admin-user-list-head"><strong>Daftar Peserta</strong><button type="button" onclick="muatDaftarPenggunaAdmin()">↻ Muat ulang</button></div>
+        <p id="pesanDaftarPenggunaAdmin" class="admin-users-message" aria-live="polite">Memuat data peserta...</p>
+        <div id="daftarPenggunaAdmin" class="admin-user-list"></div>
+      </div>
+      <div id="adminModulePlaceholder" class="admin-coming-soon"><span aria-hidden="true">✦</span><strong>Modul sedang disiapkan</strong><p id="statusModulAdmin">Fitur ini akan diaktifkan setelah alur data dan keamanannya siap.</p></div>
     </div>
   </div>
 </section>
@@ -5953,13 +5967,15 @@ async function logoutAdminIKC() {
   tampilkanHalaman('homePage');
 }
 
+let daftarPenggunaAdminIKC = [];
+
 function bukaModulAdmin(modul) {
   if (!sessionStorage.getItem(IKC_ADMIN_TOKEN_KEY)) {
     tampilkanHalaman('adminPinPage');
     return;
   }
   const modulAdmin = {
-    pengguna: ['Manajemen Pengguna','Kelola data peserta dan akun yang menggunakan IKC Digital Library.','Tahap ini akan mencakup daftar pengguna, pencarian peserta, dan detail akun.'],
+    pengguna: ['Manajemen Pengguna','Kelola data peserta dan akun yang menggunakan IKC Digital Library.',''],
     akses: ['Manajemen Akses','Kelola token akses, masa aktif, dan pencatatan pembayaran.','Tahap ini akan mencakup pembuatan token, perubahan status akses, dan riwayat pembayaran.'],
     statistik: ['Statistik','Pantau perkembangan penggunaan IKC Digital Library.','Tahap ini akan menampilkan jumlah pengguna, aktivitas belajar, dan ringkasan nilai latihan.'],
     pengaturan: ['Pengaturan','Atur konfigurasi dan keamanan panel Admin IKC.','Tahap ini akan mencakup pengaturan keamanan, sesi Admin, dan preferensi aplikasi.']
@@ -5968,8 +5984,73 @@ function bukaModulAdmin(modul) {
   if (!data) return;
   document.getElementById('judulModulAdmin').textContent = data[0];
   document.getElementById('deskripsiModulAdmin').textContent = data[1];
+  const panelPengguna = document.getElementById('adminPenggunaPanel');
+  const placeholder = document.getElementById('adminModulePlaceholder');
+  panelPengguna.style.display = modul === 'pengguna' ? 'block' : 'none';
+  placeholder.style.display = modul === 'pengguna' ? 'none' : 'block';
   document.getElementById('statusModulAdmin').textContent = data[2];
   tampilkanHalaman('adminModulePage');
+  if (modul === 'pengguna') muatDaftarPenggunaAdmin();
+}
+
+async function muatDaftarPenggunaAdmin() {
+  const pesan = document.getElementById('pesanDaftarPenggunaAdmin');
+  const daftar = document.getElementById('daftarPenggunaAdmin');
+  const token = sessionStorage.getItem(IKC_ADMIN_TOKEN_KEY);
+  if (!token) {
+    tampilkanHalaman('adminPinPage');
+    return;
+  }
+  pesan.textContent = 'Mengambil data peserta dari database...';
+  daftar.innerHTML = '';
+  try {
+    const hasil = await kirimAuthIKC({
+      aksi: 'ADMIN_LIST_USERS',
+      token: token
+    });
+    if (!hasil.berhasil || !Array.isArray(hasil.peserta)) {
+      throw new Error(hasil.pesan || 'Format data peserta tidak sesuai.');
+    }
+    daftarPenggunaAdminIKC = hasil.peserta;
+    document.getElementById('jumlahPesertaAdmin').textContent = hasil.jumlah ?? hasil.peserta.length;
+    document.getElementById('jumlahTokenAktifAdmin').textContent =
+      hasil.peserta.filter(p => String(p.statusToken || '').toUpperCase() === 'AKTIF').length;
+    filterDaftarPenggunaAdmin();
+  } catch (error) {
+    pesan.textContent = error.message || 'Gagal memuat daftar peserta.';
+  }
+}
+
+function filterDaftarPenggunaAdmin() {
+  const kata = String(document.getElementById('cariPesertaAdmin').value || '').trim().toLowerCase();
+  const hasil = daftarPenggunaAdminIKC.filter(p =>
+    String(p.namaPeserta || '').toLowerCase().includes(kata) ||
+    String(p.idPeserta || '').toLowerCase().includes(kata)
+  );
+  const daftar = document.getElementById('daftarPenggunaAdmin');
+  const pesan = document.getElementById('pesanDaftarPenggunaAdmin');
+  pesan.textContent = hasil.length
+    ? 'Menampilkan ' + hasil.length + ' dari ' + daftarPenggunaAdminIKC.length + ' peserta.'
+    : 'Tidak ada peserta yang cocok dengan pencarian.';
+  daftar.innerHTML = hasil.map(p => {
+    const status = String(p.statusToken || 'TIDAK DIKETAHUI').toUpperCase();
+    const aktif = status === 'AKTIF';
+    const perangkat = p.perangkat && p.perangkat.statusPerangkat === 'AKTIF'
+      ? (p.perangkat.namaPerangkat || 'Terdaftar')
+      : 'Belum terdaftar';
+    const sesi = p.sesi ? 'Sesi aktif' : 'Tidak ada sesi aktif';
+    return '<article class="admin-user-card">' +
+      '<div class="admin-user-card-top"><div class="admin-user-avatar">♙</div><div class="admin-user-main"><strong>' + escapeHTMLAdmin(p.namaPeserta || 'Tanpa nama') + '</strong><span>' + escapeHTMLAdmin(p.idPeserta || 'ID belum dibuat') + '</span></div><span class="admin-user-status ' + (aktif ? 'is-active' : 'is-inactive') + '">' + escapeHTMLAdmin(status) + '</span></div>' +
+      '<div class="admin-user-meta"><span>Perangkat: ' + escapeHTMLAdmin(perangkat) + '</span><span>' + escapeHTMLAdmin(sesi) + '</span></div>' +
+      (p.keterangan ? '<p class="admin-user-note">' + escapeHTMLAdmin(p.keterangan) + '</p>' : '') +
+      '</article>';
+  }).join('');
+}
+
+function escapeHTMLAdmin(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[char]));
 }
 
 // =====================================
