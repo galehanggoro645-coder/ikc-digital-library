@@ -3046,6 +3046,40 @@ body.grammar-card-open {
   }
 }
 
+/* ADMIN DASHBOARD */
+.admin-panel-shell{width:min(100% - 32px,760px);margin:0 auto;padding:28px 0 52px}
+.admin-panel-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px}
+.admin-panel-top h2{margin:8px 0 5px;color:#173B60;font-size:27px}
+.admin-panel-top p{margin:0;color:#718198;font-size:13px}
+.admin-logout-button{background:#F3F6FA;border:1px solid #DFE7F0;color:#536A83;padding:9px 13px;font-size:12px;font-weight:700}
+.admin-welcome-card{display:flex;align-items:center;gap:16px;padding:20px;border-radius:18px;color:#fff;background:linear-gradient(125deg,#123B68,#326A9F);box-shadow:0 10px 24px rgba(25,61,107,.13)}
+.admin-welcome-mark{display:flex;align-items:center;justify-content:center;flex:0 0 52px;width:52px;height:52px;border-radius:15px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);font-size:15px;font-weight:800;letter-spacing:1px}
+.admin-welcome-card strong{font-size:15px}
+.admin-welcome-card p{margin:5px 0 0;color:#DCEBFA;font-size:12px;line-height:1.6}
+.admin-section-heading{display:flex;align-items:center;justify-content:space-between;margin:27px 2px 13px;color:#6F86A0;font-size:10px;font-weight:800;letter-spacing:1.3px}
+.admin-section-heading small{padding:5px 9px;border-radius:20px;background:#EAF1FA;color:#587493;font-size:10px;letter-spacing:0}
+.admin-module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.admin-module-card{display:flex;align-items:center;gap:12px;min-width:0;min-height:94px;padding:15px;text-align:left;background:#fff;color:#193D6B;border:1px solid #E0E8F2;border-radius:15px;box-shadow:0 4px 13px rgba(25,61,107,.045)}
+.admin-module-card:hover{border-color:#B9CDE3;background:#F9FBFE}
+.admin-module-icon{display:flex;align-items:center;justify-content:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;font-size:21px;font-weight:700}
+.admin-icon-users{background:#E5F0FF;color:#2862A0}.admin-icon-access{background:#E3F5ED;color:#25815A}.admin-icon-stats{background:#FFF2DF;color:#A66A20}.admin-icon-settings{background:#EEEAFE;color:#6656A5}
+.admin-module-copy{display:flex;flex:1;flex-direction:column;gap:5px;min-width:0}
+.admin-module-copy strong{font-size:13px;line-height:1.4}
+.admin-module-copy small{color:#8191A5;font-size:10px;line-height:1.45;font-weight:400}
+.admin-module-arrow{color:#91A7BF;font-size:24px}
+.admin-session-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:22px;padding:13px 15px;border:1px solid #E3EAF2;border-radius:12px;background:#F8FAFD;color:#68809A;font-size:11px}
+.admin-session-row span{display:flex;align-items:center;gap:8px}
+.admin-session-row i{width:7px;height:7px;border-radius:50%;background:#29A36A}
+.admin-session-row button{padding:5px 8px;background:transparent;color:#315F8A;font-size:11px;font-weight:700}
+.admin-module-detail{margin-top:20px;padding:26px;border:1px solid #E1E9F2;border-radius:18px;background:#fff;box-shadow:0 7px 22px rgba(25,61,107,.05)}
+.admin-module-detail h2{margin:9px 0;color:#173B60}
+.admin-module-detail>p{color:#718198;font-size:13px;line-height:1.7}
+.admin-coming-soon{margin-top:24px;padding:20px;border-radius:13px;background:#F3F7FC;border:1px solid #E4ECF5;text-align:center}
+.admin-coming-soon>span{color:#4779AD;font-size:22px}
+.admin-coming-soon strong{display:block;margin-top:7px;color:#315779;font-size:13px}
+.admin-coming-soon p{margin:7px 0 0;color:#8191A5;font-size:11px;line-height:1.6}
+@media(max-width:560px){.admin-panel-shell{width:min(100% - 24px,760px);padding-top:18px}.admin-panel-top h2{font-size:24px}.admin-welcome-card{padding:17px}.admin-module-grid{grid-template-columns:1fr;gap:9px}.admin-module-card{min-height:80px}.admin-module-detail{padding:21px 18px}}
+
 </style>
 
 
@@ -3189,21 +3223,39 @@ body.grammar-card-open {
 
 <!-- DASHBOARD ADMIN IKC -->
 <section id="adminDashboardPage" class="hidden-page">
-  <div class="admin-pin-shell">
-    <div class="admin-pin-card" style="text-align:left;">
-      <span class="admin-pin-eyebrow">INDEPENDENT KOREAN CLASS</span>
-      <h2 style="margin-top:10px;">Dashboard Admin</h2>
-      <p class="admin-pin-description">
-        Verifikasi berhasil. Area Admin IKC telah terbuka.
-      </p>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;">
-        <button type="button" class="secondary" onclick="periksaSesiAdmin()">Periksa Sesi</button>
-        <button type="button" class="primary" onclick="logoutAdminIKC()">Keluar Admin</button>
+  <div class="admin-panel-shell">
+    <div class="admin-panel-top">
+      <div>
+        <span class="admin-pin-eyebrow">INDEPENDENT KOREAN CLASS</span>
+        <h2>Dashboard Admin</h2>
+        <p>Panel kendali IKC Digital Library.</p>
       </div>
-      <p id="pesanDashboardAdmin" class="admin-pin-message" aria-live="polite"></p>
-      <div class="admin-pin-note" style="margin-top:22px;">
-        Fitur pengelolaan data akan ditambahkan pada tahap berikutnya.
-      </div>
+      <button type="button" class="admin-logout-button" onclick="logoutAdminIKC()">Keluar</button>
+    </div>
+    <div class="admin-welcome-card">
+      <div class="admin-welcome-mark">IKC</div>
+      <div><strong>Selamat datang, Admin!</strong><p>Kelola pengguna, akses perpustakaan, dan pantau aktivitas IKC dari satu tempat.</p></div>
+    </div>
+    <div class="admin-section-heading"><span>MENU PENGELOLAAN</span><small>4 modul</small></div>
+    <div class="admin-module-grid">
+      <button type="button" class="admin-module-card" onclick="bukaModulAdmin('pengguna')"><span class="admin-module-icon admin-icon-users">♙</span><span class="admin-module-copy"><strong>Manajemen Pengguna</strong><small>Data peserta dan akun pengguna</small></span><span class="admin-module-arrow">›</span></button>
+      <button type="button" class="admin-module-card" onclick="bukaModulAdmin('akses')"><span class="admin-module-icon admin-icon-access">⌑</span><span class="admin-module-copy"><strong>Manajemen Akses</strong><small>Token, masa akses, dan pembayaran</small></span><span class="admin-module-arrow">›</span></button>
+      <button type="button" class="admin-module-card" onclick="bukaModulAdmin('statistik')"><span class="admin-module-icon admin-icon-stats">▥</span><span class="admin-module-copy"><strong>Statistik</strong><small>Ringkasan penggunaan dan hasil belajar</small></span><span class="admin-module-arrow">›</span></button>
+      <button type="button" class="admin-module-card" onclick="bukaModulAdmin('pengaturan')"><span class="admin-module-icon admin-icon-settings">⚙</span><span class="admin-module-copy"><strong>Pengaturan</strong><small>Konfigurasi dan keamanan Admin</small></span><span class="admin-module-arrow">›</span></button>
+    </div>
+    <div class="admin-session-row"><span><i></i> Sesi Admin terlindungi</span><button type="button" onclick="periksaSesiAdmin()">Periksa sesi</button></div>
+    <p id="pesanDashboardAdmin" class="admin-pin-message" aria-live="polite"></p>
+  </div>
+</section>
+
+<section id="adminModulePage" class="hidden-page">
+  <div class="admin-panel-shell">
+    <button type="button" class="admin-back-button" onclick="tampilkanHalaman('adminDashboardPage')"><span aria-hidden="true">←</span><span>Kembali ke Dashboard</span></button>
+    <div class="admin-module-detail">
+      <span class="admin-pin-eyebrow">MODUL ADMIN IKC</span>
+      <h2 id="judulModulAdmin">Modul Admin</h2>
+      <p id="deskripsiModulAdmin"></p>
+      <div class="admin-coming-soon"><span aria-hidden="true">✦</span><strong>Modul sedang disiapkan</strong><p id="statusModulAdmin">Fitur ini akan diaktifkan setelah alur data dan keamanannya siap.</p></div>
     </div>
   </div>
 </section>
@@ -3823,6 +3875,7 @@ function tampilkanHalaman(nama) {
     'homePage',
     'adminPinPage',
     'adminDashboardPage',
+    'adminModulePage',
     'kosakataPage',
     'ringkasanTextbookPage',
     'tataBahasaPage',
@@ -5898,6 +5951,25 @@ async function logoutAdminIKC() {
   if (pesan) pesan.textContent = '';
 
   tampilkanHalaman('homePage');
+}
+
+function bukaModulAdmin(modul) {
+  if (!sessionStorage.getItem(IKC_ADMIN_TOKEN_KEY)) {
+    tampilkanHalaman('adminPinPage');
+    return;
+  }
+  const modulAdmin = {
+    pengguna: ['Manajemen Pengguna','Kelola data peserta dan akun yang menggunakan IKC Digital Library.','Tahap ini akan mencakup daftar pengguna, pencarian peserta, dan detail akun.'],
+    akses: ['Manajemen Akses','Kelola token akses, masa aktif, dan pencatatan pembayaran.','Tahap ini akan mencakup pembuatan token, perubahan status akses, dan riwayat pembayaran.'],
+    statistik: ['Statistik','Pantau perkembangan penggunaan IKC Digital Library.','Tahap ini akan menampilkan jumlah pengguna, aktivitas belajar, dan ringkasan nilai latihan.'],
+    pengaturan: ['Pengaturan','Atur konfigurasi dan keamanan panel Admin IKC.','Tahap ini akan mencakup pengaturan keamanan, sesi Admin, dan preferensi aplikasi.']
+  };
+  const data = modulAdmin[modul];
+  if (!data) return;
+  document.getElementById('judulModulAdmin').textContent = data[0];
+  document.getElementById('deskripsiModulAdmin').textContent = data[1];
+  document.getElementById('statusModulAdmin').textContent = data[2];
+  tampilkanHalaman('adminModulePage');
 }
 
 // =====================================
