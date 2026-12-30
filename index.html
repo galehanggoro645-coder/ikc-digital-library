@@ -2311,6 +2311,35 @@ footer {
   margin-bottom: 0;
 }
 
+/* Kartu percakapan — soft blue gradient */
+#ringkasanTextbookPage #ringkasanDialog > .conversation-card {
+  padding: 17px;
+  border: 1px solid #D6E7F7;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #F4F9FF 0%, #EAF4FF 55%, #F8FBFF 100%);
+  box-shadow: 0 4px 14px rgba(48, 105, 158, 0.09);
+}
+
+#ringkasanTextbookPage #ringkasanDialog > .conversation-card h4 {
+  margin-bottom: 12px;
+  color: #245987;
+}
+
+#ringkasanTextbookPage #ringkasanDialog > .conversation-card .ringkasan-percakapan-isi {
+  margin: 0;
+  color: #294761;
+  line-height: 1.85;
+}
+
+#ringkasanTextbookPage #ringkasanDialog > .conversation-card .ringkasan-terjemahan-btn {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: #C9DDF0;
+}
+
+#ringkasanTextbookPage #ringkasanDialog > .conversation-card .ringkasan-terjemahan-isi {
+  color: #456783;
+}
+
 #ringkasanTextbookPage .ringkasan-section > div[id^="ringkasan"] > .card h4 {
   margin-top: 0;
   color: #1C4D7C;
@@ -3630,7 +3659,9 @@ async function muatKontenRingkasan(idBab) {
 
       daftar.forEach(item => {
         const kartu = document.createElement('div');
-        kartu.className = 'card';
+        kartu.className = namaKategori === 'PERCAKAPAN'
+          ? 'card conversation-card'
+          : 'card';
 
         const judul = document.createElement('h4');
         judul.textContent = item.JUDUL || '';
