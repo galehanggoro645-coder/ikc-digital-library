@@ -2870,6 +2870,182 @@ body.grammar-card-open {
   outline-offset: 2px;
 }
 
+
+/* HALAMAN PIN ADMIN */
+#adminPinPage {
+  min-height: calc(100vh - 110px);
+}
+
+.admin-pin-shell {
+  width: min(100% - 32px, 430px);
+  margin: 0 auto;
+  padding: 22px 0 48px;
+}
+
+.admin-back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 2px;
+  border: 0;
+  background: transparent;
+  color: #60758D;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.admin-back-button span:first-child {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.admin-pin-card {
+  margin-top: 34px;
+  padding: 34px 28px 26px;
+  border: 1px solid #E3EAF2;
+  border-radius: 22px;
+  background: linear-gradient(160deg, #FFFFFF 0%, #F7FAFE 100%);
+  box-shadow: 0 14px 38px rgba(24, 59, 96, 0.08);
+  text-align: center;
+}
+
+.admin-pin-icon {
+  display: flex;
+  width: 64px;
+  height: 64px;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 19px;
+  border: 1px solid #DCE8F6;
+  border-radius: 20px;
+  background: #EDF4FC;
+  color: #245783;
+}
+
+.admin-pin-eyebrow {
+  color: #6B87A5;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.35px;
+}
+
+.admin-pin-card h2 {
+  margin: 9px 0 8px;
+  color: #173B60;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.admin-pin-description {
+  max-width: 310px;
+  margin: 0 auto;
+  color: #718198;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.admin-pin-form {
+  margin-top: 27px;
+  text-align: left;
+}
+
+.admin-pin-form label {
+  display: block;
+  margin-bottom: 9px;
+  color: #536A83;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.admin-pin-form input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 54px;
+  border: 1px solid #D8E2EE;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: #173B60;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 10px;
+  text-align: center;
+  outline: none;
+  box-shadow: none;
+}
+
+.admin-pin-form input:focus {
+  border-color: #5B8DBD;
+  box-shadow: 0 0 0 3px rgba(70, 126, 180, 0.12);
+}
+
+.admin-pin-form input::placeholder {
+  color: #C2CEDB;
+  letter-spacing: 8px;
+}
+
+.admin-pin-submit {
+  display: flex;
+  width: 100%;
+  min-height: 49px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #174B78;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .55px;
+  box-shadow: 0 6px 14px rgba(23, 75, 120, 0.17);
+  cursor: pointer;
+}
+
+.admin-pin-submit:hover {
+  background: #103D65;
+}
+
+.admin-pin-submit span {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.admin-pin-message {
+  min-height: 16px;
+  margin: 10px 0 0;
+  color: #A45A35;
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.admin-pin-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 21px;
+  color: #91A0B1;
+  font-size: 10px;
+}
+
+@media (max-width: 480px) {
+  .admin-pin-shell {
+    width: min(100% - 24px, 430px);
+    padding-top: 14px;
+  }
+
+  .admin-pin-card {
+    margin-top: 25px;
+    padding: 30px 21px 23px;
+    border-radius: 19px;
+  }
+}
+
 </style>
 
 
@@ -2958,6 +3134,59 @@ body.grammar-card-open {
     <p id="pesanLogin"></p>
   </div>
 </section>
+
+<!-- HALAMAN PIN ADMIN -->
+<section id="adminPinPage" class="hidden-page">
+  <div class="admin-pin-shell">
+    <button type="button" class="admin-back-button" onclick="keHome()" aria-label="Kembali ke halaman utama">
+      <span aria-hidden="true">←</span>
+      <span>Kembali</span>
+    </button>
+
+    <div class="admin-pin-card">
+      <div class="admin-pin-icon" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30"
+          viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="10" width="16" height="11" rx="2"/>
+          <path d="M8 10V7a4 4 0 1 1 8 0v3"/>
+          <path d="M12 14v3"/>
+        </svg>
+      </div>
+
+      <span class="admin-pin-eyebrow">AREA KHUSUS PENGELOLA</span>
+      <h2>Admin IKC</h2>
+      <p class="admin-pin-description">
+        Masukkan PIN Admin untuk melanjutkan ke panel pengelolaan IKC Digital Library.
+      </p>
+
+      <form class="admin-pin-form" onsubmit="event.preventDefault(); periksaPinAdmin();">
+        <label for="adminPinInput">PIN ADMIN</label>
+        <input
+          id="adminPinInput"
+          type="password"
+          inputmode="numeric"
+          autocomplete="off"
+          maxlength="6"
+          pattern="[0-9]{6}"
+          placeholder="••••••"
+          aria-describedby="pesanAdminPin"
+        >
+        <button type="submit" class="admin-pin-submit">
+          VERIFIKASI PIN
+          <span aria-hidden="true">→</span>
+        </button>
+        <p id="pesanAdminPin" class="admin-pin-message" aria-live="polite"></p>
+      </form>
+
+      <div class="admin-pin-note">
+        <span aria-hidden="true">🔒</span>
+        Akses ini khusus untuk pengelola IKC.
+      </div>
+    </div>
+  </div>
+</section>
+
   <!-- HALAMAN HOME -->
   
 <section id="homePage" class="hidden-page">
@@ -3571,6 +3800,7 @@ function tampilkanHalaman(nama) {
 
   const daftarHalaman = [
     'homePage',
+    'adminPinPage',
     'kosakataPage',
     'ringkasanTextbookPage',
     'tataBahasaPage',
@@ -5501,7 +5731,36 @@ async function kirimAuthIKC(data) {
 
 // AKSES ADMIN IKC
 function bukaAksesAdmin() {
-  alert('Akses Admin IKC sedang disiapkan. Verifikasi PIN akan diaktifkan pada tahap berikutnya.');
+  const input = document.getElementById('adminPinInput');
+  const pesan = document.getElementById('pesanAdminPin');
+
+  if (input) input.value = '';
+  if (pesan) pesan.textContent = '';
+
+  tampilkanHalaman('adminPinPage');
+
+  // Fokuskan input PIN setelah halaman tampil.
+  setTimeout(function() {
+    const kolomPIN = document.getElementById('adminPinInput');
+    if (kolomPIN) kolomPIN.focus();
+  }, 80);
+}
+
+// Tahap ini menyiapkan antarmuka PIN. Pemeriksaan PIN akan
+// dihubungkan ke backend admin pada tahap berikutnya.
+function periksaPinAdmin() {
+  const input = document.getElementById('adminPinInput');
+  const pesan = document.getElementById('pesanAdminPin');
+  const pin = input ? input.value.trim() : '';
+
+  if (!/^[0-9]{6}$/.test(pin)) {
+    pesan.textContent = 'Masukkan PIN 6 digit angka.';
+    if (input) input.focus();
+    return;
+  }
+
+  pesan.textContent = 'Verifikasi PIN belum diaktifkan. Backend Admin akan disiapkan pada tahap berikutnya.';
+  if (input) input.value = '';
 }
 
 // =====================================
