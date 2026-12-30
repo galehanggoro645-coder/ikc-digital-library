@@ -3084,6 +3084,29 @@ body.grammar-card-open {
 /* Manajemen Pengguna Admin */
 .admin-users-panel{margin-top:22px}.admin-user-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.admin-user-stats>div{padding:16px;border:1px solid #E2EAF3;border-radius:13px;background:#F5F8FC}.admin-user-stats strong{display:block;color:#173B60;font-size:25px}.admin-user-stats span{display:block;margin-top:4px;color:#72839A;font-size:11px}.admin-user-search{display:flex;align-items:center;gap:9px;margin:18px 0 15px;padding:0 13px;border:1px solid #DCE5EF;border-radius:11px;background:#fff}.admin-user-search>span{font-size:22px;color:#718198}.admin-user-search input{width:100%;height:44px;border:0;outline:0;background:transparent;font:inherit;font-size:13px;color:#243B53}.admin-user-list-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:#244563;font-size:13px}.admin-user-list-head button{border:0;background:transparent;color:#376B9C;font:inherit;font-size:11px;cursor:pointer}.admin-users-message{margin:8px 0;color:#75869A;font-size:11px}.admin-user-list{display:grid;gap:10px}.admin-user-card{padding:14px;border:1px solid #E2EAF3;border-radius:13px;background:#fff}.admin-user-card-top{display:flex;align-items:center;gap:10px}.admin-user-avatar{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:11px;background:#EAF2FB;color:#315F8B;font-size:19px}.admin-user-main{display:grid;gap:3px;min-width:0;flex:1}.admin-user-main strong{overflow:hidden;color:#203D59;font-size:13px;text-overflow:ellipsis;white-space:nowrap}.admin-user-main span{color:#8291A4;font-size:10px}.admin-user-status{padding:5px 8px;border-radius:20px;font-size:9px;font-weight:700}.admin-user-status.is-active{background:#E8F6EE;color:#25804B}.admin-user-status.is-inactive{background:#FCEDEE;color:#B44A50}.admin-user-meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0 48px;color:#718198;font-size:10px}.admin-user-note{margin:9px 0 0 48px;color:#8291A4;font-size:10px}@media(max-width:560px){.admin-user-meta{margin-left:0}.admin-user-note{margin-left:0}}
 
+
+/* DETAIL PESERTA ADMIN */
+.admin-user-card {width:100%;text-align:left;font:inherit;cursor:default}
+.admin-user-detail-button{display:block;margin:12px 0 0 auto;padding:7px 10px;border:1px solid #DCE7F3;border-radius:8px;background:#F4F8FD;color:#315F8B;font-size:11px;font-weight:700}
+.admin-user-detail-button:hover{background:#EAF2FB}
+.admin-detail-modal{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:18px}
+.admin-detail-modal[hidden]{display:none}
+.admin-detail-backdrop{position:absolute;inset:0;background:rgba(7,22,42,.62);backdrop-filter:blur(3px)}
+.admin-detail-dialog{position:relative;width:min(100%,520px);max-height:min(85vh,760px);overflow:auto;padding:23px;border:1px solid #DCE6F1;border-radius:20px;background:#F8FAFD;box-shadow:0 22px 65px rgba(0,0,0,.25)}
+.admin-detail-heading{display:flex;justify-content:space-between;gap:15px;align-items:flex-start;padding-bottom:15px;border-bottom:1px solid #E1E9F2}
+.admin-detail-heading h2{margin:6px 0;color:#193D6B;font-size:22px}
+.admin-detail-heading p{margin:0;color:#718198;font-size:12px}
+.admin-detail-close{width:34px;height:34px;padding:0;border:1px solid #DCE5F0;border-radius:10px;background:#fff;color:#45617F;font-size:23px;line-height:1}
+.admin-detail-content{display:grid;gap:14px;padding:17px 0}
+.admin-detail-group{padding:14px;border:1px solid #E2EAF3;border-radius:13px;background:#fff}
+.admin-detail-group h3{margin:0 0 10px;color:#315F8B;font-size:12px;letter-spacing:.3px}
+.admin-detail-row{display:flex;justify-content:space-between;gap:15px;padding:7px 0;border-bottom:1px solid #F0F3F7;font-size:12px}
+.admin-detail-row:last-child{border-bottom:0}
+.admin-detail-row span{color:#7B8DA2}
+.admin-detail-row strong{max-width:65%;color:#29445F;text-align:right;overflow-wrap:anywhere}
+.admin-detail-done{width:100%;background:#193D6B;color:#fff;font-weight:700}
+@media(max-width:560px){.admin-detail-dialog{padding:18px;border-radius:17px}.admin-detail-row{font-size:11px}}
+
 </style>
 
 
@@ -3274,7 +3297,21 @@ body.grammar-card-open {
   </div>
 </section>
 
-  <!-- HALAMAN HOME -->
+  
+<!-- DETAIL PESERTA ADMIN -->
+<div id="adminDetailModal" class="admin-detail-modal" hidden role="dialog" aria-modal="true" aria-labelledby="adminDetailNama">
+  <div class="admin-detail-backdrop" onclick="tutupDetailPesertaAdmin()"></div>
+  <section class="admin-detail-dialog">
+    <div class="admin-detail-heading">
+      <div><span class="admin-pin-eyebrow">PROFIL PESERTA</span><h2 id="adminDetailNama">Detail Peserta</h2><p id="adminDetailID"></p></div>
+      <button type="button" class="admin-detail-close" onclick="tutupDetailPesertaAdmin()" aria-label="Tutup detail">×</button>
+    </div>
+    <div id="adminDetailIsi" class="admin-detail-content"></div>
+    <button type="button" class="admin-detail-done" onclick="tutupDetailPesertaAdmin()">Tutup</button>
+  </section>
+</div>
+
+<!-- HALAMAN HOME -->
   
 <section id="homePage" class="hidden-page">
 
@@ -6039,13 +6076,70 @@ function filterDaftarPenggunaAdmin() {
       ? (p.perangkat.namaPerangkat || 'Terdaftar')
       : 'Belum terdaftar';
     const sesi = p.sesi ? 'Sesi aktif' : 'Tidak ada sesi aktif';
+    const indexPeserta = daftarPenggunaAdminIKC.indexOf(p);
     return '<article class="admin-user-card">' +
       '<div class="admin-user-card-top"><div class="admin-user-avatar">♙</div><div class="admin-user-main"><strong>' + escapeHTMLAdmin(p.namaPeserta || 'Tanpa nama') + '</strong><span>' + escapeHTMLAdmin(p.idPeserta || 'ID belum dibuat') + '</span></div><span class="admin-user-status ' + (aktif ? 'is-active' : 'is-inactive') + '">' + escapeHTMLAdmin(status) + '</span></div>' +
       '<div class="admin-user-meta"><span>Perangkat: ' + escapeHTMLAdmin(perangkat) + '</span><span>' + escapeHTMLAdmin(sesi) + '</span></div>' +
       (p.keterangan ? '<p class="admin-user-note">' + escapeHTMLAdmin(p.keterangan) + '</p>' : '') +
+      '<button type="button" class="admin-user-detail-button" onclick="bukaDetailPesertaAdmin(' + indexPeserta + ')">Lihat detail peserta →</button>' +
       '</article>';
   }).join('');
 }
+
+
+function bukaDetailPesertaAdmin(index) {
+  const p = daftarPenggunaAdminIKC[index];
+  if (!p) return;
+
+  const modal = document.getElementById('adminDetailModal');
+  const nama = document.getElementById('adminDetailNama');
+  const id = document.getElementById('adminDetailID');
+  const isi = document.getElementById('adminDetailIsi');
+
+  nama.textContent = p.namaPeserta || 'Tanpa nama';
+  id.textContent = p.idPeserta || 'ID peserta belum tersedia';
+
+  function baris(label, value) {
+    return '<div class="admin-detail-row"><span>' + escapeHTMLAdmin(label) + '</span><strong>' + escapeHTMLAdmin(value || '—') + '</strong></div>';
+  }
+  function grup(judul, rows) {
+    return '<section class="admin-detail-group"><h3>' + escapeHTMLAdmin(judul) + '</h3>' + rows + '</section>';
+  }
+
+  const perangkat = p.perangkat || {};
+  const sesi = p.sesi || {};
+  isi.innerHTML =
+    grup('INFORMASI AKUN',
+      baris('Nama peserta', p.namaPeserta) +
+      baris('ID peserta', p.idPeserta) +
+      baris('Status token', p.statusToken) +
+      baris('Tanggal dibuat', p.tanggalDibuat) +
+      baris('Keterangan', p.keterangan)
+    ) +
+    grup('PERANGKAT TERDAFTAR',
+      baris('Nama perangkat', perangkat.namaPerangkat) +
+      baris('Status perangkat', perangkat.statusPerangkat) +
+      baris('Tanggal terdaftar', perangkat.tanggalPerangkat)
+    ) +
+    grup('SESI LOGIN',
+      baris('Status sesi', sesi.statusSesi || (p.sesi ? 'AKTIF' : 'Tidak ada sesi aktif')) +
+      baris('Tanggal login', sesi.tanggalLogin)
+    );
+
+  modal.hidden = false;
+  document.body.style.overflow = 'hidden';
+  document.querySelector('.admin-detail-close').focus();
+}
+
+function tutupDetailPesertaAdmin() {
+  const modal = document.getElementById('adminDetailModal');
+  if (modal) modal.hidden = true;
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', function(event) {
+  if (event.key === 'Escape') tutupDetailPesertaAdmin();
+});
 
 function escapeHTMLAdmin(value) {
   return String(value).replace(/[&<>"']/g, char => ({
