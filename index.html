@@ -1793,6 +1793,42 @@ footer {
   white-space: pre-line;
 }
 
+/* Tombol terjemahan tata bahasa dibuat ringan dan tidak mendominasi kartu. */
+#ringkasanGrammar .ringkasan-terjemahan-wrap {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  margin-top: 5px;
+}
+
+#ringkasanGrammar .ringkasan-terjemahan-btn {
+  min-height: 0;
+  padding: 3px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #4775A5;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  box-shadow: none;
+}
+
+#ringkasanGrammar .ringkasan-terjemahan-btn:hover {
+  background: transparent;
+  color: #193D6B;
+  text-decoration: underline;
+  box-shadow: none;
+}
+
+#ringkasanGrammar .ringkasan-terjemahan-isi {
+  margin-top: 4px;
+  color: #405B78;
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
 @media (max-width: 480px) {
   #ringkasanKosakata {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3474,7 +3510,8 @@ async function muatKontenRingkasan(idBab) {
             buatTombolTerjemahan(
               kartu,
               'Penjelasan',
-              item.PENJELASAN
+              item.PENJELASAN,
+              true
             );
           }
 
@@ -3494,7 +3531,8 @@ async function muatKontenRingkasan(idBab) {
           buatTombolTerjemahan(
             kartu,
             'Arti kalimat',
-            item.CONTOH_INDONESIA_1
+            item.CONTOH_INDONESIA_1,
+            true
           );
         }
 
