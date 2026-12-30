@@ -2834,6 +2834,42 @@ body.grammar-card-open {
   }
 }
 
+
+/* AKSES ADMIN - HOME */
+#homePage .admin-entry-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 4px 0 8px;
+}
+
+#homePage .admin-entry-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border: 1px solid #E1E8F0;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.72);
+  color: #8493A6;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.15px;
+  box-shadow: none;
+}
+
+#homePage .admin-entry-button:hover {
+  background: #FFFFFF;
+  border-color: #C8D6E6;
+  color: #315779;
+  box-shadow: 0 3px 10px rgba(25,61,107,0.06);
+}
+
+#homePage .admin-entry-button:focus-visible {
+  outline: 3px solid rgba(82,133,189,0.25);
+  outline-offset: 2px;
+}
+
 </style>
 
 
@@ -3021,6 +3057,25 @@ body.grammar-card-open {
 
   <div class="home-footer">
     Independent Korean Class · IKC
+  </div>
+
+  <div class="admin-entry-wrap">
+    <button
+      type="button"
+      class="admin-entry-button"
+      onclick="bukaAksesAdmin()"
+      aria-label="Akses Admin IKC"
+      title="Akses Admin"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
+        viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true">
+        <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/>
+        <path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 1 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 1 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9Z"/>
+      </svg>
+      <span>Akses Admin</span>
+    </button>
   </div>
 
 </section>
@@ -5443,6 +5498,12 @@ async function kirimAuthIKC(data) {
 
   return await response.json();
 }
+
+// AKSES ADMIN IKC
+function bukaAksesAdmin() {
+  alert('Akses Admin IKC sedang disiapkan. Verifikasi PIN akan diaktifkan pada tahap berikutnya.');
+}
+
 // =====================================
 // LOGIN PESERTA IKC
 // =====================================
