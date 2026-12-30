@@ -3461,7 +3461,8 @@ async function muatKontenRingkasan(idBab) {
           );
         }
 
-        // TATA BAHASA
+        // TATA BAHASA: tampilkan satu contoh agar kartu tetap ringkas.
+        // Contoh berikutnya tetap tersimpan di database dan tidak dihapus.
         else if (namaKategori === 'TATA_BAHASA') {
           if (item.RUMUS) {
             const rumus = document.createElement('p');
@@ -3469,34 +3470,31 @@ async function muatKontenRingkasan(idBab) {
             kartu.appendChild(rumus);
           }
 
-          [1, 2, 3].forEach(nomor => {
-            const korea = item['CONTOH_KOREA_' + nomor];
-
-            if (korea) {
-              const contoh = document.createElement('p');
-              contoh.textContent = korea;
-              kartu.appendChild(contoh);
-            }
-          });
-
-          const penjelasan = [];
-
           if (item.PENJELASAN) {
-            penjelasan.push(item.PENJELASAN);
+            buatTombolTerjemahan(
+              kartu,
+              'Penjelasan',
+              item.PENJELASAN
+            );
           }
 
-          [1, 2, 3].forEach(nomor => {
-            const indonesia = item['CONTOH_INDONESIA_' + nomor];
-
-            if (indonesia) {
-              penjelasan.push(indonesia);
-            }
-          });
+          const contohKorea = item.CONTOH_KOREA_1;
+          if (contohKorea) {
+            const labelContoh = document.createElement('p');
+            labelContoh.className = 'ringkasan-contoh-label';
+            labelContoh.textContent = 'CONTOH KALIMAT';
+            
+            const contoh = document.createElement('p');
+            contoh.className = 'ringkasan-contoh-korea';
+            contoh.textContent = contohKorea;
+            
+            kartu.append(labelContoh, contoh);
+          }
 
           buatTombolTerjemahan(
             kartu,
-            'Penjelasan',
-            penjelasan.join('\n\n')
+            'Arti kalimat',
+            item.CONTOH_INDONESIA_1
           );
         }
 
