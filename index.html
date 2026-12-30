@@ -1829,6 +1829,12 @@ footer {
   white-space: pre-line;
 }
 
+#ringkasanDialog .ringkasan-percakapan-isi,
+#ringkasanDialog .ringkasan-terjemahan-isi {
+  white-space: pre-line;
+  line-height: 1.75;
+}
+
 @media (max-width: 480px) {
   #ringkasanKosakata {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3587,14 +3593,25 @@ async function muatKontenRingkasan(idBab) {
 
           if (item.ISI) {
             const isi = document.createElement('p');
-            isi.textContent = item.ISI;
+            isi.textContent = namaKategori === 'PERCAKAPAN'
+              ? String(item.ISI).split('/').map(baris => baris.trim()).join('\n')
+              : item.ISI;
+
+            if (namaKategori === 'PERCAKAPAN') {
+              isi.className = 'ringkasan-percakapan-isi';
+            }
+
             kartu.appendChild(isi);
           }
+
+          const terjemahan = namaKategori === 'PERCAKAPAN'
+            ? String(item.TERJEMAHAN || '').split('/').map(baris => baris.trim()).join('\n')
+            : item.TERJEMAHAN;
 
           buatTombolTerjemahan(
             kartu,
             'Terjemahan',
-            item.TERJEMAHAN
+            terjemahan
           );
         }
 
