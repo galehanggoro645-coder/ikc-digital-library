@@ -5744,11 +5744,15 @@ async function kirimAuthIKC(data) {
     body: JSON.stringify(data)
   });
 
+  const hasil = await response.json();
+
   if (!response.ok) {
-    throw new Error('Koneksi autentikasi gagal. Silakan coba lagi.');
+    throw new Error(
+      hasil.pesan || 'Koneksi autentikasi gagal. Silakan coba lagi.'
+    );
   }
 
-  return await response.json();
+  return hasil;
 }
 
 // AKSES ADMIN IKC
