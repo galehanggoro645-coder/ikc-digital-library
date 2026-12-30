@@ -3187,6 +3187,27 @@ body.grammar-card-open {
   </div>
 </section>
 
+<!-- DASHBOARD ADMIN IKC -->
+<section id="adminDashboardPage" class="hidden-page">
+  <div class="admin-pin-shell">
+    <div class="admin-pin-card" style="text-align:left;">
+      <span class="admin-pin-eyebrow">INDEPENDENT KOREAN CLASS</span>
+      <h2 style="margin-top:10px;">Dashboard Admin</h2>
+      <p class="admin-pin-description">
+        Verifikasi berhasil. Area Admin IKC telah terbuka.
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;">
+        <button type="button" class="secondary" onclick="periksaSesiAdmin()">Periksa Sesi</button>
+        <button type="button" class="primary" onclick="logoutAdminIKC()">Keluar Admin</button>
+      </div>
+      <p id="pesanDashboardAdmin" class="admin-pin-message" aria-live="polite"></p>
+      <div class="admin-pin-note" style="margin-top:22px;">
+        Fitur pengelolaan data akan ditambahkan pada tahap berikutnya.
+      </div>
+    </div>
+  </div>
+</section>
+
   <!-- HALAMAN HOME -->
   
 <section id="homePage" class="hidden-page">
@@ -3801,6 +3822,7 @@ function tampilkanHalaman(nama) {
   const daftarHalaman = [
     'homePage',
     'adminPinPage',
+    'adminDashboardPage',
     'kosakataPage',
     'ringkasanTextbookPage',
     'tataBahasaPage',
@@ -5730,7 +5752,33 @@ async function kirimAuthIKC(data) {
 }
 
 // AKSES ADMIN IKC
-function bukaAksesAdmin() {
+const IKC_ADMIN_TOKEN_KEY = 'IKC_ADMIN_TOKEN';
+const IKC_ADMIN_EXPIRES_KEY = 'IKC_ADMIN_EXPIRES_AT';
+
+async function bukaAksesAdmin() {
+  const tokenTersimpan = sessionStorage.getItem(IKC_ADMIN_TOKEN_KEY);
+
+  if (tokenTersimpan) {
+    try {
+      const hasil = await kirimAuthIKC({
+        aksi: 'ADMIN_VERIFY',
+        token: tokenTersimpan
+      });
+
+      if (hasil.berhasil) {
+        tampilkanHalaman('adminDashboardPage');
+        const pesanDashboard = document.getElementById('pesanDashboardAdmin');
+        if (pesanDashboard) pesanDashboard.textContent = 'Sesi Admin masih aktif.';
+        return;
+      }
+    } catch (error) {
+      console.warn('Sesi Admin tidak dapat dipulihkan:', error);
+    }
+
+    sessionStorage.removeItem(IKC_ADMIN_TOKEN_KEY);
+    sessionStorage.removeItem(IKC_ADMIN_EXPIRES_KEY);
+  }
+
   const input = document.getElementById('adminPinInput');
   const pesan = document.getElementById('pesanAdminPin');
 
@@ -5739,18 +5787,16 @@ function bukaAksesAdmin() {
 
   tampilkanHalaman('adminPinPage');
 
-  // Fokuskan input PIN setelah halaman tampil.
   setTimeout(function() {
     const kolomPIN = document.getElementById('adminPinInput');
     if (kolomPIN) kolomPIN.focus();
   }, 80);
 }
 
-// Tahap ini menyiapkan antarmuka PIN. Pemeriksaan PIN akan
-// dihubungkan ke backend admin pada tahap berikutnya.
-function periksaPinAdmin() {
+async function periksaPinAdmin() {
   const input = document.getElementById('adminPinInput');
   const pesan = document.getElementById('pesanAdminPin');
+  const tombol = document.querySelector('#adminPinPage .admin-pin-submit');
   const pin = input ? input.value.trim() : '';
 
   if (!/^[0-9]{6}$/.test(pin)) {
@@ -5759,8 +5805,95 @@ function periksaPinAdmin() {
     return;
   }
 
-  pesan.textContent = 'Verifikasi PIN belum diaktifkan. Backend Admin akan disiapkan pada tahap berikutnya.';
+  if (tombol) {
+    tombol.disabled = true;
+    tombol.textContent = 'MEMERIKSA PIN...';
+  }
+  pesan.textContent = '';
+
+  try {
+    const hasil = await kirimAuthIKC({
+      aksi: 'ADMIN_LOGIN',
+      pin: pin
+    });
+
+    if (!hasil.berhasil || !hasil.token) {
+      throw new Error(hasil.pesan || 'Verifikasi PIN gagal.');
+    }
+
+    sessionStorage.setItem(IKC_ADMIN_TOKEN_KEY, hasil.token);
+    sessionStorage.setItem(IKC_ADMIN_EXPIRES_KEY, String(hasil.expiresAt || ''));
+
+    if (input) input.value = '';
+    tampilkanHalaman('adminDashboardPage');
+
+    const pesanDashboard = document.getElementById('pesanDashboardAdmin');
+    if (pesanDashboard) pesanDashboard.textContent = 'Verifikasi Admin berhasil. Sesi berlaku selama 30 menit.';
+
+  } catch (error) {
+    pesan.textContent = error.message || 'Verifikasi PIN gagal. Periksa koneksi lalu coba lagi.';
+    if (input) {
+      input.value = '';
+      input.focus();
+    }
+  } finally {
+    if (tombol) {
+      tombol.disabled = false;
+      tombol.innerHTML = 'VERIFIKASI PIN <span aria-hidden="true">→</span>';
+    }
+  }
+}
+
+async function periksaSesiAdmin() {
+  const pesan = document.getElementById('pesanDashboardAdmin');
+  const token = sessionStorage.getItem(IKC_ADMIN_TOKEN_KEY);
+
+  if (!token) {
+    if (pesan) pesan.textContent = 'Sesi Admin tidak ditemukan. Silakan masuk kembali.';
+    tampilkanHalaman('adminPinPage');
+    return;
+  }
+
+  try {
+    const hasil = await kirimAuthIKC({
+      aksi: 'ADMIN_VERIFY',
+      token: token
+    });
+
+    if (!hasil.berhasil) throw new Error(hasil.pesan || 'Sesi Admin tidak valid.');
+
+    if (pesan) pesan.textContent = 'Sesi Admin aktif.';
+  } catch (error) {
+    sessionStorage.removeItem(IKC_ADMIN_TOKEN_KEY);
+    sessionStorage.removeItem(IKC_ADMIN_EXPIRES_KEY);
+    if (pesan) pesan.textContent = error.message || 'Sesi Admin berakhir. Silakan masuk kembali.';
+    tampilkanHalaman('adminPinPage');
+  }
+}
+
+async function logoutAdminIKC() {
+  const token = sessionStorage.getItem(IKC_ADMIN_TOKEN_KEY);
+
+  try {
+    if (token) {
+      await kirimAuthIKC({
+        aksi: 'ADMIN_LOGOUT',
+        token: token
+      });
+    }
+  } catch (error) {
+    console.warn('Logout Admin:', error);
+  }
+
+  sessionStorage.removeItem(IKC_ADMIN_TOKEN_KEY);
+  sessionStorage.removeItem(IKC_ADMIN_EXPIRES_KEY);
+
+  const input = document.getElementById('adminPinInput');
+  const pesan = document.getElementById('pesanAdminPin');
   if (input) input.value = '';
+  if (pesan) pesan.textContent = '';
+
+  tampilkanHalaman('homePage');
 }
 
 // =====================================
