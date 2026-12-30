@@ -3638,7 +3638,7 @@ async function muatKontenRingkasan(idBab) {
         // KOSAKATA menggunakan susunan gambar, Hangeul, lalu terjemahan.
         if (namaKategori === 'KOSAKATA') {
           judul.className = 'ringkasan-kosakata-judul';
-        } else {
+        } else if (namaKategori !== 'TATA_BAHASA') {
           kartu.appendChild(judul);
         }
 
