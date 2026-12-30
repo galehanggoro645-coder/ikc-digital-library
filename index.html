@@ -1798,6 +1798,148 @@ footer {
 }
 
 /* Tombol terjemahan tata bahasa dibuat ringan dan tidak mendominasi kartu. */
+/* Kartu tata bahasa Ringkasan mengikuti desain infografis pada halaman Tata Bahasa. */
+#ringkasanGrammar .grammar-study-card {
+  --grammar-accent: #4D91D5;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #DFE8F2;
+  border-top: 4px solid var(--grammar-accent);
+  border-radius: 13px;
+  background: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(25, 61, 107, 0.055);
+  overflow-wrap: anywhere;
+}
+#ringkasanGrammar .grammar-card-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 9px;
+}
+#ringkasanGrammar .grammar-card-number,
+#ringkasanGrammar .grammar-card-chapter {
+  color: #71849A;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .55px;
+}
+#ringkasanGrammar .grammar-card-hero {
+  position: relative;
+  min-height: 78px;
+  padding: 10px 42px 10px 10px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #EAF3FC 0%, #F7FAFE 100%);
+  overflow: hidden;
+}
+#ringkasanGrammar .grammar-card-hero::after {
+  content: "";
+  position: absolute;
+  width: 62px;
+  height: 62px;
+  right: -18px;
+  bottom: -25px;
+  border: 8px solid rgba(77,145,213,.12);
+  border-radius: 50%;
+}
+#ringkasanGrammar .grammar-card-title {
+  color: #173B63;
+  font-size: 21px;
+  line-height: 1.3;
+  margin: 0 0 3px;
+  word-break: keep-all;
+}
+#ringkasanGrammar .grammar-card-meaning {
+  color: #54708D;
+  font-size: 11px;
+  line-height: 1.5;
+  margin: 0;
+}
+#ringkasanGrammar .grammar-card-symbol {
+  position: absolute;
+  right: 11px;
+  top: 12px;
+  z-index: 1;
+  color: #28639A;
+  font-size: 20px;
+  font-weight: 800;
+}
+#ringkasanGrammar .grammar-card-section {
+  padding: 9px 0 0;
+  margin-top: 8px;
+  border-top: 1px solid #EAF0F6;
+}
+#ringkasanGrammar .grammar-card-section h4 {
+  color: #315B83;
+  font-size: 10px;
+  line-height: 1.35;
+  margin: 0 0 4px;
+  letter-spacing: .15px;
+}
+#ringkasanGrammar .grammar-card-copy {
+  color: #40566E;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+#ringkasanGrammar .grammar-formula {
+  background: #F0F6FD;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px;
+  margin-top: 9px;
+}
+#ringkasanGrammar .grammar-formula h4 { color: #28639A; }
+#ringkasanGrammar .grammar-formula .grammar-card-copy {
+  color: #174D80;
+  font-weight: 700;
+}
+#ringkasanGrammar .grammar-explanation h4::before {
+  content: "◉ ";
+  color: #4D91D5;
+}
+#ringkasanGrammar .grammar-example-korean {
+  background: #F5F8FC;
+  border: 0;
+  border-left: 3px solid var(--grammar-accent);
+  border-radius: 0 8px 8px 0;
+  padding: 8px 9px;
+}
+#ringkasanGrammar .grammar-example-korean h4::before {
+  content: "가 ";
+  color: var(--grammar-accent);
+  font-weight: 800;
+}
+#ringkasanGrammar .grammar-example-korean .grammar-card-copy {
+  color: #173B63;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.75;
+}
+#ringkasanGrammar .grammar-example-meaning h4::before {
+  content: "↳ ";
+  color: #7A91A8;
+}
+#ringkasanGrammar .grammar-example-meaning .grammar-card-copy {
+  color: #647B92;
+  font-size: 13px;
+}
+#ringkasanGrammar .grammar-tips {
+  background: #FFF6E8;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px;
+}
+#ringkasanGrammar .grammar-tips h4::before { content: "💡 "; }
+@media (max-width: 600px) {
+  #ringkasanGrammar .grammar-study-card { padding: 10px; border-radius: 11px; }
+  #ringkasanGrammar .grammar-card-title { font-size: 19px; }
+  #ringkasanGrammar .grammar-card-copy { font-size: 12px; }
+  #ringkasanGrammar .grammar-example-korean .grammar-card-copy { font-size: 15px; }
+}
+
 #ringkasanGrammar .ringkasan-terjemahan-wrap {
   display: flex;
   justify-content: flex-start;
@@ -3551,43 +3693,69 @@ async function muatKontenRingkasan(idBab) {
           );
         }
 
-        // TATA BAHASA: tampilkan satu contoh agar kartu tetap ringkas.
-        // Contoh berikutnya tetap tersimpan di database dan tidak dihapus.
+        // TATA BAHASA: gunakan kartu infografis seperti tampilan detail tata bahasa.
+        // Semua informasi ditampilkan langsung tanpa tombol buka/tutup.
         else if (namaKategori === 'TATA_BAHASA') {
-          if (item.RUMUS) {
-            const rumus = document.createElement('p');
-            rumus.textContent = item.RUMUS;
-            kartu.appendChild(rumus);
+          kartu.className = 'grammar-study-card';
+
+          const warna = String(item.WARNA_POLA || '').trim();
+          if (/^#[0-9a-fA-F]{6}$/.test(warna)) {
+            kartu.style.setProperty('--grammar-accent', warna);
           }
 
-          if (item.PENJELASAN) {
-            buatTombolTerjemahan(
-              kartu,
-              'Penjelasan',
-              item.PENJELASAN,
-              true
-            );
+          const kepala = document.createElement('div');
+          kepala.className = 'grammar-card-topline';
+
+          const nomor = document.createElement('span');
+          nomor.className = 'grammar-card-number';
+          nomor.textContent = 'POLA ' + String(daftar.indexOf(item) + 1).padStart(2, '0');
+
+          const babLabel = document.createElement('span');
+          babLabel.className = 'grammar-card-chapter';
+          const nomorBab = String(idBab || '').replace(/^BAB[_ -]?/i, '');
+          babLabel.textContent = 'BAB ' + (parseInt(nomorBab, 10) || nomorBab || '');
+
+          kepala.append(nomor, babLabel);
+          kartu.appendChild(kepala);
+
+          const hero = document.createElement('div');
+          hero.className = 'grammar-card-hero';
+
+          const judulPola = document.createElement('h3');
+          judulPola.className = 'grammar-card-title';
+          judulPola.textContent = item.JUDUL || 'Pola Tata Bahasa';
+
+          const artiPola = document.createElement('p');
+          artiPola.className = 'grammar-card-meaning';
+          artiPola.textContent = item.ARTI || '';
+
+          const simbol = document.createElement('span');
+          simbol.className = 'grammar-card-symbol';
+          simbol.textContent = '文';
+          hero.append(judulPola, artiPola, simbol);
+          kartu.appendChild(hero);
+
+          function tambahBagianRingkasan(label, isi, kelas) {
+            if (isi === undefined || isi === null || String(isi).trim() === '') return;
+            const bagian = document.createElement('section');
+            bagian.className = 'grammar-card-section' + (kelas ? ' ' + kelas : '');
+
+            const heading = document.createElement('h4');
+            heading.textContent = label;
+
+            const teks = document.createElement('p');
+            teks.className = 'grammar-card-copy';
+            teks.textContent = String(isi);
+
+            bagian.append(heading, teks);
+            kartu.appendChild(bagian);
           }
 
-          const contohKorea = item.CONTOH_KOREA_1;
-          if (contohKorea) {
-            const labelContoh = document.createElement('p');
-            labelContoh.className = 'ringkasan-contoh-label';
-            labelContoh.textContent = 'CONTOH KALIMAT';
-            
-            const contoh = document.createElement('p');
-            contoh.className = 'ringkasan-contoh-korea';
-            contoh.textContent = contohKorea;
-            
-            kartu.append(labelContoh, contoh);
-          }
-
-          buatTombolTerjemahan(
-            kartu,
-            'Arti kalimat',
-            item.CONTOH_INDONESIA_1,
-            true
-          );
+          tambahBagianRingkasan('RUMUS PEMBENTUKAN', item.RUMUS, 'grammar-formula');
+          tambahBagianRingkasan('PENJELASAN', item.PENJELASAN, 'grammar-explanation');
+          tambahBagianRingkasan('CONTOH BAHASA KOREA', item.CONTOH_KOREA_1, 'grammar-example-korean');
+          tambahBagianRingkasan('ARTI KALIMAT', item.CONTOH_INDONESIA_1, 'grammar-example-meaning');
+          tambahBagianRingkasan('TIPS & CATATAN', item.TIPS || item.CATATAN, 'grammar-tips');
         }
 
         // PERCAKAPAN DAN BUDAYA INFORMASI
