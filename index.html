@@ -3287,6 +3287,27 @@ input[type="file"][id$="Tryout"]::file-selector-button:hover{
 .tryout-media-preview img{display:block;max-width:100%;max-height:220px;object-fit:contain;border-radius:8px}
 .tryout-media-preview audio{display:block;width:100%;max-width:420px}
 .tryout-media-preview small{display:block;margin-top:5px;color:#718198;overflow-wrap:anywhere}
+
+/* PREVIEW PESERTA TRYOUT */
+.tryout-editor-heading-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tryout-preview-modal{position:fixed;inset:0;z-index:100000;background:rgba(9,25,45,.72);padding:18px;overflow-y:auto;display:flex;align-items:flex-start;justify-content:center}
+.tryout-preview-modal[hidden]{display:none!important}
+.tryout-preview-dialog{width:min(100%,760px);margin:18px auto;background:#F3F7FC;border-radius:18px;padding:20px;box-shadow:0 18px 60px rgba(0,0,0,.25)}
+.tryout-preview-top{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;border-bottom:1px solid #DCE5F0;padding-bottom:14px}
+.tryout-preview-top h3{margin:5px 0;color:#193D6B}
+.tryout-preview-top p{margin:0;color:#718198;font-size:13px}
+.tryout-preview-progress{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#718198;font-size:12px;margin:15px 0}
+.tryout-preview-progress span:first-child{font-weight:700;color:#285A91}
+.tryout-preview-question{background:#fff;border:1px solid #DCE5F0;border-radius:14px;padding:20px}
+.tryout-preview-prompt{font-size:17px;line-height:1.85;color:#193D6B;font-weight:650;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 18px}
+.tryout-preview-media{display:block;max-width:100%;max-height:360px;object-fit:contain;border-radius:10px;margin:12px auto}
+.tryout-preview-audio{width:100%;margin:12px 0}
+.tryout-preview-choice{display:flex;align-items:flex-start;gap:12px;width:100%;padding:14px;margin:10px 0;border:1px solid #DCE5F0;border-radius:12px;background:#fff;color:#29435F;text-align:left;cursor:default}
+.tryout-preview-choice-letter{flex:0 0 30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#EAF1FA;color:#193D6B;font-weight:700}
+.tryout-preview-choice-body{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+.tryout-preview-empty{color:#8A98A9;font-style:italic}
+@media(max-width:600px){.tryout-preview-modal{padding:8px}.tryout-preview-dialog{padding:14px;margin:8px auto}.tryout-preview-question{padding:14px}.tryout-preview-top{flex-direction:column}.tryout-editor-heading-actions{width:100%}.tryout-editor-heading-actions button{flex:1}}
+
 </style>
 
 
@@ -3477,7 +3498,7 @@ input[type="file"][id$="Tryout"]::file-selector-button:hover{
       <section id="editorSoalTryout" class="tryout-editor" hidden>
         <div class="tryout-editor-heading">
           <div><span class="admin-pin-eyebrow">EDITOR SOAL</span><h3 id="judulEditorSoalTryout">Susun Soal Tryout</h3><p id="infoEditorSoalTryout">Pilih paket dan bagian untuk mulai mengisi soal.</p></div>
-          <button type="button" class="secondary" onclick="tutupEditorSoalTryout()">Tutup editor</button>
+          <div class="tryout-editor-heading-actions"><button type="button" class="secondary" onclick="bukaPreviewPesertaTryout()">◉ Preview Peserta</button><button type="button" class="secondary" onclick="tutupEditorSoalTryout()">Tutup editor</button></div>
         </div>
         <div class="tryout-editor-controls">
           <label for="pilihBagianSoalTryout">Bagian soal</label>
@@ -3549,6 +3570,14 @@ input[type="file"][id$="Tryout"]::file-selector-button:hover{
           <input id="mediaPembahasanAudioTryout" class="field" type="file" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/aac,audio/webm" onchange="unggahMediaSoalTryout('explanation_audio',this)">
           <div id="previewPembahasanAudioTryout" class="tryout-media-preview"></div>
           <p class="tryout-editor-note">Autosave teks aktif. Gambar dan audio akan diunggah langsung ke penyimpanan media IKC.</p>
+        </div>
+      </section>
+
+      <section id="modalPreviewPesertaTryout" class="tryout-preview-modal" hidden aria-modal="true" role="dialog" aria-labelledby="judulPreviewPesertaTryout">
+        <div class="tryout-preview-dialog">
+          <div class="tryout-preview-top"><div><span class="admin-pin-eyebrow">MODE PESERTA</span><h3 id="judulPreviewPesertaTryout">Preview Soal Tryout</h3><p id="infoPreviewPesertaTryout"></p></div><button type="button" class="secondary" onclick="tutupPreviewPesertaTryout()">Tutup preview</button></div>
+          <div class="tryout-preview-progress"><span id="labelPreviewPesertaTryout">Soal 1 dari 20</span><span>Simulasi tampilan · jawaban tidak disimpan</span></div>
+          <div id="isiPreviewPesertaTryout" class="tryout-preview-question"></div>
         </div>
       </section>
 
@@ -6877,6 +6906,80 @@ async function simpanSoalTryoutOtomatis() {
   if (revisiSoalTryout > revisiSoalTryoutTersimpan) {
     timerAutosaveSoalTryout = setTimeout(simpanSoalTryoutOtomatis,500);
   }
+}
+
+
+function urlMediaPreviewTryout(value) {
+  try {
+    const url = new URL(String(value || ''), window.location.href);
+    return url.protocol === 'https:' ? url.href : '';
+  } catch (error) { return ''; }
+}
+
+async function bukaPreviewPesertaTryout() {
+  const status = document.getElementById('statusAutosaveTryout');
+  if (revisiSoalTryout > revisiSoalTryoutTersimpan) {
+    await simpanSoalTryoutOtomatis();
+  }
+  if (revisiSoalTryout > revisiSoalTryoutTersimpan) {
+    alert('Soal belum berhasil disimpan. Periksa status autosave sebelum membuka preview.');
+    return;
+  }
+
+  const tersimpan = dataSoalTryoutAktif.find(item => item.questionNumber === nomorSoalTryoutAktif) || {};
+  const soal = {
+    questionNumber: nomorSoalTryoutAktif,
+    promptText: document.getElementById('teksPertanyaanTryout').value,
+    promptImageUrl: tersimpan.promptImageUrl || '',
+    promptAudioUrl: tersimpan.promptAudioUrl || '',
+    choices: ['A','B','C','D'].map(label => {
+      const lama = (tersimpan.choices || []).find(item => item.label === label) || {};
+      return {
+        label,
+        text: document.getElementById('pilihan' + label + 'Tryout').value,
+        imageUrl: lama.imageUrl || '',
+        audioUrl: lama.audioUrl || ''
+      };
+    })
+  };
+
+  const escape = value => escapeHTMLAdmin(value || '');
+  const mediaImage = value => {
+    const url = urlMediaPreviewTryout(value);
+    return url ? '<img class="tryout-preview-media" src="' + escape(url) + '" alt="Gambar soal">' : '';
+  };
+  const mediaAudio = value => {
+    const url = urlMediaPreviewTryout(value);
+    return url ? '<audio class="tryout-preview-audio" controls preload="none" src="' + escape(url) + '"></audio>' : '';
+  };
+
+  let html = '';
+  if (!String(soal.promptText || '').trim() && !soal.promptImageUrl && !soal.promptAudioUrl) {
+    html += '<p class="tryout-preview-empty">Teks dan media soal belum diisi.</p>';
+  } else {
+    html += '<div class="tryout-preview-prompt">' + (escape(soal.promptText).replace(/\n/g,'<br>') || '') + '</div>';
+    html += mediaImage(soal.promptImageUrl) + mediaAudio(soal.promptAudioUrl);
+  }
+
+  soal.choices.forEach(choice => {
+    html += '<div class="tryout-preview-choice"><span class="tryout-preview-choice-letter">' + choice.label + '</span><div class="tryout-preview-choice-body">' +
+      (escape(choice.text).replace(/\n/g,'<br>') || '<span class="tryout-preview-empty">Pilihan belum diisi</span>') +
+      mediaImage(choice.imageUrl) + mediaAudio(choice.audioUrl) + '</div></div>';
+  });
+
+  document.getElementById('judulPreviewPesertaTryout').textContent = 'Preview ' + (bagianSoalTryoutAktif === 'READING' ? 'Reading' : 'Listening');
+  document.getElementById('infoPreviewPesertaTryout').textContent = 'Tampilan peserta · ' + (bagianSoalTryoutAktif === 'READING' ? 'Reading' : 'Listening');
+  document.getElementById('labelPreviewPesertaTryout').textContent = 'Soal ' + nomorSoalTryoutAktif + ' dari 20';
+  document.getElementById('isiPreviewPesertaTryout').innerHTML = html;
+  const modal = document.getElementById('modalPreviewPesertaTryout');
+  modal.hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+
+function tutupPreviewPesertaTryout() {
+  const modal = document.getElementById('modalPreviewPesertaTryout');
+  if (modal) modal.hidden = true;
+  document.body.style.overflow = '';
 }
 
 function tutupEditorSoalTryout() {
