@@ -5502,12 +5502,15 @@ async function muatKontenRingkasan(idBab) {
           }
 
           // Audio Percakapan Bab 2 disimpan langsung di repositori agar dapat diputar di browser.
-          const audioBab02 = {
+          const audioPercakapanLokal = {
+            'D01-001': 'https://raw.githubusercontent.com/galehanggoro645-coder/ikc-digital-library/main/audio/bab-01-percakapan-1.mp3',
+            'D01-002': 'https://raw.githubusercontent.com/galehanggoro645-coder/ikc-digital-library/main/audio/bab-01-percakapan-2.mp3',
+            'D01-003': 'https://raw.githubusercontent.com/galehanggoro645-coder/ikc-digital-library/main/audio/bab-01-percakapan-3.mp3',
             'D02-001': 'https://raw.githubusercontent.com/galehanggoro645-coder/ikc-digital-library/main/audio/bab-02-percakapan-1.mp3',
             'D02-002': 'https://raw.githubusercontent.com/galehanggoro645-coder/ikc-digital-library/main/audio/bab-02-percakapan-2.mp3',
             'D02-003': 'https://raw.githubusercontent.com/galehanggoro645-coder/ikc-digital-library/main/audio/bab-02-percakapan-3.mp3'
           };
-          const urlAudioPercakapan = audioBab02[item.ID_KONTEN] || item.URL_AUDIO;
+          const urlAudioPercakapan = audioPercakapanLokal[item.ID_KONTEN] || item.URL_AUDIO;
 
           // Pemutar audio hanya ditampilkan pada materi Percakapan yang memiliki sumber audio.
           if (namaKategori === 'PERCAKAPAN' && urlAudioPercakapan) {
