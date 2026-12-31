@@ -3526,6 +3526,47 @@ input[type="file"][id$="Tryout"]::file-selector-button:hover{
 .tryout-preview-empty{color:#8A98A9;font-style:italic}
 @media(max-width:600px){.tryout-preview-modal{padding:8px}.tryout-preview-dialog{padding:14px;margin:8px auto}.tryout-preview-question{padding:14px}.tryout-preview-top{flex-direction:column}.tryout-editor-heading-actions{width:100%}.tryout-editor-heading-actions button{flex:1}}
 
+
+/* TRYOUT PESERTA - HALAMAN PENGERJAAN */
+#tryoutPengerjaanPage { max-width: 900px; margin: 0 auto; padding-bottom: 35px; }
+.tryout-exam-header { padding: 22px; border-radius: 20px; color: #fff; background: linear-gradient(135deg,#102E54,#285A91); }
+.tryout-exam-back { padding: 8px 12px; margin-bottom: 20px; border: 1px solid #ffffff44; border-radius: 9px; color: #fff; background: #ffffff18; }
+.tryout-exam-kicker { color: #BBD7F4; font-size: 10px; letter-spacing: 1.5px; font-weight: 700; }
+.tryout-exam-header h2 { color: #fff; margin: 8px 0 16px; font-size: 22px; }
+.tryout-exam-status { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.tryout-exam-status span { padding:6px 10px; border-radius:8px; background:#ffffff20; font-size:11px; font-weight:700; }
+.tryout-exam-status strong { font-size:25px; font-variant-numeric:tabular-nums; }
+.tryout-exam-progress { margin:18px 0 12px; padding:15px; border:1px solid #e4ebf3; border-radius:14px; background:#fff; }
+.tryout-exam-progress > div:first-child { display:flex; justify-content:space-between; gap:10px; color:#45617e; font-size:12px; font-weight:700; }
+.tryout-exam-progress-track { height:7px; margin-top:10px; overflow:hidden; border-radius:9px; background:#e9eff6; }
+#progresBarTryout { display:block; width:0; height:100%; border-radius:9px; background:#2d73b9; transition:width .2s; }
+.tryout-exam-number-nav { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; }
+.tryout-exam-number-nav button { width:38px; height:38px; border:1px solid #d8e2ed; border-radius:10px; background:#fff; color:#315779; font-weight:700; }
+.tryout-exam-number-nav button.answered { border-color:#8ab5df; background:#eaf4ff; }
+.tryout-exam-number-nav button.active { color:#fff; background:#193d6b; border-color:#193d6b; }
+.tryout-exam-question { padding:22px; border:1px solid #e2eaf2; border-radius:17px; background:#fff; }
+.tryout-exam-question-number { color:#63809e; font-size:10px; letter-spacing:1.2px; font-weight:800; }
+.tryout-exam-prompt { margin:12px 0 18px; color:#1c3048; font-size:17px; line-height:1.7; font-weight:600; }
+.tryout-exam-media-image { display:block; max-width:100%; max-height:360px; object-fit:contain; margin:12px auto; border-radius:10px; }
+.tryout-exam-audio { display:block; width:100%; margin:12px 0; }
+.tryout-exam-choices { display:grid; gap:10px; margin-top:18px; }
+.tryout-exam-choice { display:flex; align-items:flex-start; gap:12px; width:100%; padding:13px; text-align:left; border:1px solid #dce5ef; border-radius:12px; background:#fff; color:#243b55; }
+.tryout-exam-choice.selected { border:2px solid #2866a5; padding:12px; background:#eef6ff; }
+.tryout-exam-choice:disabled { opacity:.8; }
+.tryout-exam-choice-label { display:flex; flex:0 0 28px; width:28px; height:28px; align-items:center; justify-content:center; border-radius:8px; background:#edf2f7; font-weight:800; }
+.tryout-exam-choice-content { min-width:0; line-height:1.6; }
+.tryout-exam-choice-content img { display:block; max-width:100%; max-height:220px; margin-top:8px; object-fit:contain; }
+.tryout-exam-choice-content audio { display:block; width:100%; margin-top:8px; }
+.tryout-exam-actions { display:flex; flex-wrap:wrap; gap:9px; justify-content:space-between; margin-top:15px; }
+.tryout-exam-actions button, .tryout-exam-result button { padding:11px 15px; border:0; border-radius:10px; background:#eaf0f6; color:#24496f; font-weight:700; }
+#tombolKirimBagianTryout, .tryout-exam-result button { color:#fff; background:#193d6b; }
+.tryout-exam-actions button:disabled { opacity:.45; }
+.tryout-exam-result { margin-top:18px; padding:25px; border-radius:17px; text-align:center; background:#eef6ff; }
+.tryout-exam-result-icon { display:inline-flex; width:45px; height:45px; align-items:center; justify-content:center; border-radius:50%; background:#d8eddf; color:#287548; font-size:24px; font-weight:800; }
+.tryout-exam-score { display:flex; align-items:center; justify-content:center; gap:12px; margin:18px 0; color:#345675; }
+.tryout-exam-score strong { color:#193d6b; font-size:32px; }
+.tryout-student-start { padding:8px 13px; border:0; border-radius:9px; color:#fff; background:#193d6b; font-size:11px; font-weight:700; cursor:pointer; }
+@media(max-width:600px) { .tryout-exam-question { padding:16px; } .tryout-exam-actions { display:grid; grid-template-columns:1fr 1fr; } #tombolKirimBagianTryout { grid-column:1 / -1; } }
 </style>
 
 
@@ -4061,6 +4102,33 @@ input[type="file"][id$="Tryout"]::file-selector-button:hover{
       <p>Daftar paket akan muncul setelah paket dipublikasikan oleh Admin IKC.</p>
     </div>
   </div>
+
+</section>
+
+<section id="tryoutPengerjaanPage" class="hidden-page">
+  <div class="tryout-exam-header">
+    <button type="button" onclick="kembaliKeDaftarTryout()" class="tryout-exam-back">← Daftar Paket</button>
+    <div class="tryout-exam-kicker">IKC DIGITAL LIBRARY · TRYOUT</div>
+    <h2 id="judulPengerjaanTryout">Pengerjaan Tryout</h2>
+    <div class="tryout-exam-status">
+      <span id="bagianPengerjaanTryout">READING</span>
+      <strong id="timerPengerjaanTryout">25:00</strong>
+    </div>
+  </div>
+  <div class="tryout-exam-progress">
+    <div><span id="progresLabelTryout">Soal 1 dari 1</span><span id="terjawabLabelTryout">0 terjawab</span></div>
+    <div class="tryout-exam-progress-track"><span id="progresBarTryout"></span></div>
+  </div>
+  <div id="navigasiNomorTryout" class="tryout-exam-number-nav"></div>
+  <div id="kontenSoalTryout" class="tryout-exam-question">
+    <p>Menyiapkan soal...</p>
+  </div>
+  <div class="tryout-exam-actions">
+    <button type="button" id="tombolSebelumnyaTryout" onclick="geserSoalTryout(-1)">Sebelumnya</button>
+    <button type="button" id="tombolBerikutnyaTryout" onclick="geserSoalTryout(1)">Berikutnya</button>
+    <button type="button" id="tombolKirimBagianTryout" onclick="konfirmasiKirimBagianTryout()">Kirim Bagian</button>
+  </div>
+  <div id="hasilTryoutPeserta" class="tryout-exam-result" hidden></div>
 </section>
 
 
@@ -4561,6 +4629,7 @@ function tampilkanHalaman(nama) {
     'kosakataPage',
     'ringkasanTextbookPage',
     'tryoutPesertaPage',
+    'tryoutPengerjaanPage',
     'tataBahasaPage',
     'latihanSoalPage'
   ];
@@ -4667,12 +4736,226 @@ async function muatDaftarPaketTryoutPeserta() {
         '<h3>' + judul + '</h3>' +
         '<p>' + deskripsi + '</p>' +
         '<div class="tryout-student-package-meta">' + packageMeta + '</div>' +
-        '<div class="tryout-student-package-footer"><span>' + (isTestPackage ? totalQuestions + ' soal · mode pengujian' : '40 soal · 2 bagian') + '</span><span class="tryout-student-coming-soon">Pengerjaan segera tersedia</span></div>' +
+        '<div class="tryout-student-package-footer"><span>' + (isTestPackage ? totalQuestions + ' soal · mode pengujian' : '40 soal · 2 bagian') + '</span>' + (isTestPackage ? '<button type="button" class="tryout-student-start" onclick="mulaiTryoutPeserta(\\'' + escapeHTMLAdmin(pkg.id) + '\\')">Mulai Tryout</button>' : '<span class="tryout-student-coming-soon">Segera tersedia</span>') + '</div>' +
       '</article>';
     }).join('');
   } catch (error) {
     wadah.innerHTML = '<div class="tryout-student-empty"><strong>Gagal memuat paket</strong><p>' + escapeHTMLAdmin(error.message || 'Periksa koneksi internet, lalu coba lagi.') + '</p><button type="button" class="tryout-student-retry" onclick="muatDaftarPaketTryoutPeserta()">Coba lagi</button></div>';
   }
+}
+
+
+/* =====================================
+   TRYOUT PESERTA - PENGERJAAN
+===================================== */
+let sesiTryoutPesertaAktif = null;
+let indeksSoalTryoutAktif = 0;
+let timerTryoutPeserta = null;
+let sedangKirimBagianTryout = false;
+let sedangSimpanJawabanTryout = false;
+
+function dataLoginPesertaTryout() {
+  return {
+    idSesi: localStorage.getItem('IKC_SESI') || '',
+    deviceID: localStorage.getItem('IKC_DEVICE_ID') || ''
+  };
+}
+
+async function panggilAPIPesertaTryout(path, payload) {
+  const login = dataLoginPesertaTryout();
+  if (!login.idSesi || !login.deviceID) throw new Error('Sesi login IKC tidak ditemukan. Silakan login kembali.');
+  const response = await fetch(IKC_TRYOUT_API_URL + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({ ...login, ...payload }),
+    cache: 'no-store'
+  });
+  const result = await response.json();
+  if (!response.ok || !result.ok) throw new Error(result.message || result.error || 'Permintaan Tryout gagal.');
+  return result;
+}
+
+async function mulaiTryoutPeserta(packageId) {
+  const status = document.getElementById('statusIdentitasTryout');
+  try {
+    if (status) status.textContent = 'Memverifikasi akun IKC...';
+    await muatIdentitasTryoutPeserta();
+    if (status && !status.textContent.startsWith('Login terverifikasi') && !status.textContent.startsWith('Login IKC terverifikasi')) {
+      throw new Error(status.textContent || 'Login IKC belum terverifikasi.');
+    }
+    const result = await panggilAPIPesertaTryout('/api/participant/attempt/start', { packageId });
+    bukaSesiPengerjaanTryout(result);
+  } catch (error) {
+    alert(error.message || 'Tryout belum dapat dimulai.');
+  }
+}
+
+function bukaSesiPengerjaanTryout(data) {
+  sesiTryoutPesertaAktif = data;
+  indeksSoalTryoutAktif = 0;
+  sedangKirimBagianTryout = false;
+  tampilkanHalaman('tryoutPengerjaanPage');
+  document.getElementById('judulPengerjaanTryout').textContent = data.packageTitle || 'Tryout EPS-TOPIK';
+  document.getElementById('hasilTryoutPeserta').hidden = true;
+  renderPengerjaanTryout();
+  mulaiTimerPengerjaanTryout();
+}
+
+function soalBagianTryoutAktif() {
+  if (!sesiTryoutPesertaAktif) return [];
+  return (sesiTryoutPesertaAktif.questions || []).filter(q => q.section === sesiTryoutPesertaAktif.status);
+}
+
+function escapeKontenTryout(value) {
+  return String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderPengerjaanTryout() {
+  const data = sesiTryoutPesertaAktif;
+  if (!data) return;
+  const questions = soalBagianTryoutAktif();
+  if (!questions.length) {
+    document.getElementById('kontenSoalTryout').innerHTML = '<p>Belum ada soal pada bagian ini.</p>';
+    return;
+  }
+  if (indeksSoalTryoutAktif >= questions.length) indeksSoalTryoutAktif = questions.length - 1;
+  const q = questions[indeksSoalTryoutAktif];
+  const answered = questions.filter(x => x.selectedChoice).length;
+  document.getElementById('bagianPengerjaanTryout').textContent = data.status;
+  document.getElementById('progresLabelTryout').textContent = 'Soal ' + (indeksSoalTryoutAktif + 1) + ' dari ' + questions.length;
+  document.getElementById('terjawabLabelTryout').textContent = answered + ' terjawab';
+  document.getElementById('progresBarTryout').style.width = (answered / questions.length * 100) + '%';
+  document.getElementById('navigasiNomorTryout').innerHTML = questions.map((item,i) =>
+    '<button type="button" class="' + (i === indeksSoalTryoutAktif ? 'active ' : '') + (item.selectedChoice ? 'answered' : '') + '" onclick="bukaNomorSoalTryout(' + i + ')">' + (i+1) + '</button>'
+  ).join('');
+  let html = '<div class="tryout-exam-question-number">PERTANYAAN ' + (q.questionNumber || indeksSoalTryoutAktif + 1) + '</div>';
+  if (q.promptText) html += '<div class="tryout-exam-prompt">' + escapeKontenTryout(q.promptText).replace(/\n/g,'<br>') + '</div>';
+  if (q.promptImageUrl) html += '<img class="tryout-exam-media-image" src="' + escapeKontenTryout(q.promptImageUrl) + '" alt="Gambar soal">';
+  if (q.promptAudioUrl) html += '<audio class="tryout-exam-audio" controls preload="none" src="' + escapeKontenTryout(q.promptAudioUrl) + '"></audio>';
+  html += '<div class="tryout-exam-choices">' + (q.choices || []).map(choice => {
+    const selected = q.selectedChoice === choice.label;
+    let content = '<span class="tryout-exam-choice-label">' + escapeKontenTryout(choice.label) + '</span><span class="tryout-exam-choice-content">';
+    if (choice.text) content += escapeKontenTryout(choice.text).replace(/\n/g,'<br>');
+    if (choice.imageUrl) content += '<img src="' + escapeKontenTryout(choice.imageUrl) + '" alt="Pilihan ' + escapeKontenTryout(choice.label) + '">';
+    if (choice.audioUrl) content += '<audio controls preload="none" src="' + escapeKontenTryout(choice.audioUrl) + '"></audio>';
+    content += '</span>';
+    return '<button type="button" class="tryout-exam-choice ' + (selected ? 'selected' : '') + '" ' + (sedangSimpanJawabanTryout ? 'disabled' : '') + ' onclick="pilihJawabanTryout(\'' + escapeKontenTryout(q.questionId) + '\',\'' + choice.label + '\')">' + content + '</button>';
+  }).join('') + '</div>';
+  document.getElementById('kontenSoalTryout').innerHTML = html;
+  document.getElementById('tombolSebelumnyaTryout').disabled = indeksSoalTryoutAktif === 0;
+  document.getElementById('tombolBerikutnyaTryout').disabled = indeksSoalTryoutAktif === questions.length - 1;
+  document.getElementById('tombolKirimBagianTryout').textContent = data.status === 'READING' && data.questions.some(x => x.section === 'LISTENING') ? 'Kirim Reading' : 'Kirim Jawaban';
+}
+
+async function pilihJawabanTryout(questionId, label) {
+  if (!sesiTryoutPesertaAktif || sedangSimpanJawabanTryout) return;
+  const q = (sesiTryoutPesertaAktif.questions || []).find(x => x.questionId === questionId);
+  if (!q) return;
+  const sebelumnya = q.selectedChoice;
+  q.selectedChoice = label;
+  sedangSimpanJawabanTryout = true;
+  renderPengerjaanTryout();
+  try {
+    await panggilAPIPesertaTryout('/api/participant/answer/save', {
+      attemptId: sesiTryoutPesertaAktif.attemptId,
+      questionId,
+      selectedChoice: label
+    });
+  } catch (error) {
+    q.selectedChoice = sebelumnya;
+    alert(error.message || 'Jawaban belum berhasil disimpan. Coba pilih kembali.');
+  } finally {
+    sedangSimpanJawabanTryout = false;
+    renderPengerjaanTryout();
+  }
+}
+
+function bukaNomorSoalTryout(index) {
+  indeksSoalTryoutAktif = index;
+  renderPengerjaanTryout();
+}
+
+function geserSoalTryout(arah) {
+  const questions = soalBagianTryoutAktif();
+  indeksSoalTryoutAktif = Math.max(0, Math.min(questions.length - 1, indeksSoalTryoutAktif + arah));
+  renderPengerjaanTryout();
+}
+
+function mulaiTimerPengerjaanTryout() {
+  if (timerTryoutPeserta) clearInterval(timerTryoutPeserta);
+  const tick = () => {
+    if (!sesiTryoutPesertaAktif) return;
+    const sisa = Math.max(0, Math.ceil((new Date(sesiTryoutPesertaAktif.deadlineAt).getTime() - Date.now()) / 1000));
+    const menit = String(Math.floor(sisa / 60)).padStart(2,'0');
+    const detik = String(sisa % 60).padStart(2,'0');
+    document.getElementById('timerPengerjaanTryout').textContent = menit + ':' + detik;
+    if (sisa <= 0) {
+      clearInterval(timerTryoutPeserta);
+      timerTryoutPeserta = null;
+      kirimBagianTryout(true);
+    }
+  };
+  tick();
+  timerTryoutPeserta = setInterval(tick, 1000);
+}
+
+async function konfirmasiKirimBagianTryout() {
+  const questions = soalBagianTryoutAktif();
+  const unanswered = questions.filter(q => !q.selectedChoice).length;
+  const pesan = unanswered
+    ? 'Masih ada ' + unanswered + ' soal yang belum dijawab. Kirim bagian ini sekarang?'
+    : 'Kirim jawaban bagian ini sekarang?';
+  if (confirm(pesan)) await kirimBagianTryout(false);
+}
+
+async function kirimBagianTryout(otomatis) {
+  if (!sesiTryoutPesertaAktif || sedangKirimBagianTryout || sedangSimpanJawabanTryout) return;
+  sedangKirimBagianTryout = true;
+  const button = document.getElementById('tombolKirimBagianTryout');
+  button.disabled = true;
+  try {
+    const result = await panggilAPIPesertaTryout('/api/participant/section/submit', {
+      attemptId: sesiTryoutPesertaAktif.attemptId,
+      section: sesiTryoutPesertaAktif.status
+    });
+    if (result.completed) {
+      if (timerTryoutPeserta) clearInterval(timerTryoutPeserta);
+      timerTryoutPeserta = null;
+      tampilkanHasilTryoutPeserta(result);
+      return;
+    }
+    if (result.nextSection === 'LISTENING') {
+      const next = await panggilAPIPesertaTryout('/api/participant/attempt/get', { attemptId: sesiTryoutPesertaAktif.attemptId });
+      bukaSesiPengerjaanTryout(next);
+      return;
+    }
+  } catch (error) {
+    alert((otomatis ? 'Waktu habis, tetapi pengiriman otomatis gagal. ' : '') + (error.message || 'Jawaban belum berhasil dikirim.'));
+  } finally {
+    sedangKirimBagianTryout = false;
+    if (button && document.body.contains(button)) button.disabled = false;
+  }
+}
+
+function tampilkanHasilTryoutPeserta(result) {
+  if (timerTryoutPeserta) clearInterval(timerTryoutPeserta);
+  timerTryoutPeserta = null;
+  const questions = sesiTryoutPesertaAktif.questions || [];
+  const hasil = document.getElementById('hasilTryoutPeserta');
+  hasil.hidden = false;
+  hasil.innerHTML = '<div class="tryout-exam-result-icon">✓</div><h3>Tryout selesai!</h3><p>Jawabanmu sudah tersimpan.</p><div class="tryout-exam-score"><span>Nilai akhir</span><strong>' + Number(result.totalScore || 0).toLocaleString('id-ID') + '</strong></div><button type="button" onclick="kembaliKeDaftarTryout()">Kembali ke daftar paket</button>';
+  document.getElementById('kontenSoalTryout').innerHTML = '';
+  document.getElementById('navigasiNomorTryout').innerHTML = '';
+  document.querySelector('.tryout-exam-actions').hidden = true;
+  document.getElementById('timerPengerjaanTryout').textContent = 'SELESAI';
+}
+
+function kembaliKeDaftarTryout() {
+  if (timerTryoutPeserta) clearInterval(timerTryoutPeserta);
+  timerTryoutPeserta = null;
+  document.querySelector('.tryout-exam-actions').hidden = false;
+  tampilkanHalaman('tryoutPesertaPage');
+  muatDaftarPaketTryoutPeserta();
 }
 
 // Membuka halaman Ringkasan Textbook
