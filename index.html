@@ -2542,6 +2542,34 @@ footer {
   grid-column: 1 / -1;
 }
 
+/* Tombol lipat per bagian Ringkasan */
+#ringkasanTextbookPage .ringkasan-section-heading {
+  flex-wrap: wrap;
+}
+#ringkasanTextbookPage .ringkasan-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  margin-left: auto;
+  padding: 7px 12px;
+  border: 1px solid #C9DCEF;
+  border-radius: 9px;
+  color: #1D568B;
+  background: #EFF6FD;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#ringkasanTextbookPage .ringkasan-toggle-btn:hover {
+  background: #E2EFFB;
+}
+#ringkasanTextbookPage .ringkasan-toggle-btn span {
+  font-size: 15px;
+  line-height: 1;
+}
+
 #ringkasanTextbookPage .ringkasan-section-heading {
   display: flex;
   align-items: center;
@@ -4411,8 +4439,9 @@ input[type="file"][id$="Tryout"]::file-selector-button:hover{
           <h3>Kosakata</h3>
           <p>Kenali kata-kata penting melalui ilustrasi dan arti.</p>
         </div>
+      <button type="button" class="ringkasan-toggle-btn" aria-expanded="false" onclick="toggleBagianRingkasan('ringkasanKosakata', this)">Buka <span aria-hidden="true">⌄</span></button>
       </div>
-      <div id="ringkasanKosakata"></div>
+      <div id="ringkasanKosakata" hidden></div>
     </div>
 
     <div class="ringkasan-section">
@@ -4423,8 +4452,9 @@ input[type="file"][id$="Tryout"]::file-selector-button:hover{
           <h3>Tata Bahasa</h3>
           <p>Pahami pola kalimat dan cara penggunaannya.</p>
         </div>
+      <button type="button" class="ringkasan-toggle-btn" aria-expanded="false" onclick="toggleBagianRingkasan('ringkasanGrammar', this)">Buka <span aria-hidden="true">⌄</span></button>
       </div>
-      <div id="ringkasanGrammar"></div>
+      <div id="ringkasanGrammar" hidden></div>
     </div>
 
     <div class="ringkasan-section">
@@ -4435,8 +4465,9 @@ input[type="file"][id$="Tryout"]::file-selector-button:hover{
           <h3>Percakapan</h3>
           <p>Pelajari ungkapan dan percakapan sehari-hari.</p>
         </div>
+      <button type="button" class="ringkasan-toggle-btn" aria-expanded="false" onclick="toggleBagianRingkasan('ringkasanDialog', this)">Buka <span aria-hidden="true">⌄</span></button>
       </div>
-      <div id="ringkasanDialog"></div>
+      <div id="ringkasanDialog" hidden></div>
     </div>
 
     <div class="ringkasan-section ringkasan-section-wide">
@@ -4447,8 +4478,9 @@ input[type="file"][id$="Tryout"]::file-selector-button:hover{
           <h3>Budaya dan Informasi</h3>
           <p>Kenali kebiasaan, kehidupan, dan budaya masyarakat Korea.</p>
         </div>
+      <button type="button" class="ringkasan-toggle-btn" aria-expanded="false" onclick="toggleBagianRingkasan('ringkasanBudaya', this)">Buka <span aria-hidden="true">⌄</span></button>
       </div>
-      <div id="ringkasanBudaya"></div>
+      <div id="ringkasanBudaya" hidden></div>
     </div>
 
     <div class="ringkasan-section ringkasan-section-wide">
@@ -4459,8 +4491,9 @@ input[type="file"][id$="Tryout"]::file-selector-button:hover{
           <h3>Poin Penting</h3>
           <p>Ingat kembali inti pembelajaran dari bab ini.</p>
         </div>
+      <button type="button" class="ringkasan-toggle-btn" aria-expanded="false" onclick="toggleBagianRingkasan('ringkasanPoinPenting', this)">Buka <span aria-hidden="true">⌄</span></button>
       </div>
-      <div id="ringkasanPoinPenting"></div>
+      <div id="ringkasanPoinPenting" hidden></div>
     </div>
 
   </div>
@@ -5192,6 +5225,18 @@ async function bukaRingkasanTextbook() {
 }
 
 
+
+function toggleBagianRingkasan(idKonten, tombol) {
+  const konten = document.getElementById(idKonten);
+  if (!konten || !tombol) return;
+
+  const akanDibuka = konten.hidden;
+  konten.hidden = !akanDibuka;
+  tombol.setAttribute('aria-expanded', String(akanDibuka));
+  tombol.innerHTML = akanDibuka
+    ? 'Tutup <span aria-hidden="true">⌃</span>'
+    : 'Buka <span aria-hidden="true">⌄</span>';
+}
 
 async function muatKontenRingkasan(idBab) {
   // Simpan bab aktif agar tetap terbuka setelah refresh.
