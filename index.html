@@ -5424,6 +5424,47 @@ async function muatKontenRingkasan(idBab) {
 
         // POIN PENTING
         else if (namaKategori === 'POIN_PENTING') {
+          // Tampilkan gambar jika URL_GAMBAR tersedia.
+          const urlGambar = (item.URL_GAMBAR || '').trim();
+
+          if (urlGambar) {
+            try {
+              const alamatGambar = new URL(urlGambar);
+
+              if (
+                alamatGambar.protocol === 'https:' ||
+                alamatGambar.protocol === 'http:'
+              ) {
+                const idDrive =
+                  alamatGambar.searchParams.get('id') ||
+                  (alamatGambar.pathname.match(/\/file\/d\/([^/]+)/) || [])[1] ||
+                  (alamatGambar.pathname.match(/\/d\/([^/]+)/) || [])[1];
+
+                const sumberGambar =
+                  alamatGambar.hostname.includes('drive.google.com') && idDrive
+                    ? 'https://drive.google.com/thumbnail?id='
+                      + encodeURIComponent(idDrive)
+                      + '&sz=w1200'
+                    : alamatGambar.href;
+
+                const gambar = document.createElement('img');
+                gambar.src = sumberGambar;
+                gambar.alt = item.JUDUL || 'Ilustrasi poin penting';
+                gambar.loading = 'lazy';
+                gambar.className = 'ringkasan-budaya-gambar';
+
+                gambar.addEventListener('error', () => {
+                  console.error('Gagal memuat gambar poin penting:', sumberGambar);
+                  gambar.alt = 'Gambar tidak dapat dimuat';
+                });
+
+                kartu.appendChild(gambar);
+              }
+            } catch (error) {
+              console.warn('URL gambar poin penting tidak valid:', urlGambar);
+            }
+          }
+
           if (item.ISI) {
             const isi = document.createElement('p');
             isi.className = 'ringkasan-poin-penting-isi';
