@@ -3840,6 +3840,7 @@ input[type="file"][id$="Tryout"]::file-selector-button:hover{
           <select id="kunciJawabanTryout" class="field"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select>
           <label for="pembahasanTryout">Pembahasan jawaban benar</label>
           <textarea id="pembahasanTryout" class="field" rows="4" maxlength="12000" placeholder="Jelaskan alasan jawaban benar..."></textarea>
+          <div class="tryout-manual-save-row"><button type="button" class="secondary" id="tombolSimpanPembahasanTryout" onclick="simpanPembahasanTryoutManual()">Simpan pembahasan</button><small>Menekan tombol ini menyimpan seluruh data pada soal yang sedang dibuka.</small></div>
           <div class="tryout-explanation-fields">
             <div class="tryout-explanation-heading"><strong>Terjemahan dan analisis pilihan</strong><span>Opsional · disimpan otomatis</span></div>
             <label for="terjemahanSoalTryout">Terjemahan soal / bacaan</label>
@@ -7693,6 +7694,30 @@ async function simpanSoalTryoutOtomatis() {
 
   if (revisiSoalTryout > revisiSoalTryoutTersimpan) {
     timerAutosaveSoalTryout = setTimeout(simpanSoalTryoutOtomatis,500);
+  }
+}
+
+
+async function simpanPembahasanTryoutManual() {
+  const button = document.getElementById('tombolSimpanPembahasanTryout');
+  const status = document.getElementById('statusAutosaveTryout');
+  if (!paketEditorTryoutAktif) return;
+  if (button) button.disabled = true;
+  if (status) status.textContent = 'Menyimpan pembahasan dan data soal...';
+  try {
+    revisiSoalTryout = Math.max(revisiSoalTryout, revisiSoalTryoutTersimpan) + 1;
+    if (timerAutosaveSoalTryout) clearTimeout(timerAutosaveSoalTryout);
+    timerAutosaveSoalTryout = null;
+    await simpanSoalTryoutOtomatis();
+    if (revisiSoalTryout <= revisiSoalTryoutTersimpan) {
+      if (status) status.textContent = '✓ Pembahasan dan seluruh data soal berhasil disimpan';
+    } else {
+      if (status) status.textContent = 'Belum tersimpan. Periksa koneksi lalu tekan Simpan pembahasan lagi.';
+    }
+  } catch (error) {
+    if (status) status.textContent = 'Gagal menyimpan: ' + (error.message || 'Periksa koneksi.');
+  } finally {
+    if (button) button.disabled = false;
   }
 }
 
