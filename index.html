@@ -3089,6 +3089,7 @@ body.grammar-card-open {
 .admin-user-card {width:100%;text-align:left;font:inherit;cursor:default}
 .admin-user-detail-button{display:block;margin:12px 0 0 auto;padding:7px 10px;border:1px solid #DCE7F3;border-radius:8px;background:#F4F8FD;color:#315F8B;font-size:11px;font-weight:700}
 .admin-user-detail-button:hover{background:#EAF2FB}
+.admin-user-actions{display:flex;justify-content:flex-end;margin-top:9px}.admin-access-button{padding:8px 11px;border-radius:8px;font-size:11px;font-weight:700}.admin-access-button.activate{background:#E8F6EE;border:1px solid #CBE9D7;color:#237447}.admin-access-button.deactivate{background:#FFF1E8;border:1px solid #F2D7C7;color:#A34E27}.admin-access-button:disabled{opacity:.55;cursor:wait}
 .admin-detail-modal{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:18px}
 .admin-detail-modal[hidden]{display:none}
 .admin-detail-backdrop{position:absolute;inset:0;background:rgba(7,22,42,.62);backdrop-filter:blur(3px)}
@@ -6082,10 +6083,55 @@ function filterDaftarPenggunaAdmin() {
       '<div class="admin-user-meta"><span>Perangkat: ' + escapeHTMLAdmin(perangkat) + '</span><span>' + escapeHTMLAdmin(sesi) + '</span></div>' +
       (p.keterangan ? '<p class="admin-user-note">' + escapeHTMLAdmin(p.keterangan) + '</p>' : '') +
       '<button type="button" class="admin-user-detail-button" onclick="bukaDetailPesertaAdmin(' + indexPeserta + ')">Lihat detail peserta →</button>' +
+      '<div class="admin-user-actions">' +
+      (aktif
+        ? '<button type="button" class="admin-access-button deactivate" onclick="ubahStatusTokenAdmin(' + indexPeserta + ', \'ADMIN_DEACTIVATE_TOKEN\')">Nonaktifkan token</button>'
+        : '<button type="button" class="admin-access-button activate" onclick="ubahStatusTokenAdmin(' + indexPeserta + ', \'ADMIN_ACTIVATE_TOKEN\')">Aktifkan token</button>') +
+      '</div>' +
       '</article>';
   }).join('');
 }
 
+
+async function ubahStatusTokenAdmin(index, aksi) {
+  const peserta = daftarPenggunaAdminIKC[index];
+  if (!peserta) return;
+
+  const aktifkan = aksi === 'ADMIN_ACTIVATE_TOKEN';
+  const tindakan = aktifkan ? 'mengaktifkan kembali' : 'menonaktifkan';
+  const nama = peserta.namaPeserta || 'peserta ini';
+  const tokenPeserta = peserta.token;
+
+  if (!tokenPeserta) {
+    alert('Token peserta tidak tersedia pada data yang diterima. Perubahan dibatalkan.');
+    return;
+  }
+
+  if (!confirm('Yakin ingin ' + tindakan + ' token milik ' + nama + '?')) return;
+
+  const tokenAdmin = sessionStorage.getItem(IKC_ADMIN_TOKEN_KEY);
+  if (!tokenAdmin) {
+    tampilkanHalaman('adminPinPage');
+    return;
+  }
+
+  try {
+    const hasil = await kirimAuthIKC({
+      aksi: aksi,
+      token: tokenAdmin,
+      tokenPeserta: tokenPeserta
+    });
+
+    if (!hasil.berhasil) {
+      throw new Error(hasil.pesan || 'Status token gagal diperbarui.');
+    }
+
+    alert(hasil.pesan || ('Token peserta berhasil ' + (aktifkan ? 'diaktifkan.' : 'dinonaktifkan.')));
+    await muatDaftarPenggunaAdmin();
+  } catch (error) {
+    alert(error.message || 'Tidak dapat mengubah status token peserta.');
+  }
+}
 
 function bukaDetailPesertaAdmin(index) {
   const p = daftarPenggunaAdminIKC[index];
