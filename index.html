@@ -5147,40 +5147,60 @@ async function bukaRingkasanTextbook() {
   tampilkanHalaman('ringkasanTextbookPage');
 
   const pilihan = document.getElementById('pilihBabRingkasan');
+  if (!pilihan) return;
 
-  if (!pilihan || pilihan.dataset.terisi === 'ya') return;
+  if (pilihan.dataset.terisi !== 'ya') {
+    pilihan.innerHTML = '<option value="">Memuat daftar bab...</option>';
 
-  pilihan.innerHTML = '<option value="">Memuat daftar bab...</option>';
+    try {
+      const response = await fetch('https://script.google.com/macros/s/AKfycbzHatI3cAE2mzUs_Xi-uFX_QiJfaazzHN2tkTAORArZVk9-QLuQiR9Oo5bPbXRLhjy50A/exec?aksi=daftarBab');
+      const hasil = await response.json();
 
-  try {
-    const response = await fetch('https://script.google.com/macros/s/AKfycbzHatI3cAE2mzUs_Xi-uFX_QiJfaazzHN2tkTAORArZVk9-QLuQiR9Oo5bPbXRLhjy50A/exec?aksi=daftarBab');
-    const hasil = await response.json();
+      if (hasil.status !== 'success') {
+        throw new Error(hasil.message || 'Gagal mengambil daftar bab.');
+      }
 
-    if (hasil.status !== 'success') {
-      throw new Error(hasil.message || 'Gagal mengambil daftar bab.');
+      pilihan.innerHTML = '<option value="">Pilih bab yang ingin dipelajari</option>';
+
+      hasil.data.forEach(bab => {
+        const option = document.createElement('option');
+        option.value = bab.idBab;
+        option.textContent = `${bab.judulKorea} — ${bab.judulIndonesia}`;
+        pilihan.appendChild(option);
+      });
+
+      pilihan.dataset.terisi = 'ya';
+
+    } catch (error) {
+      console.error('Gagal memuat daftar bab:', error);
+      pilihan.innerHTML = '<option value="">Gagal memuat bab. Silakan coba lagi.</option>';
+      return;
     }
+  }
 
-    pilihan.innerHTML = '<option value="">Pilih bab yang ingin dipelajari</option>';
+  // Pulihkan bab terakhir setelah halaman dimuat ulang.
+  const babTerakhir = sessionStorage.getItem('IKC_RINGKASAN_BAB_AKTIF');
+  if (babTerakhir) {
+    pilihan.value = babTerakhir;
 
-    hasil.data.forEach(bab => {
-      const option = document.createElement('option');
-      option.value = bab.idBab;
-      option.textContent = `${bab.judulKorea} — ${bab.judulIndonesia}`;
-      pilihan.appendChild(option);
-    });
-
-    pilihan.dataset.terisi = 'ya';
-
-  } catch (error) {
-    console.error('Gagal memuat daftar bab:', error);
-    pilihan.innerHTML = '<option value="">Gagal memuat bab. Silakan coba lagi.</option>';
+    if (pilihan.value === babTerakhir) {
+      await muatKontenRingkasan(babTerakhir);
+    } else {
+      sessionStorage.removeItem('IKC_RINGKASAN_BAB_AKTIF');
+    }
   }
 }
 
 
 
-
 async function muatKontenRingkasan(idBab) {
+  // Simpan bab aktif agar tetap terbuka setelah refresh.
+  if (idBab) {
+    sessionStorage.setItem('IKC_RINGKASAN_BAB_AKTIF', idBab);
+  } else {
+    sessionStorage.removeItem('IKC_RINGKASAN_BAB_AKTIF');
+  }
+
   const kategori = {
     KOSAKATA: 'ringkasanKosakata',
     TATA_BAHASA: 'ringkasanGrammar',
@@ -5628,7 +5648,7 @@ async function bukaHalamanTerakhirIKC() {
       break;
 
     case 'ringkasanTextbookPage':
-      bukaRingkasanTextbook();
+      await bukaRingkasanTextbook();
       break;
 
     default:
