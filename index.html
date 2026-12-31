@@ -3242,6 +3242,13 @@ body.grammar-card-open {
 .tryout-question-form label:first-child{margin-top:0}
 .tryout-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
 .tryout-editor-note{padding:11px 13px;background:#F2F6FC;border-radius:9px;color:#718198;font-size:12px;line-height:1.6}
+.tryout-explanation-fields{margin-top:20px;padding:16px;background:#F5F8FC;border:1px solid #E1EAF4;border-radius:12px}
+.tryout-explanation-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#244B78;font-size:14px}
+.tryout-explanation-heading span{font-size:11px;color:#8192A7;font-weight:normal}
+.tryout-meaning-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+#catatanPentingTryout{min-height:180px;line-height:1.7;resize:vertical}
+@media(max-width:600px){.tryout-explanation-fields{padding:12px}.tryout-meaning-grid{grid-template-columns:1fr}}
+
 @media(max-width:600px){.tryout-editor{padding:14px}.tryout-editor-controls,.tryout-choice-grid{grid-template-columns:1fr}.tryout-editor-heading button{width:100%}}
 
 
@@ -3520,8 +3527,21 @@ input[type="file"][id$="Tryout"]::file-selector-button:hover{
           </div>
           <label for="kunciJawabanTryout">Kunci jawaban</label>
           <select id="kunciJawabanTryout" class="field"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select>
-          <label for="pembahasanTryout">Pembahasan soal</label>
-          <textarea id="pembahasanTryout" class="field" rows="4" maxlength="12000" placeholder="Tuliskan penjelasan jawaban yang benar..."></textarea>
+          <label for="pembahasanTryout">Pembahasan jawaban benar</label>
+          <textarea id="pembahasanTryout" class="field" rows="4" maxlength="12000" placeholder="Jelaskan alasan jawaban benar..."></textarea>
+          <div class="tryout-explanation-fields">
+            <div class="tryout-explanation-heading"><strong>Terjemahan dan analisis pilihan</strong><span>Opsional · disimpan otomatis</span></div>
+            <label for="terjemahanSoalTryout">Terjemahan soal / bacaan</label>
+            <textarea id="terjemahanSoalTryout" class="field" rows="5" maxlength="20000" placeholder="Tuliskan terjemahan soal atau bacaan ke bahasa Indonesia..."></textarea>
+            <div class="tryout-meaning-grid">
+              <div><label for="artiPilihanATryout">Arti pilihan A</label><textarea id="artiPilihanATryout" class="field" rows="3" maxlength="12000" placeholder="Arti pilihan A..."></textarea></div>
+              <div><label for="artiPilihanBTryout">Arti pilihan B</label><textarea id="artiPilihanBTryout" class="field" rows="3" maxlength="12000" placeholder="Arti pilihan B..."></textarea></div>
+              <div><label for="artiPilihanCTryout">Arti pilihan C</label><textarea id="artiPilihanCTryout" class="field" rows="3" maxlength="12000" placeholder="Arti pilihan C..."></textarea></div>
+              <div><label for="artiPilihanDTryout">Arti pilihan D</label><textarea id="artiPilihanDTryout" class="field" rows="3" maxlength="12000" placeholder="Arti pilihan D..."></textarea></div>
+            </div>
+            <label for="catatanPentingTryout">Catatan penting</label>
+            <textarea id="catatanPentingTryout" class="field" rows="8" maxlength="30000" placeholder="Tulis catatan panjang: kosakata penting, pola tata bahasa, petunjuk memahami soal, atau penjelasan tambahan..."></textarea>
+          </div>
           <label for="mediaPembahasanGambarTryout">Gambar pembahasan (opsional)</label>
           <input id="mediaPembahasanGambarTryout" class="field" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onchange="unggahMediaSoalTryout('explanation_image',this)">
           <div id="previewPembahasanGambarTryout" class="tryout-media-preview"></div>
@@ -6617,7 +6637,7 @@ function buatPilihanNomorSoalTryout() {
 }
 
 function soalTryoutKosong(nomor) {
-  return {questionNumber:nomor,promptText:'',answerKey:'A',explanationText:'',choices:['A','B','C','D'].map(label=>({label,text:''}))};
+  return {questionNumber:nomor,promptText:'',answerKey:'A',explanationText:'',translationText:'',importantNotes:'',choices:['A','B','C','D'].map(label=>({label,text:'',meaningText:''}))};
 }
 
 function ambilSoalTryoutDariForm() {
@@ -6626,7 +6646,9 @@ function ambilSoalTryoutDariForm() {
     promptText:document.getElementById('teksPertanyaanTryout').value,
     answerKey:document.getElementById('kunciJawabanTryout').value,
     explanationText:document.getElementById('pembahasanTryout').value,
-    choices:['A','B','C','D'].map(label=>({label,text:document.getElementById('pilihan'+label+'Tryout').value}))
+    translationText:document.getElementById('terjemahanSoalTryout').value,
+    importantNotes:document.getElementById('catatanPentingTryout').value,
+    choices:['A','B','C','D'].map(label=>({label,text:document.getElementById('pilihan'+label+'Tryout').value,meaningText:document.getElementById('artiPilihan'+label+'Tryout').value}))
   };
 }
 
@@ -6635,10 +6657,13 @@ function isiFormSoalTryout(soal) {
   document.getElementById('teksPertanyaanTryout').value = data.promptText || '';
   document.getElementById('kunciJawabanTryout').value = data.answerKey || 'A';
   document.getElementById('pembahasanTryout').value = data.explanationText || '';
+  document.getElementById('terjemahanSoalTryout').value = data.translationText || '';
+  document.getElementById('catatanPentingTryout').value = data.importantNotes || '';
   perbaruiPreviewSemuaMediaTryout(data);
   ['A','B','C','D'].forEach(label => {
     const choice = (data.choices || []).find(item=>item.label===label);
     document.getElementById('pilihan'+label+'Tryout').value = choice ? choice.text || '' : '';
+    document.getElementById('artiPilihan'+label+'Tryout').value = choice ? choice.meaningText || '' : '';
   });
 }
 
@@ -6826,6 +6851,8 @@ async function simpanSoalTryoutOtomatis() {
         promptText:payloadSoal.promptText,
         answerKey:payloadSoal.answerKey,
         explanationText:payloadSoal.explanationText,
+        translationText:payloadSoal.translationText,
+        importantNotes:payloadSoal.importantNotes,
         choices:payloadSoal.choices
       });
 
@@ -6862,7 +6889,7 @@ function tutupEditorSoalTryout() {
 }
 
 document.addEventListener('DOMContentLoaded',function(){
-  ['teksPertanyaanTryout','pilihanATryout','pilihanBTryout','pilihanCTryout','pilihanDTryout','kunciJawabanTryout','pembahasanTryout'].forEach(id=>{
+  ['teksPertanyaanTryout','pilihanATryout','pilihanBTryout','pilihanCTryout','pilihanDTryout','kunciJawabanTryout','pembahasanTryout','terjemahanSoalTryout','artiPilihanATryout','artiPilihanBTryout','artiPilihanCTryout','artiPilihanDTryout','catatanPentingTryout'].forEach(id=>{
     const element=document.getElementById(id);
     if(element) element.addEventListener('input',tandaiSoalTryoutBerubah);
     if(element && element.tagName==='SELECT') element.addEventListener('change',tandaiSoalTryoutBerubah);
