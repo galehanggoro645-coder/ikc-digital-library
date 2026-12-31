@@ -1278,6 +1278,77 @@ footer {
   }
 }
 
+#tryoutPesertaPage .tryout-student-package-card {
+  padding: 19px;
+  margin-bottom: 13px;
+  border: 1px solid #DCE6F1;
+  border-radius: 17px;
+  background: #FFFFFF;
+  box-shadow: 0 8px 22px rgba(25,61,107,0.07);
+}
+#tryoutPesertaPage .tryout-student-package-top,
+#tryoutPesertaPage .tryout-student-package-meta,
+#tryoutPesertaPage .tryout-student-package-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+}
+#tryoutPesertaPage .tryout-student-package-label {
+  color: #27649D;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+#tryoutPesertaPage .tryout-student-package-date {
+  color: #8493A5;
+  font-size: 11px;
+}
+#tryoutPesertaPage .tryout-student-package-card h3 {
+  margin: 13px 0 6px;
+  color: #193D6B;
+  font-size: 17px;
+}
+#tryoutPesertaPage .tryout-student-package-card p {
+  margin: 0;
+  color: #718198;
+  font-size: 12px;
+  line-height: 1.6;
+}
+#tryoutPesertaPage .tryout-student-package-meta {
+  justify-content: flex-start;
+  margin-top: 15px;
+}
+#tryoutPesertaPage .tryout-student-package-meta span {
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #F0F5FB;
+  color: #315A84;
+  font-size: 11px;
+  font-weight: 650;
+}
+#tryoutPesertaPage .tryout-student-package-footer {
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1px solid #EDF1F6;
+  color: #8493A5;
+  font-size: 11px;
+}
+#tryoutPesertaPage .tryout-student-coming-soon {
+  color: #A16A27;
+  font-weight: 700;
+}
+#tryoutPesertaPage .tryout-student-retry {
+  margin-top: 14px;
+  padding: 9px 15px;
+  border: 0;
+  border-radius: 9px;
+  background: #193D6B;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+ 
 /* =====================================
    IKC VOCABULARY - PREMIUM REDESIGN
 ===================================== */
@@ -4497,8 +4568,54 @@ async function bukaKosakata() {
 }
 
 // Membuka halaman daftar Tryout untuk peserta
-function bukaMenuTryoutPeserta() {
+async function bukaMenuTryoutPeserta() {
   tampilkanHalaman('tryoutPesertaPage');
+  await muatDaftarPaketTryoutPeserta();
+}
+
+async function muatDaftarPaketTryoutPeserta() {
+  const wadah = document.getElementById('daftarPaketTryoutPeserta');
+  if (!wadah) return;
+
+  wadah.innerHTML = '<div class="tryout-student-empty"><strong>Memuat paket Tryout...</strong><p>Sedang mengambil daftar paket yang tersedia.</p></div>';
+
+  try {
+    const response = await fetch(IKC_TRYOUT_API_URL + '/api/packages/published', {
+      method: 'GET',
+      headers: { 'Accept': 'application/json' },
+      cache: 'no-store'
+    });
+    const result = await response.json();
+
+    if (!response.ok || !result.ok || !Array.isArray(result.packages)) {
+      throw new Error(result.message || 'Daftar paket belum dapat dimuat.');
+    }
+
+    if (!result.packages.length) {
+      wadah.innerHTML = '<div class="tryout-student-empty"><span class="tryout-student-empty-icon">▤</span><strong>Belum ada paket tersedia</strong><p>Paket Tryout akan muncul di sini setelah Admin memublikasikannya.</p></div>';
+      return;
+    }
+
+    wadah.innerHTML = result.packages.map(function(pkg) {
+      const judul = escapeHTMLAdmin(pkg.title || 'Tryout EPS-TOPIK');
+      const deskripsi = escapeHTMLAdmin(pkg.description || 'Simulasi ujian Reading dan Listening.');
+      const tanggal = pkg.published_at
+        ? new Date(pkg.published_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+        : 'Sudah dipublikasikan';
+      const reading = Math.round(Number(pkg.reading_duration_seconds || 1500) / 60);
+      const listening = Math.round(Number(pkg.listening_duration_seconds || 1500) / 60);
+
+      return '<article class="tryout-student-package-card">' +
+        '<div class="tryout-student-package-top"><span class="tryout-student-package-label">PAKET TERSEDIA</span><span class="tryout-student-package-date">' + escapeHTMLAdmin(tanggal) + '</span></div>' +
+        '<h3>' + judul + '</h3>' +
+        '<p>' + deskripsi + '</p>' +
+        '<div class="tryout-student-package-meta"><span>Reading · ' + reading + ' menit</span><span>Listening · ' + listening + ' menit</span></div>' +
+        '<div class="tryout-student-package-footer"><span>40 soal · 2 bagian</span><span class="tryout-student-coming-soon">Pengerjaan segera tersedia</span></div>' +
+      '</article>';
+    }).join('');
+  } catch (error) {
+    wadah.innerHTML = '<div class="tryout-student-empty"><strong>Gagal memuat paket</strong><p>' + escapeHTMLAdmin(error.message || 'Periksa koneksi internet, lalu coba lagi.') + '</p><button type="button" class="tryout-student-retry" onclick="muatDaftarPaketTryoutPeserta()">Coba lagi</button></div>';
+  }
 }
 
 // Membuka halaman Ringkasan Textbook
