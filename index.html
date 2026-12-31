@@ -6211,9 +6211,15 @@ const IKC_TRYOUT_SESSION_KEY = 'IKC_TRYOUT_ADMIN_SESSION';
 let waktuAktivitasTryoutTerakhir = 0;
 let pemeriksaAktivitasTryoutTerpasang = false;
 
-async function panggilAPIAdminTryout(path, data) {
-  const sessionToken = sessionStorage.getItem(IKC_TRYOUT_SESSION_KEY);
-  if (!sessionToken) throw new Error('Sesi Tryout tidak ditemukan. Buka kembali Manajemen Tryout.');
+async function panggilAPIAdminTryout(path, data, bolehUlang = true) {
+  let sessionToken = sessionStorage.getItem(IKC_TRYOUT_SESSION_KEY);
+
+  // Pulihkan sesi Tryout jika token belum tersimpan di tab ini.
+  if (!sessionToken) {
+    await mulaiSesiAdminTryout();
+    sessionToken = sessionStorage.getItem(IKC_TRYOUT_SESSION_KEY);
+  }
+  if (!sessionToken) throw new Error('Sesi Tryout gagal dibuat. Silakan buka kembali Manajemen Tryout.');
 
   const response = await fetch(IKC_TRYOUT_API_URL + path, {
     method: 'POST',
@@ -6221,6 +6227,14 @@ async function panggilAPIAdminTryout(path, data) {
     body: JSON.stringify({ ...data, sessionToken })
   });
   const result = await response.json();
+
+  // Jika token lama sudah kedaluwarsa, buat sesi baru lalu ulangi permintaan satu kali.
+  if (response.status === 401 && bolehUlang) {
+    sessionStorage.removeItem(IKC_TRYOUT_SESSION_KEY);
+    await mulaiSesiAdminTryout();
+    return panggilAPIAdminTryout(path, data, false);
+  }
+
   if (!response.ok || !result.ok) {
     if (response.status === 401) sessionStorage.removeItem(IKC_TRYOUT_SESSION_KEY);
     throw new Error(result.message || 'Sesi pengelolaan Tryout tidak valid.');
