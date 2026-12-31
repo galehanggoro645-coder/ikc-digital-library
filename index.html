@@ -2284,6 +2284,44 @@ footer {
   line-height: 1.75;
 }
 
+/* Pemutar audio percakapan — ringkas dan selaras dengan tema IKC. */
+#ringkasanDialog .ringkasan-audio-wrap {
+  display: flex;
+  align-items: center;
+  margin: 0 0 11px;
+}
+#ringkasanDialog .ringkasan-audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid #C9DDF0;
+  border-radius: 9px;
+  background: rgba(255,255,255,.82);
+  color: #245987;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+#ringkasanDialog .ringkasan-audio-btn:hover {
+  background: #FFFFFF;
+  border-color: #9BBFE0;
+}
+#ringkasanDialog .ringkasan-audio-btn:active {
+  transform: scale(.97);
+}
+#ringkasanDialog .ringkasan-audio-btn:focus-visible {
+  outline: 2px solid #68A6E3;
+  outline-offset: 2px;
+}
+#ringkasanDialog .ringkasan-audio-icon {
+  font-size: 11px;
+  line-height: 1;
+}
+
 @media (max-width: 480px) {
   #ringkasanKosakata {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5395,6 +5433,84 @@ async function muatKontenRingkasan(idBab) {
               } catch (error) {
                 console.warn('URL ilustrasi budaya tidak valid:', urlGambar);
               }
+            }
+          }
+
+          // Pemutar audio hanya ditampilkan pada materi Percakapan yang memiliki URL_AUDIO.
+          if (namaKategori === 'PERCAKAPAN' && item.URL_AUDIO) {
+            const urlAudio = String(item.URL_AUDIO).trim();
+
+            try {
+              const alamatAudio = new URL(urlAudio);
+              if (alamatAudio.protocol === 'https:' || alamatAudio.protocol === 'http:') {
+                const audio = document.createElement('audio');
+                audio.preload = 'none';
+                audio.src = alamatAudio.href;
+
+                const pembungkusAudio = document.createElement('div');
+                pembungkusAudio.className = 'ringkasan-audio-wrap';
+
+                const tombolAudio = document.createElement('button');
+                tombolAudio.type = 'button';
+                tombolAudio.className = 'ringkasan-audio-btn';
+                tombolAudio.setAttribute('aria-label', 'Putar audio percakapan');
+                tombolAudio.innerHTML = '<span class="ringkasan-audio-icon" aria-hidden="true">▶</span><span>Putar audio</span>';
+
+                const ikonAudio = tombolAudio.querySelector('.ringkasan-audio-icon');
+                const labelAudio = tombolAudio.querySelector('span:last-child');
+
+                tombolAudio.addEventListener('click', async () => {
+                  if (audio.paused) {
+                    // Hentikan audio percakapan lain yang mungkin sedang diputar.
+                    document.querySelectorAll('#ringkasanDialog audio').forEach(audioLain => {
+                      if (audioLain !== audio) {
+                        audioLain.pause();
+                        audioLain.currentTime = 0;
+                      }
+                    });
+
+                    try {
+                      await audio.play();
+                    } catch (error) {
+                      console.error('Gagal memutar audio percakapan:', error);
+                      labelAudio.textContent = 'Audio tidak dapat diputar';
+                    }
+                  } else {
+                    audio.pause();
+                  }
+                });
+
+                audio.addEventListener('play', () => {
+                  ikonAudio.textContent = 'Ⅱ';
+                  labelAudio.textContent = 'Jeda audio';
+                  tombolAudio.setAttribute('aria-label', 'Jeda audio percakapan');
+                });
+
+                audio.addEventListener('pause', () => {
+                  ikonAudio.textContent = '▶';
+                  labelAudio.textContent = 'Putar audio';
+                  tombolAudio.setAttribute('aria-label', 'Putar audio percakapan');
+                });
+
+                audio.addEventListener('ended', () => {
+                  ikonAudio.textContent = '▶';
+                  labelAudio.textContent = 'Putar ulang';
+                  tombolAudio.setAttribute('aria-label', 'Putar ulang audio percakapan');
+                });
+
+                audio.addEventListener('error', () => {
+                  labelAudio.textContent = 'Audio tidak tersedia';
+                  tombolAudio.disabled = true;
+                  tombolAudio.style.opacity = '.6';
+                  console.error('Gagal memuat URL audio percakapan:', alamatAudio.href);
+                });
+
+                pembungkusAudio.appendChild(tombolAudio);
+                kartu.appendChild(pembungkusAudio);
+                kartu.appendChild(audio);
+              }
+            } catch (error) {
+              console.warn('URL audio percakapan tidak valid:', urlAudio);
             }
           }
 
