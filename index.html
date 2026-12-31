@@ -6286,7 +6286,8 @@ async function panggilAPIAdminTryout(path, data, bolehUlang = true) {
 
   if (!response.ok || !result.ok) {
     if (response.status === 401) sessionStorage.removeItem(IKC_TRYOUT_SESSION_KEY);
-    throw new Error(result.message || 'Sesi pengelolaan Tryout tidak valid.');
+    const detail = result.message || result.error || ('HTTP ' + response.status);
+    throw new Error(detail);
   }
   return result;
 }
