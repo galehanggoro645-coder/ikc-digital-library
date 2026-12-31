@@ -3567,6 +3567,37 @@ input[type="file"][id$="Tryout"]::file-selector-button:hover{
 .tryout-exam-score strong { color:#193d6b; font-size:32px; }
 .tryout-student-start { padding:8px 13px; border:0; border-radius:9px; color:#fff; background:#193d6b; font-size:11px; font-weight:700; cursor:pointer; }
 @media(max-width:600px) { .tryout-exam-question { padding:16px; } .tryout-exam-actions { display:grid; grid-template-columns:1fr 1fr; } #tombolKirimBagianTryout { grid-column:1 / -1; } }
+
+.tryout-history-section { margin-top:30px; }
+.tryout-history-list { display:grid; gap:10px; }
+.tryout-history-card { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:15px 17px; border:1px solid #dce6f0; border-radius:14px; background:#fff; }
+.tryout-history-card>div { display:grid; gap:4px; min-width:0; }
+.tryout-history-card strong { color:#193d6b; }
+.tryout-history-card span,.tryout-history-card small { color:#64788c; font-size:12px; }
+.tryout-history-card button,.tryout-review-back { border:0; border-radius:9px; padding:9px 13px; color:#fff; background:#193d6b; font-weight:700; cursor:pointer; }
+.tryout-review-panel { margin-top:22px; }
+.tryout-review-heading { margin-bottom:18px; padding:20px; border-radius:15px; background:#eef4fa; }
+.tryout-review-heading h3 { margin:10px 0 5px; color:#193d6b; }
+.tryout-review-heading p { margin:0; color:#5d7187; }
+.tryout-review-back { margin-bottom:15px; background:#dfe9f3; color:#24496f; }
+.tryout-review-question { margin:13px 0; padding:18px; border:1px solid #dce6f0; border-radius:14px; background:#fff; }
+.tryout-review-qmeta { color:#54718e; font-size:11px; font-weight:800; letter-spacing:.08em; }
+.tryout-review-question h4 { margin:10px 0; color:#203d5d; line-height:1.6; white-space:pre-wrap; }
+.tryout-review-choices { display:grid; gap:8px; margin-top:13px; }
+.tryout-review-choice { display:flex; gap:10px; padding:11px; border:1px solid #e0e7ee; border-radius:10px; }
+.tryout-review-choice.is-correct { border-color:#8bc5a1; background:#eff9f2; }
+.tryout-review-choice.is-wrong { border-color:#e3a1a1; background:#fff4f3; }
+.tryout-review-choice>b { min-width:25px; color:#294c70; }
+.tryout-review-choice>div { display:grid; gap:5px; min-width:0; }
+.tryout-review-choice small,.tryout-review-choice em { color:#64788c; font-size:12px; font-style:normal; }
+.tryout-review-detail { margin-top:12px; padding:12px; border-radius:10px; background:#f3f6fa; }
+.tryout-review-detail strong { color:#254b70; font-size:13px; }
+.tryout-review-detail p { margin:5px 0 0; color:#42586d; white-space:pre-wrap; line-height:1.6; }
+.tryout-review-media-image { display:block; max-width:100%; max-height:260px; object-fit:contain; margin:10px 0; border-radius:8px; }
+.tryout-review-media-audio { display:block; width:100%; max-width:420px; margin:10px 0; }
+.tryout-review-perfect { padding:22px; border-radius:14px; background:#eff9f2; color:#285d3e; }
+@media(max-width:600px) { .tryout-history-card { align-items:flex-start; flex-direction:column; } }
+
 </style>
 
 
@@ -4101,6 +4132,24 @@ input[type="file"][id$="Tryout"]::file-selector-button:hover{
       <strong>Paket Tryout akan tampil di sini</strong>
       <p>Daftar paket akan muncul setelah paket dipublikasikan oleh Admin IKC.</p>
     </div>
+  </div>
+
+  <section class="tryout-history-section">
+    <div class="tryout-student-section-heading">
+      <div><span class="tryout-student-eyebrow">HASIL SEBELUMNYA</span><h3>Riwayat Tryout</h3><p>Tryout yang sudah diselesaikan dapat ditinjau kembali kapan saja.</p></div>
+    </div>
+    <div id="riwayatTryoutPeserta" class="tryout-history-list">
+      <div class="tryout-student-empty"><strong>Memuat riwayat...</strong></div>
+    </div>
+  </section>
+  <div id="panelReviewTryout" class="tryout-review-panel" hidden>
+    <div class="tryout-review-heading">
+      <button type="button" onclick="tutupReviewTryout()" class="tryout-review-back">← Kembali ke daftar</button>
+      <span class="tryout-student-eyebrow">REVIEW ULANG</span>
+      <h3 id="judulReviewTryout">Pembahasan Tryout</h3>
+      <p id="ringkasanReviewTryout"></p>
+    </div>
+    <div id="kontenReviewTryout"></div>
   </div>
 
 </section>
@@ -4661,7 +4710,8 @@ async function bukaMenuTryoutPeserta() {
   tampilkanHalaman('tryoutPesertaPage');
   await Promise.all([
     muatIdentitasTryoutPeserta(),
-    muatDaftarPaketTryoutPeserta()
+    muatDaftarPaketTryoutPeserta(),
+    muatRiwayatTryoutPeserta()
   ]);
 }
 
@@ -4955,6 +5005,80 @@ function tampilkanHasilTryoutPeserta(result) {
   document.getElementById('navigasiNomorTryout').innerHTML = '';
   document.querySelector('.tryout-exam-actions').hidden = true;
   document.getElementById('timerPengerjaanTryout').textContent = 'SELESAI';
+}
+
+
+async function muatRiwayatTryoutPeserta() {
+  const wadah = document.getElementById('riwayatTryoutPeserta');
+  if (!wadah) return;
+  wadah.innerHTML = '<div class="tryout-student-empty"><strong>Memuat riwayat Tryout...</strong></div>';
+  try {
+    const result = await panggilAPIPesertaTryout('/api/participant/attempts/history', {});
+    if (!result.attempts || !result.attempts.length) {
+      wadah.innerHTML = '<div class="tryout-student-empty"><strong>Belum ada riwayat Tryout</strong><p>Hasil dan Review Ulang akan tersimpan di sini setelah kamu menyelesaikan paket.</p></div>';
+      return;
+    }
+    wadah.innerHTML = result.attempts.map(item => {
+      const tanggal = item.completedAt ? new Date(item.completedAt).toLocaleString('id-ID', {dateStyle:'medium',timeStyle:'short'}) : '';
+      return '<article class="tryout-history-card"><div><strong>' + escapeKontenTryout(item.packageTitle) + '</strong><span>' + escapeKontenTryout(tanggal) + '</span><small>Nilai akhir: <b>' + Number(item.totalScore || 0).toLocaleString('id-ID') + '</b> · ' + Number(item.questionCount || 0) + ' soal</small></div><button type="button" onclick="bukaReviewTryout(\'' + escapeKontenTryout(item.attemptId) + '\')">Review Ulang</button></article>';
+    }).join('');
+  } catch (error) {
+    wadah.innerHTML = '<div class="tryout-student-empty"><strong>Riwayat belum dapat dimuat</strong><p>' + escapeKontenTryout(error.message) + '</p><button type="button" onclick="muatRiwayatTryoutPeserta()">Coba lagi</button></div>';
+  }
+}
+
+function urlMediaReviewTryout(value) {
+  try {
+    const url = new URL(String(value || ''), window.location.href);
+    return url.protocol === 'https:' ? url.href : '';
+  } catch { return ''; }
+}
+
+function mediaReviewTryout(imageUrl, audioUrl) {
+  let html = '';
+  const img = urlMediaReviewTryout(imageUrl);
+  const audio = urlMediaReviewTryout(audioUrl);
+  if (img) html += '<img class="tryout-review-media-image" src="' + escapeKontenTryout(img) + '" alt="Media soal" loading="lazy">';
+  if (audio) html += '<audio class="tryout-review-media-audio" controls preload="none" src="' + escapeKontenTryout(audio) + '"></audio>';
+  return html;
+}
+
+async function bukaReviewTryout(attemptId) {
+  const panel = document.getElementById('panelReviewTryout');
+  const daftar = document.getElementById('daftarPaketTryoutPeserta');
+  const riwayat = document.querySelector('.tryout-history-section');
+  panel.hidden = false;
+  daftar.hidden = true;
+  riwayat.hidden = true;
+  document.getElementById('judulReviewTryout').textContent = 'Memuat pembahasan...';
+  document.getElementById('ringkasanReviewTryout').textContent = '';
+  document.getElementById('kontenReviewTryout').innerHTML = '<div class="tryout-student-empty">Mengambil jawaban dan pembahasan...</div>';
+  try {
+    const result = await panggilAPIPesertaTryout('/api/participant/attempt/review', {attemptId});
+    document.getElementById('judulReviewTryout').textContent = result.packageTitle || 'Review Tryout';
+    document.getElementById('ringkasanReviewTryout').textContent = 'Nilai akhir ' + Number(result.totalScore || 0).toLocaleString('id-ID') + ' · ' + result.correctCount + ' benar · ' + result.wrongCount + ' perlu dipelajari';
+    const wadah = document.getElementById('kontenReviewTryout');
+    if (!result.wrongAnswers || !result.wrongAnswers.length) {
+      wadah.innerHTML = '<div class="tryout-review-perfect"><strong>Hebat! Semua jawaban benar.</strong><p>Tidak ada soal yang perlu diulang pada percobaan ini.</p></div>';
+      return;
+    }
+    wadah.innerHTML = result.wrongAnswers.map(q => {
+      const pilihan = (q.choices || []).map(c => {
+        let kelas = c.isCorrect ? ' is-correct' : (c.isSelected ? ' is-wrong' : '');
+        return '<div class="tryout-review-choice' + kelas + '"><b>' + escapeKontenTryout(c.label) + '</b><div><span>' + escapeKontenTryout(c.text) + '</span>' + mediaReviewTryout(c.imageUrl,c.audioUrl) + (c.meaningText ? '<small>' + escapeKontenTryout(c.meaningText) + '</small>' : '') + (c.isCorrect ? '<em>Jawaban benar</em>' : (c.isSelected ? '<em>Jawabanmu</em>' : '')) + '</div></div>';
+      }).join('');
+      return '<article class="tryout-review-question"><div class="tryout-review-qmeta">' + escapeKontenTryout(q.section) + ' · Soal ' + Number(q.questionNumber) + '</div><h4>' + escapeKontenTryout(q.promptText) + '</h4>' + mediaReviewTryout(q.promptImageUrl,q.promptAudioUrl) + '<div class="tryout-review-choices">' + pilihan + '</div>' + (q.translationText ? '<div class="tryout-review-detail"><strong>Terjemahan soal</strong><p>' + escapeKontenTryout(q.translationText) + '</p></div>' : '') + (q.explanationText ? '<div class="tryout-review-detail"><strong>Pembahasan</strong><p>' + escapeKontenTryout(q.explanationText) + '</p></div>' : '') + (q.importantNotes ? '<div class="tryout-review-detail"><strong>Catatan penting</strong><p>' + escapeKontenTryout(q.importantNotes) + '</p></div>' : '') + mediaReviewTryout(q.explanationImageUrl,q.explanationAudioUrl) + '</article>';
+    }).join('');
+  } catch (error) {
+    document.getElementById('judulReviewTryout').textContent = 'Review belum dapat dibuka';
+    document.getElementById('kontenReviewTryout').innerHTML = '<div class="tryout-student-empty">' + escapeKontenTryout(error.message) + '</div>';
+  }
+}
+
+function tutupReviewTryout() {
+  document.getElementById('panelReviewTryout').hidden = true;
+  document.getElementById('daftarPaketTryoutPeserta').hidden = false;
+  document.querySelector('.tryout-history-section').hidden = false;
 }
 
 function kembaliKeDaftarTryout() {
