@@ -3598,6 +3598,10 @@ input[type="file"][id$="Tryout"]::file-selector-button:hover{
 .tryout-review-perfect { padding:22px; border-radius:14px; background:#eff9f2; color:#285d3e; }
 @media(max-width:600px) { .tryout-history-card { align-items:flex-start; flex-direction:column; } }
 
+.ringkasan-poin-penting-isi {
+  white-space: pre-line;
+}
+
 </style>
 
 
@@ -5422,6 +5426,7 @@ async function muatKontenRingkasan(idBab) {
         else if (namaKategori === 'POIN_PENTING') {
           if (item.ISI) {
             const isi = document.createElement('p');
+            isi.className = 'ringkasan-poin-penting-isi';
             isi.textContent = item.ISI;
             kartu.appendChild(isi);
           }
