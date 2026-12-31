@@ -6389,9 +6389,8 @@ let daftarPaketTryoutAdmin = [];
 async function muatPaketTryoutAdmin() {
   const pesan = document.getElementById('pesanPaketTryoutAdmin');
   const daftar = document.getElementById('daftarPaketTryoutAdmin');
-  if (!pesan || !daftar) return;
+  if (!pesan || !daftar) return false;
   pesan.textContent = 'Mengambil daftar paket...';
-  daftar.innerHTML = '';
   try {
     const hasil = await panggilAPIAdminTryout('/api/admin/packages/list', {});
     daftarPaketTryoutAdmin = Array.isArray(hasil.packages) ? hasil.packages : [];
@@ -6399,8 +6398,11 @@ async function muatPaketTryoutAdmin() {
     pesan.textContent = daftarPaketTryoutAdmin.length
       ? 'Menampilkan ' + daftarPaketTryoutAdmin.length + ' paket Tryout.'
       : 'Belum ada paket. Buat paket pertama melalui formulir di bawah.';
+    return true;
   } catch (error) {
-    pesan.textContent = error.message || 'Gagal memuat paket.';
+    // Pertahankan kartu yang sudah tampil jika pemuatan ulang gagal.
+    pesan.textContent = 'Gagal memperbarui daftar paket: ' + (error.message || 'Kesalahan tidak diketahui.');
+    return false;
   }
 }
 
@@ -6437,23 +6439,43 @@ async function simpanPaketTryoutAdmin(event) {
   const title = document.getElementById('judulPaketTryout').value.trim();
   const description = document.getElementById('deskripsiPaketTryout').value.trim();
   const tombol = document.getElementById('tombolSimpanPaketTryout');
+  const idSedangDiedit = paketTryoutSedangDiedit;
   tombol.disabled = true;
   tombol.textContent = 'Menyimpan...';
   try {
-    const path = paketTryoutSedangDiedit ? '/api/admin/packages/update' : '/api/admin/packages/create';
-    const payload = paketTryoutSedangDiedit
-      ? { id: paketTryoutSedangDiedit, title, description }
+    const path = idSedangDiedit ? '/api/admin/packages/update' : '/api/admin/packages/create';
+    const payload = idSedangDiedit
+      ? { id: idSedangDiedit, title, description }
       : { title, description };
     const hasil = await panggilAPIAdminTryout(path, payload);
+
+    // Tampilkan hasil dari server segera, tanpa menunggu permintaan daftar.
+    if (hasil.package && hasil.package.id) {
+      const index = daftarPaketTryoutAdmin.findIndex(function(p) { return p.id === hasil.package.id; });
+      if (index >= 0) daftarPaketTryoutAdmin[index] = hasil.package;
+      else daftarPaketTryoutAdmin.unshift(hasil.package);
+      renderPaketTryoutAdmin();
+    }
+
     document.getElementById('formPaketTryoutAdmin').reset();
     batalEditPaketTryout();
-    await muatPaketTryoutAdmin();
-    document.getElementById('pesanPaketTryoutAdmin').textContent = hasil.message || 'Paket berhasil disimpan.';
+
+    const daftarBerhasil = await muatPaketTryoutAdmin();
+    if (!daftarBerhasil && hasil.package && hasil.package.id) {
+      // Kartu paket tetap tersedia dari respons penyimpanan meskipun API daftar gagal.
+      const masihAda = daftarPaketTryoutAdmin.some(function(p) { return p.id === hasil.package.id; });
+      if (!masihAda) daftarPaketTryoutAdmin.unshift(hasil.package);
+      renderPaketTryoutAdmin();
+      document.getElementById('pesanPaketTryoutAdmin').textContent =
+        (hasil.message || 'Paket berhasil disimpan.') + ' Paket sudah ditampilkan, tetapi daftar dari server belum berhasil diperbarui.';
+    } else if (daftarBerhasil) {
+      document.getElementById('pesanPaketTryoutAdmin').textContent = hasil.message || 'Paket berhasil disimpan.';
+    }
   } catch (error) {
     document.getElementById('pesanPaketTryoutAdmin').textContent = error.message || 'Gagal menyimpan paket.';
   } finally {
     tombol.disabled = false;
-    tombol.textContent = paketTryoutSedangDiedit ? 'Simpan Perubahan' : '＋ Buat Paket';
+    tombol.textContent = '＋ Buat Paket';
   }
 }
 
