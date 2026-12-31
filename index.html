@@ -3090,6 +3090,7 @@ body.grammar-card-open {
 .admin-user-detail-button{display:block;margin:12px 0 0 auto;padding:7px 10px;border:1px solid #DCE7F3;border-radius:8px;background:#F4F8FD;color:#315F8B;font-size:11px;font-weight:700}
 .admin-user-detail-button:hover{background:#EAF2FB}
 .admin-user-actions{display:flex;justify-content:flex-end;margin-top:9px}.admin-access-button{padding:8px 11px;border-radius:8px;font-size:11px;font-weight:700}.admin-access-button.activate{background:#E8F6EE;border:1px solid #CBE9D7;color:#237447}.admin-access-button.deactivate{background:#FFF1E8;border:1px solid #F2D7C7;color:#A34E27}.admin-access-button:disabled{opacity:.55;cursor:wait}
+.admin-detail-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px;padding-top:15px;border-top:1px solid #E1E8F0}.admin-reset-button{background:#EDF3FA;border:1px solid #D5E1EF;color:#315F8B}
 .admin-detail-modal{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:18px}
 .admin-detail-modal[hidden]{display:none}
 .admin-detail-backdrop{position:absolute;inset:0;background:rgba(7,22,42,.62);backdrop-filter:blur(3px)}
@@ -6083,12 +6084,7 @@ function filterDaftarPenggunaAdmin() {
       '<div class="admin-user-meta"><span>Perangkat: ' + escapeHTMLAdmin(perangkat) + '</span><span>' + escapeHTMLAdmin(sesi) + '</span></div>' +
       (p.keterangan ? '<p class="admin-user-note">' + escapeHTMLAdmin(p.keterangan) + '</p>' : '') +
       '<button type="button" class="admin-user-detail-button" onclick="bukaDetailPesertaAdmin(' + indexPeserta + ')">Lihat detail peserta →</button>' +
-      '<div class="admin-user-actions">' +
-      (aktif
-        ? '<button type="button" class="admin-access-button deactivate" onclick="ubahStatusTokenAdmin(' + indexPeserta + ', \'ADMIN_DEACTIVATE_TOKEN\')">Nonaktifkan token</button>'
-        : '<button type="button" class="admin-access-button activate" onclick="ubahStatusTokenAdmin(' + indexPeserta + ', \'ADMIN_ACTIVATE_TOKEN\')">Aktifkan token</button>') +
-      '<button type="button" class="admin-access-button" onclick="resetPerangkatPesertaAdmin(' + indexPeserta + ')">Reset perangkat</button>' +
-      '</div>' +
+
       '</article>';
   }).join('');
 }
@@ -6204,7 +6200,13 @@ function bukaDetailPesertaAdmin(index) {
     grup('SESI LOGIN',
       baris('Status sesi', sesi.statusSesi || (p.sesi ? 'AKTIF' : 'Tidak ada sesi aktif')) +
       baris('Tanggal login', sesi.tanggalLogin)
-    );
+    ) +
+    '<section class="admin-detail-actions">' +
+      (String(p.statusToken || '').toUpperCase() === 'AKTIF'
+        ? '<button type="button" class="admin-access-button deactivate" onclick="ubahStatusTokenAdmin(' + index + ', \'ADMIN_DEACTIVATE_TOKEN\')">Nonaktifkan token</button>'
+        : '<button type="button" class="admin-access-button activate" onclick="ubahStatusTokenAdmin(' + index + ', \'ADMIN_ACTIVATE_TOKEN\')">Aktifkan token</button>') +
+      '<button type="button" class="admin-access-button admin-reset-button" onclick="resetPerangkatPesertaAdmin(' + index + ')">Reset perangkat</button>' +
+    '</section>';
 
   modal.hidden = false;
   document.body.style.overflow = 'hidden';
