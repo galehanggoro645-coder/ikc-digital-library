@@ -3085,6 +3085,25 @@ body.grammar-card-open {
 .admin-users-panel{margin-top:22px}.admin-user-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.admin-user-stats>div{padding:16px;border:1px solid #E2EAF3;border-radius:13px;background:#F5F8FC}.admin-user-stats strong{display:block;color:#173B60;font-size:25px}.admin-user-stats span{display:block;margin-top:4px;color:#72839A;font-size:11px}.admin-user-search{display:flex;align-items:center;gap:9px;margin:18px 0 15px;padding:0 13px;border:1px solid #DCE5EF;border-radius:11px;background:#fff}.admin-user-search>span{font-size:22px;color:#718198}.admin-user-search input{width:100%;height:44px;border:0;outline:0;background:transparent;font:inherit;font-size:13px;color:#243B53}.admin-user-list-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:#244563;font-size:13px}.admin-user-list-head button{border:0;background:transparent;color:#376B9C;font:inherit;font-size:11px;cursor:pointer}.admin-users-message{margin:8px 0;color:#75869A;font-size:11px}.admin-user-list{display:grid;gap:10px}.admin-user-card{padding:14px;border:1px solid #E2EAF3;border-radius:13px;background:#fff}.admin-user-card-top{display:flex;align-items:center;gap:10px}.admin-user-avatar{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:11px;background:#EAF2FB;color:#315F8B;font-size:19px}.admin-user-main{display:grid;gap:3px;min-width:0;flex:1}.admin-user-main strong{overflow:hidden;color:#203D59;font-size:13px;text-overflow:ellipsis;white-space:nowrap}.admin-user-main span{color:#8291A4;font-size:10px}.admin-user-status{padding:5px 8px;border-radius:20px;font-size:9px;font-weight:700}.admin-user-status.is-active{background:#E8F6EE;color:#25804B}.admin-user-status.is-inactive{background:#FCEDEE;color:#B44A50}.admin-user-meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0 48px;color:#718198;font-size:10px}.admin-user-note{margin:9px 0 0 48px;color:#8291A4;font-size:10px}@media(max-width:560px){.admin-user-meta{margin-left:0}.admin-user-note{margin-left:0}}
 
 
+/* RIWAYAT AKTIVITAS ADMIN */
+.admin-activity-panel{display:block;margin-top:6px}
+.admin-activity-toolbar{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:16px}
+.admin-activity-toolbar strong{display:block;color:#193D6B;font-size:16px}
+.admin-activity-toolbar p{margin:5px 0 0;color:#718198;font-size:11px;line-height:1.5}
+.admin-activity-toolbar button{flex:none;padding:8px 11px;border:1px solid #DCE7F3;border-radius:9px;background:#F4F8FD;color:#315F8B;font-size:11px;font-weight:700}
+.admin-activity-summary{display:flex;align-items:baseline;gap:9px;padding:14px 16px;border:1px solid #DCE7F3;border-radius:12px;background:#F2F7FC}
+.admin-activity-summary strong{color:#193D6B;font-size:23px}
+.admin-activity-summary span{color:#718198;font-size:11px}
+.admin-activity-list{display:grid;gap:10px}
+.admin-activity-item{padding:13px 14px;border:1px solid #E2EAF3;border-radius:12px;background:#fff}
+.admin-activity-item-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.admin-activity-action{color:#244D79;font-size:11px;font-weight:800;letter-spacing:.2px}
+.admin-activity-result{padding:4px 7px;border-radius:20px;background:#E8F6EE;color:#237447;font-size:9px;font-weight:800}
+.admin-activity-person{margin-top:8px;color:#334D6A;font-size:12px;font-weight:700}
+.admin-activity-meta{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:6px;color:#8190A3;font-size:10px}
+.admin-activity-note{margin-top:8px;color:#60748D;font-size:11px;line-height:1.5}
+@media(max-width:560px){.admin-activity-toolbar{flex-direction:column}.admin-activity-toolbar button{align-self:flex-start}.admin-activity-item-top{align-items:flex-start}}
+ 
 /* DETAIL PESERTA ADMIN */
 .admin-user-card {width:100%;text-align:left;font:inherit;cursor:default}
 .admin-user-detail-button{display:block;margin:12px 0 0 auto;padding:7px 10px;border:1px solid #DCE7F3;border-radius:8px;background:#F4F8FD;color:#315F8B;font-size:11px;font-weight:700}
@@ -3293,6 +3312,15 @@ body.grammar-card-open {
         <div class="admin-user-list-head"><strong>Daftar Peserta</strong><button type="button" onclick="muatDaftarPenggunaAdmin()">↻ Muat ulang</button></div>
         <p id="pesanDaftarPenggunaAdmin" class="admin-users-message" aria-live="polite">Memuat data peserta...</p>
         <div id="daftarPenggunaAdmin" class="admin-user-list"></div>
+      </div>
+      <div id="adminAktivitasPanel" class="admin-activity-panel" style="display:none">
+        <div class="admin-activity-toolbar">
+          <div><strong>Riwayat Aktivitas</strong><p>Catatan perubahan akses yang dilakukan melalui dashboard Admin.</p></div>
+          <button type="button" onclick="muatRiwayatAktivitasAdmin()">↻ Muat ulang</button>
+        </div>
+        <div class="admin-activity-summary"><strong id="jumlahAktivitasAdmin">—</strong><span>Aktivitas terbaru</span></div>
+        <p id="pesanRiwayatAktivitasAdmin" class="admin-users-message" aria-live="polite">Memuat riwayat aktivitas...</p>
+        <div id="daftarAktivitasAdmin" class="admin-activity-list"></div>
       </div>
       <div id="adminModulePlaceholder" class="admin-coming-soon"><span aria-hidden="true">✦</span><strong>Modul sedang disiapkan</strong><p id="statusModulAdmin">Fitur ini akan diaktifkan setelah alur data dan keamanannya siap.</p></div>
     </div>
@@ -6024,12 +6052,64 @@ function bukaModulAdmin(modul) {
   document.getElementById('judulModulAdmin').textContent = data[0];
   document.getElementById('deskripsiModulAdmin').textContent = data[1];
   const panelPengguna = document.getElementById('adminPenggunaPanel');
+  const panelAktivitas = document.getElementById('adminAktivitasPanel');
   const placeholder = document.getElementById('adminModulePlaceholder');
   panelPengguna.style.display = modul === 'pengguna' ? 'block' : 'none';
-  placeholder.style.display = modul === 'pengguna' ? 'none' : 'block';
+  panelAktivitas.style.display = modul === 'akses' ? 'block' : 'none';
+  placeholder.style.display = (modul === 'pengguna' || modul === 'akses') ? 'none' : 'block';
   document.getElementById('statusModulAdmin').textContent = data[2];
   tampilkanHalaman('adminModulePage');
   if (modul === 'pengguna') muatDaftarPenggunaAdmin();
+  if (modul === 'akses') muatRiwayatAktivitasAdmin();
+}
+
+async function muatRiwayatAktivitasAdmin() {
+  const pesan = document.getElementById('pesanRiwayatAktivitasAdmin');
+  const daftar = document.getElementById('daftarAktivitasAdmin');
+  const jumlah = document.getElementById('jumlahAktivitasAdmin');
+  const token = sessionStorage.getItem(IKC_ADMIN_TOKEN_KEY);
+
+  if (!token) {
+    tampilkanHalaman('adminPinPage');
+    return;
+  }
+
+  pesan.textContent = 'Mengambil riwayat aktivitas...';
+  daftar.innerHTML = '';
+  jumlah.textContent = '—';
+
+  try {
+    const hasil = await kirimAuthIKC({
+      aksi: 'ADMIN_LIST_ACTIVITY',
+      token: token
+    });
+
+    if (!hasil.berhasil || !Array.isArray(hasil.aktivitas)) {
+      throw new Error(hasil.pesan || 'Format riwayat aktivitas tidak sesuai.');
+    }
+
+    jumlah.textContent = hasil.jumlah ?? hasil.aktivitas.length;
+
+    if (!hasil.aktivitas.length) {
+      pesan.textContent = 'Belum ada aktivitas Admin yang tercatat.';
+      return;
+    }
+
+    pesan.textContent = 'Menampilkan ' + hasil.aktivitas.length + ' aktivitas terbaru.';
+    daftar.innerHTML = hasil.aktivitas.map(function(item) {
+      return '<article class="admin-activity-item">' +
+        '<div class="admin-activity-item-top">' +
+          '<span class="admin-activity-action">' + escapeHTMLAdmin(item.aksi || 'AKTIVITAS') + '</span>' +
+          '<span class="admin-activity-result">' + escapeHTMLAdmin(item.hasil || '—') + '</span>' +
+        '</div>' +
+        '<div class="admin-activity-person">' + escapeHTMLAdmin(item.namaPeserta || 'Peserta tidak diketahui') + '</div>' +
+        '<div class="admin-activity-meta"><span>Token: ' + escapeHTMLAdmin(item.tokenPeserta || '—') + '</span><span>' + escapeHTMLAdmin(item.waktu || 'Waktu tidak tersedia') + '</span></div>' +
+        (item.keterangan ? '<div class="admin-activity-note">' + escapeHTMLAdmin(item.keterangan) + '</div>' : '') +
+      '</article>';
+    }).join('');
+  } catch (error) {
+    pesan.textContent = error.message || 'Gagal memuat riwayat aktivitas.';
+  }
 }
 
 async function muatDaftarPenggunaAdmin() {
