@@ -3355,15 +3355,32 @@ body.grammar-card-open {
       <div class="admin-welcome-mark">IKC</div>
       <div><strong>Selamat datang, Galih Ssaem!</strong><p>Kelola pengguna, akses perpustakaan, dan pantau aktivitas IKC dari satu tempat.</p></div>
     </div>
-    <div class="admin-section-heading"><span>MENU PENGELOLAAN</span><small>4 modul</small></div>
+    <div class="admin-section-heading"><span>MENU PENGELOLAAN</span><small>5 modul</small></div>
     <div class="admin-module-grid">
       <button type="button" class="admin-module-card" onclick="bukaModulAdmin('pengguna')"><span class="admin-module-icon admin-icon-users">♙</span><span class="admin-module-copy"><strong>Manajemen Pengguna</strong><small>Data peserta dan akun pengguna</small></span><span class="admin-module-arrow">›</span></button>
       <button type="button" class="admin-module-card" onclick="bukaModulAdmin('akses')"><span class="admin-module-icon admin-icon-access">⌑</span><span class="admin-module-copy"><strong>Manajemen Akses</strong><small>Token, masa akses, dan pembayaran</small></span><span class="admin-module-arrow">›</span></button>
       <button type="button" class="admin-module-card" onclick="bukaModulAdmin('statistik')"><span class="admin-module-icon admin-icon-stats">▥</span><span class="admin-module-copy"><strong>Statistik</strong><small>Ringkasan penggunaan dan hasil belajar</small></span><span class="admin-module-arrow">›</span></button>
       <button type="button" class="admin-module-card" onclick="bukaModulAdmin('pengaturan')"><span class="admin-module-icon admin-icon-settings">⚙</span><span class="admin-module-copy"><strong>Pengaturan</strong><small>Konfigurasi dan keamanan Admin</small></span><span class="admin-module-arrow">›</span></button>
+      <button type="button" class="admin-module-card" onclick="bukaAdminTryout()"><span class="admin-module-icon admin-icon-stats">✎</span><span class="admin-module-copy"><strong>Manajemen Tryout</strong><small>Buat dan kelola paket soal EPS-TOPIK</small></span><span class="admin-module-arrow">›</span></button>
     </div>
     <div class="admin-session-row"><span><i></i> Sesi Admin terlindungi</span><button type="button" onclick="periksaSesiAdmin()">Periksa sesi</button></div>
     <p id="pesanDashboardAdmin" class="admin-pin-message" aria-live="polite"></p>
+  </div>
+</section>
+
+<section id="tryoutAdminPage" class="hidden-page">
+  <div class="admin-panel-shell">
+    <button type="button" class="admin-back-button" onclick="tutupAdminTryout()"><span aria-hidden="true">←</span><span>Kembali ke Dashboard</span></button>
+    <div class="admin-module-detail">
+      <span class="admin-pin-eyebrow">INDEPENDENT KOREAN CLASS</span>
+      <h2>Manajemen Tryout EPS-TOPIK</h2>
+      <p>Kelola paket Reading dan Listening secara terpisah dari latihan soal textbook.</p>
+      <div class="admin-welcome-card">
+        <div class="admin-welcome-mark">40</div>
+        <div><strong>Ruang pengelolaan Tryout</strong><p>Sesi khusus aktif dengan batas 2 jam tanpa aktivitas. Perubahan akan disimpan otomatis saat fitur editor soal tersedia.</p></div>
+      </div>
+      <p id="pesanSesiAdminTryout" class="admin-pin-message" aria-live="polite">Memeriksa sesi pengelolaan...</p>
+    </div>
   </div>
 </section>
 
@@ -4058,6 +4075,7 @@ function tampilkanHalaman(nama) {
     'adminPinPage',
     'adminDashboardPage',
     'adminModulePage',
+    'tryoutAdminPage',
     'kosakataPage',
     'ringkasanTextbookPage',
     'tataBahasaPage',
@@ -6111,6 +6129,7 @@ async function periksaSesiAdmin() {
 }
 
 async function logoutAdminIKC() {
+  await tutupSesiAdminTryout();
   const token = sessionStorage.getItem(IKC_ADMIN_TOKEN_KEY);
 
   try {
@@ -6133,6 +6152,111 @@ async function logoutAdminIKC() {
   if (pesan) pesan.textContent = '';
 
   tampilkanHalaman('homePage');
+}
+
+const IKC_TRYOUT_API_URL = 'https://ikc-tryout.galehanggoro645.workers.dev';
+const IKC_TRYOUT_SESSION_KEY = 'IKC_TRYOUT_ADMIN_SESSION';
+let waktuAktivitasTryoutTerakhir = 0;
+let pemeriksaAktivitasTryoutTerpasang = false;
+
+async function panggilAPIAdminTryout(path, data) {
+  const sessionToken = sessionStorage.getItem(IKC_TRYOUT_SESSION_KEY);
+  if (!sessionToken) throw new Error('Sesi Tryout tidak ditemukan. Buka kembali Manajemen Tryout.');
+
+  const response = await fetch(IKC_TRYOUT_API_URL + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...data, sessionToken })
+  });
+  const result = await response.json();
+  if (!response.ok || !result.ok) {
+    if (response.status === 401) sessionStorage.removeItem(IKC_TRYOUT_SESSION_KEY);
+    throw new Error(result.message || 'Sesi pengelolaan Tryout tidak valid.');
+  }
+  return result;
+}
+
+async function mulaiSesiAdminTryout() {
+  const adminToken = sessionStorage.getItem(IKC_ADMIN_TOKEN_KEY);
+  if (!adminToken) throw new Error('Sesi Admin utama tidak ditemukan. Silakan login kembali.');
+
+  const response = await fetch(IKC_TRYOUT_API_URL + '/api/admin/session/start', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ adminToken })
+  });
+  const result = await response.json();
+  if (!response.ok || !result.ok || !result.sessionToken) {
+    throw new Error(result.message || 'Gagal membuat sesi pengelolaan Tryout.');
+  }
+
+  sessionStorage.setItem(IKC_TRYOUT_SESSION_KEY, result.sessionToken);
+  waktuAktivitasTryoutTerakhir = Date.now();
+  return result;
+}
+
+async function periksaSesiAdminTryout() {
+  return panggilAPIAdminTryout('/api/admin/session/check', {});
+}
+
+async function tutupSesiAdminTryout() {
+  const sessionToken = sessionStorage.getItem(IKC_TRYOUT_SESSION_KEY);
+  if (!sessionToken) return;
+  try {
+    await fetch(IKC_TRYOUT_API_URL + '/api/admin/session/end', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionToken })
+    });
+  } catch (error) {
+    console.warn('Gagal mengakhiri sesi Tryout:', error);
+  }
+  sessionStorage.removeItem(IKC_TRYOUT_SESSION_KEY);
+}
+
+async function bukaAdminTryout() {
+  const pesan = document.getElementById('pesanSesiAdminTryout');
+  try {
+    const sessionToken = sessionStorage.getItem(IKC_TRYOUT_SESSION_KEY);
+    if (sessionToken) {
+      await periksaSesiAdminTryout();
+    } else {
+      await mulaiSesiAdminTryout();
+    }
+    tampilkanHalaman('tryoutAdminPage');
+    if (pesan) pesan.textContent = 'Sesi pengelolaan Tryout aktif. Sesi diperpanjang setiap kali kamu beraktivitas.';
+    pasangPemeriksaAktivitasTryout();
+  } catch (error) {
+    if (pesan) pesan.textContent = error.message;
+    tampilkanHalaman('adminPinPage');
+  }
+}
+
+function tutupAdminTryout() {
+  tampilkanHalaman('adminDashboardPage');
+}
+
+function pasangPemeriksaAktivitasTryout() {
+  if (pemeriksaAktivitasTryoutTerpasang) return;
+  pemeriksaAktivitasTryoutTerpasang = true;
+
+  const catatAktivitas = async function() {
+    const halaman = document.getElementById('tryoutAdminPage');
+    if (!halaman || halaman.classList.contains('hidden-page')) return;
+    if (Date.now() - waktuAktivitasTryoutTerakhir < 60000) return;
+    waktuAktivitasTryoutTerakhir = Date.now();
+
+    try {
+      await periksaSesiAdminTryout();
+    } catch (error) {
+      const pesan = document.getElementById('pesanSesiAdminTryout');
+      if (pesan) pesan.textContent = error.message + ' Silakan kembali ke Dashboard dan buka Manajemen Tryout lagi.';
+    }
+  };
+
+  ['pointerdown', 'keydown', 'input', 'scroll', 'touchstart'].forEach(function(eventName) {
+    document.addEventListener(eventName, catatAktivitas, { passive: true });
+  });
 }
 
 let daftarPenggunaAdminIKC = [];
