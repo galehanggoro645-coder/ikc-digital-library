@@ -6087,11 +6087,45 @@ function filterDaftarPenggunaAdmin() {
       (aktif
         ? '<button type="button" class="admin-access-button deactivate" onclick="ubahStatusTokenAdmin(' + indexPeserta + ', \'ADMIN_DEACTIVATE_TOKEN\')">Nonaktifkan token</button>'
         : '<button type="button" class="admin-access-button activate" onclick="ubahStatusTokenAdmin(' + indexPeserta + ', \'ADMIN_ACTIVATE_TOKEN\')">Aktifkan token</button>') +
+      '<button type="button" class="admin-access-button" onclick="resetPerangkatPesertaAdmin(' + indexPeserta + ')">Reset perangkat</button>' +
       '</div>' +
       '</article>';
   }).join('');
 }
 
+
+async function resetPerangkatPesertaAdmin(index) {
+  const peserta = daftarPenggunaAdminIKC[index];
+  if (!peserta) return;
+
+  if (!peserta.token) {
+    alert('Token peserta tidak tersedia. Reset perangkat dibatalkan.');
+    return;
+  }
+
+  const nama = peserta.namaPeserta || 'peserta ini';
+  if (!confirm('Reset perangkat milik ' + nama + '?\\n\\nPerangkat lama akan dinonaktifkan dan peserta harus login kembali dari perangkat baru. Token tetap aktif.')) return;
+
+  const tokenAdmin = sessionStorage.getItem(IKC_ADMIN_TOKEN_KEY);
+  if (!tokenAdmin) {
+    tampilkanHalaman('adminPinPage');
+    return;
+  }
+
+  try {
+    const hasil = await kirimAuthIKC({
+      aksi: 'ADMIN_RESET_DEVICE',
+      token: tokenAdmin,
+      tokenPeserta: peserta.token
+    });
+
+    if (!hasil.berhasil) throw new Error(hasil.pesan || 'Reset perangkat gagal.');
+    alert(hasil.pesan || 'Perangkat peserta berhasil direset.');
+    await muatDaftarPenggunaAdmin();
+  } catch (error) {
+    alert(error.message || 'Tidak dapat mereset perangkat peserta.');
+  }
+}
 
 async function ubahStatusTokenAdmin(index, aksi) {
   const peserta = daftarPenggunaAdminIKC[index];
