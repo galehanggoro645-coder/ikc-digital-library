@@ -4736,7 +4736,7 @@ async function muatDaftarPaketTryoutPeserta() {
         '<h3>' + judul + '</h3>' +
         '<p>' + deskripsi + '</p>' +
         '<div class="tryout-student-package-meta">' + packageMeta + '</div>' +
-        '<div class="tryout-student-package-footer"><span>' + (isTestPackage ? totalQuestions + ' soal · mode pengujian' : '40 soal · 2 bagian') + '</span>' + (isTestPackage ? '<button type="button" class="tryout-student-start" onclick="mulaiTryoutPeserta(\\'' + escapeHTMLAdmin(pkg.id) + '\\')">Mulai Tryout</button>' : '<span class="tryout-student-coming-soon">Segera tersedia</span>') + '</div>' +
+        '<div class="tryout-student-package-footer"><span>' + (isTestPackage ? totalQuestions + ' soal · mode pengujian' : '40 soal · 2 bagian') + '</span>' + (isTestPackage ? '<button type="button" class="tryout-student-start" onclick="mulaiTryoutPeserta(\'' + escapeHTMLAdmin(pkg.id) + '\')">Mulai Tryout</button>' : '<span class="tryout-student-coming-soon">Segera tersedia</span>') + '</div>' +
       '</article>';
     }).join('');
   } catch (error) {
@@ -4797,6 +4797,7 @@ function bukaSesiPengerjaanTryout(data) {
   tampilkanHalaman('tryoutPengerjaanPage');
   document.getElementById('judulPengerjaanTryout').textContent = data.packageTitle || 'Tryout EPS-TOPIK';
   document.getElementById('hasilTryoutPeserta').hidden = true;
+  document.querySelector('.tryout-exam-actions').hidden = false;
   renderPengerjaanTryout();
   mulaiTimerPengerjaanTryout();
 }
@@ -4909,7 +4910,13 @@ async function konfirmasiKirimBagianTryout() {
 }
 
 async function kirimBagianTryout(otomatis) {
-  if (!sesiTryoutPesertaAktif || sedangKirimBagianTryout || sedangSimpanJawabanTryout) return;
+  if (!sesiTryoutPesertaAktif || sedangKirimBagianTryout) return;
+  if (sedangSimpanJawabanTryout) {
+    setTimeout(() => kirimBagianTryout(otomatis), 250);
+    return;
+  }
+  if (timerTryoutPeserta) clearInterval(timerTryoutPeserta);
+  timerTryoutPeserta = null;
   sedangKirimBagianTryout = true;
   const button = document.getElementById('tombolKirimBagianTryout');
   button.disabled = true;
