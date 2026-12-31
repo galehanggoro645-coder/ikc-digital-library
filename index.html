@@ -2542,32 +2542,40 @@ footer {
   grid-column: 1 / -1;
 }
 
-/* Tombol lipat per bagian Ringkasan */
+/* Accordion: seluruh baris judul dapat ditekan */
 #ringkasanTextbookPage .ringkasan-section-heading {
-  flex-wrap: wrap;
+  cursor: pointer;
+  user-select: none;
+  transition: background .18s ease, border-color .18s ease;
 }
-#ringkasanTextbookPage .ringkasan-toggle-btn {
-  display: inline-flex;
+#ringkasanTextbookPage .ringkasan-section-heading:hover {
+  background: rgba(232, 242, 252, .55);
+  border-radius: 10px;
+}
+#ringkasanTextbookPage .ringkasan-section-heading:focus-visible {
+  outline: 2px solid #78A9D8;
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+#ringkasanTextbookPage .ringkasan-section-heading::after {
+  content: "⌄";
+  display: flex;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-height: 34px;
   margin-left: auto;
-  padding: 7px 12px;
-  border: 1px solid #C9DCEF;
-  border-radius: 9px;
-  color: #1D568B;
-  background: #EFF6FD;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-#ringkasanTextbookPage .ringkasan-toggle-btn:hover {
-  background: #E2EFFB;
-}
-#ringkasanTextbookPage .ringkasan-toggle-btn span {
-  font-size: 15px;
+  border-radius: 50%;
+  color: #285D8F;
+  background: #EAF3FC;
+  font-size: 19px;
   line-height: 1;
+  transition: transform .2s ease, background .2s ease;
+}
+#ringkasanTextbookPage .ringkasan-section-heading[aria-expanded="true"]::after {
+  transform: rotate(180deg);
+  background: #DCEBFA;
 }
 
 #ringkasanTextbookPage .ringkasan-section-heading {
@@ -4432,66 +4440,61 @@ input[type="file"][id$="Tryout"]::file-selector-button:hover{
   <div id="kontenRingkasanTextbook">
 
     <div class="ringkasan-section ringkasan-section-vocab">
-      <div class="ringkasan-section-heading">
+      <div class="ringkasan-section-heading" role="button" tabindex="0" aria-expanded="false" aria-controls="ringkasanKosakata" onclick="toggleBagianRingkasan('ringkasanKosakata', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleBagianRingkasan('ringkasanKosakata', this)}">
         <span class="ringkasan-section-icon">가</span>
         <div>
           <span class="ringkasan-section-korean">어휘</span>
           <h3>Kosakata</h3>
           <p>Kenali kata-kata penting melalui ilustrasi dan arti.</p>
         </div>
-      <button type="button" class="ringkasan-toggle-btn" aria-expanded="false" onclick="toggleBagianRingkasan('ringkasanKosakata', this)">Buka <span aria-hidden="true">⌄</span></button>
       </div>
       <div id="ringkasanKosakata" hidden></div>
     </div>
 
     <div class="ringkasan-section">
-      <div class="ringkasan-section-heading">
+      <div class="ringkasan-section-heading" role="button" tabindex="0" aria-expanded="false" aria-controls="ringkasanGrammar" onclick="toggleBagianRingkasan('ringkasanGrammar', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleBagianRingkasan('ringkasanGrammar', this)}">
         <span class="ringkasan-section-icon">文</span>
         <div>
           <span class="ringkasan-section-korean">문법</span>
           <h3>Tata Bahasa</h3>
           <p>Pahami pola kalimat dan cara penggunaannya.</p>
         </div>
-      <button type="button" class="ringkasan-toggle-btn" aria-expanded="false" onclick="toggleBagianRingkasan('ringkasanGrammar', this)">Buka <span aria-hidden="true">⌄</span></button>
       </div>
       <div id="ringkasanGrammar" hidden></div>
     </div>
 
     <div class="ringkasan-section">
-      <div class="ringkasan-section-heading">
+      <div class="ringkasan-section-heading" role="button" tabindex="0" aria-expanded="false" aria-controls="ringkasanDialog" onclick="toggleBagianRingkasan('ringkasanDialog', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleBagianRingkasan('ringkasanDialog', this)}">
         <span class="ringkasan-section-icon">話</span>
         <div>
           <span class="ringkasan-section-korean">대화</span>
           <h3>Percakapan</h3>
           <p>Pelajari ungkapan dan percakapan sehari-hari.</p>
         </div>
-      <button type="button" class="ringkasan-toggle-btn" aria-expanded="false" onclick="toggleBagianRingkasan('ringkasanDialog', this)">Buka <span aria-hidden="true">⌄</span></button>
       </div>
       <div id="ringkasanDialog" hidden></div>
     </div>
 
     <div class="ringkasan-section ringkasan-section-wide">
-      <div class="ringkasan-section-heading">
+      <div class="ringkasan-section-heading" role="button" tabindex="0" aria-expanded="false" aria-controls="ringkasanBudaya" onclick="toggleBagianRingkasan('ringkasanBudaya', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleBagianRingkasan('ringkasanBudaya', this)}">
         <span class="ringkasan-section-icon">文化</span>
         <div>
           <span class="ringkasan-section-korean">문화와 정보</span>
           <h3>Budaya dan Informasi</h3>
           <p>Kenali kebiasaan, kehidupan, dan budaya masyarakat Korea.</p>
         </div>
-      <button type="button" class="ringkasan-toggle-btn" aria-expanded="false" onclick="toggleBagianRingkasan('ringkasanBudaya', this)">Buka <span aria-hidden="true">⌄</span></button>
       </div>
       <div id="ringkasanBudaya" hidden></div>
     </div>
 
     <div class="ringkasan-section ringkasan-section-wide">
-      <div class="ringkasan-section-heading">
+      <div class="ringkasan-section-heading" role="button" tabindex="0" aria-expanded="false" aria-controls="ringkasanPoinPenting" onclick="toggleBagianRingkasan('ringkasanPoinPenting', this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleBagianRingkasan('ringkasanPoinPenting', this)}">
         <span class="ringkasan-section-icon">✓</span>
         <div>
           <span class="ringkasan-section-korean">핵심 정리</span>
           <h3>Poin Penting</h3>
           <p>Ingat kembali inti pembelajaran dari bab ini.</p>
         </div>
-      <button type="button" class="ringkasan-toggle-btn" aria-expanded="false" onclick="toggleBagianRingkasan('ringkasanPoinPenting', this)">Buka <span aria-hidden="true">⌄</span></button>
       </div>
       <div id="ringkasanPoinPenting" hidden></div>
     </div>
@@ -5226,16 +5229,13 @@ async function bukaRingkasanTextbook() {
 
 
 
-function toggleBagianRingkasan(idKonten, tombol) {
+function toggleBagianRingkasan(idKonten, heading) {
   const konten = document.getElementById(idKonten);
-  if (!konten || !tombol) return;
+  if (!konten || !heading) return;
 
   const akanDibuka = konten.hidden;
   konten.hidden = !akanDibuka;
-  tombol.setAttribute('aria-expanded', String(akanDibuka));
-  tombol.innerHTML = akanDibuka
-    ? 'Tutup <span aria-hidden="true">⌃</span>'
-    : 'Buka <span aria-hidden="true">⌄</span>';
+  heading.setAttribute('aria-expanded', String(akanDibuka));
 }
 
 async function muatKontenRingkasan(idBab) {
