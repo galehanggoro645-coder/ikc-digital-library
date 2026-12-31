@@ -3199,6 +3199,31 @@ body.grammar-card-open {
 .admin-stat-empty{padding:18px;text-align:center;color:#8291A4;font-size:11px}
 @media(max-width:560px){.admin-stat-grid{gap:8px}.admin-stat-grid article{padding:12px}.admin-stat-grid article>strong{font-size:24px}.admin-stat-comparison,.admin-stat-latest{padding:14px}}
 
+
+/* ===== MANAJEMEN PAKET TRYOUT ===== */
+.tryout-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0 14px}
+.tryout-toolbar h3{margin:0;color:#193D6B}
+.tryout-package-list{display:grid;grid-template-columns:1fr;gap:13px}
+.tryout-package-card{background:#fff;border:1px solid #DCE5F0;border-radius:15px;padding:17px;box-shadow:0 4px 14px rgba(25,61,107,.045)}
+.tryout-package-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.tryout-package-head h4{margin:0 0 6px;color:#193D6B;font-size:16px}
+.tryout-package-description{margin:0;color:#718198;font-size:13px;white-space:pre-wrap}
+.tryout-status{display:inline-flex;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:800;letter-spacing:.5px;white-space:nowrap;background:#EDF2F8;color:#53677F}
+.tryout-status.published{background:#E3F5EB;color:#197447}
+.tryout-status.archived{background:#F1EAFB;color:#7046A0}
+.tryout-package-stats{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0;color:#5D718A;font-size:12px}
+.tryout-package-stats span{background:#F2F6FB;border-radius:8px;padding:7px 9px}
+.tryout-package-actions{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid #EDF1F6;padding-top:13px}
+.tryout-package-actions button{font-size:12px;padding:9px 12px}
+.tryout-create-form{background:#F6F9FD;border:1px solid #E0E9F3;border-radius:15px;padding:17px;margin-top:18px}
+.tryout-create-form h3{margin:0 0 8px}
+.tryout-create-form label{margin-top:12px}
+.tryout-create-form .field{margin-top:6px}
+.tryout-empty{padding:28px 16px;text-align:center;color:#718198;background:#F7F9FC;border:1px dashed #CBD8E7;border-radius:14px}
+.tryout-message{font-size:13px;color:#637A94;min-height:20px;margin:12px 0}
+.tryout-danger{background:#FFF0EF!important;color:#A63830!important;border-color:#F1D0CD!important}
+@media(max-width:600px){.tryout-package-head{align-items:flex-start}.tryout-package-actions button{flex:1;min-width:calc(50% - 8px)}}
+
 </style>
 
 
@@ -3380,6 +3405,24 @@ body.grammar-card-open {
         <div><strong>Ruang pengelolaan Tryout</strong><p>Sesi khusus aktif dengan batas 2 jam tanpa aktivitas. Perubahan akan disimpan otomatis saat fitur editor soal tersedia.</p></div>
       </div>
       <p id="pesanSesiAdminTryout" class="admin-pin-message" aria-live="polite">Memeriksa sesi pengelolaan...</p>
+      <div class="tryout-toolbar">
+        <h3>Daftar Paket Tryout</h3>
+        <button type="button" class="secondary" onclick="muatPaketTryoutAdmin()">↻ Muat ulang</button>
+      </div>
+      <p id="pesanPaketTryoutAdmin" class="tryout-message" aria-live="polite">Memuat paket Tryout...</p>
+      <div id="daftarPaketTryoutAdmin" class="tryout-package-list"></div>
+      <form id="formPaketTryoutAdmin" class="tryout-create-form" onsubmit="simpanPaketTryoutAdmin(event)">
+        <h3 id="judulFormPaketTryout">Buat Paket Baru</h3>
+        <p style="margin:0;color:#718198;font-size:13px">Paket baru disimpan sebagai DRAFT. Durasi awal: Reading 25 menit dan Listening 25 menit.</p>
+        <label for="judulPaketTryout">Judul paket</label>
+        <input id="judulPaketTryout" class="field" type="text" maxlength="120" minlength="3" placeholder="Contoh: Tryout EPS-TOPIK 01" required>
+        <label for="deskripsiPaketTryout">Deskripsi (opsional)</label>
+        <textarea id="deskripsiPaketTryout" class="field" rows="3" maxlength="1000" placeholder="Keterangan singkat paket..."></textarea>
+        <div class="toolbar">
+          <button id="tombolSimpanPaketTryout" class="primary" type="submit">＋ Buat Paket</button>
+          <button id="tombolBatalEditPaketTryout" class="secondary" type="button" onclick="batalEditPaketTryout()" hidden>Batal edit</button>
+        </div>
+      </form>
     </div>
   </div>
 </section>
@@ -6226,6 +6269,7 @@ async function bukaAdminTryout() {
     tampilkanHalaman('tryoutAdminPage');
     if (pesan) pesan.textContent = 'Sesi pengelolaan Tryout aktif. Sesi diperpanjang setiap kali kamu beraktivitas.';
     pasangPemeriksaAktivitasTryout();
+    await muatPaketTryoutAdmin();
   } catch (error) {
     if (pesan) pesan.textContent = error.message;
     tampilkanHalaman('adminPinPage');
@@ -6257,6 +6301,127 @@ function pasangPemeriksaAktivitasTryout() {
   ['pointerdown', 'keydown', 'input', 'scroll', 'touchstart'].forEach(function(eventName) {
     document.addEventListener(eventName, catatAktivitas, { passive: true });
   });
+}
+
+
+let paketTryoutSedangDiedit = null;
+let daftarPaketTryoutAdmin = [];
+
+async function muatPaketTryoutAdmin() {
+  const pesan = document.getElementById('pesanPaketTryoutAdmin');
+  const daftar = document.getElementById('daftarPaketTryoutAdmin');
+  if (!pesan || !daftar) return;
+  pesan.textContent = 'Mengambil daftar paket...';
+  daftar.innerHTML = '';
+  try {
+    const hasil = await panggilAPIAdminTryout('/api/admin/packages/list', {});
+    daftarPaketTryoutAdmin = Array.isArray(hasil.packages) ? hasil.packages : [];
+    renderPaketTryoutAdmin();
+    pesan.textContent = daftarPaketTryoutAdmin.length
+      ? 'Menampilkan ' + daftarPaketTryoutAdmin.length + ' paket Tryout.'
+      : 'Belum ada paket. Buat paket pertama melalui formulir di bawah.';
+  } catch (error) {
+    pesan.textContent = error.message || 'Gagal memuat paket.';
+  }
+}
+
+function renderPaketTryoutAdmin() {
+  const daftar = document.getElementById('daftarPaketTryoutAdmin');
+  if (!daftar) return;
+  if (!daftarPaketTryoutAdmin.length) {
+    daftar.innerHTML = '<div class="tryout-empty"><strong>Belum ada paket Tryout</strong><br><small>Buat paket baru untuk mulai menyusun 40 soal.</small></div>';
+    return;
+  }
+  daftar.innerHTML = daftarPaketTryoutAdmin.map(function(p) {
+    const status = String(p.status || 'DRAFT').toUpperCase();
+    const statusLabel = status === 'PUBLISHED' ? 'TERPUBLIKASI' : status === 'ARCHIVED' ? 'ARSIP' : 'DRAFT';
+    const waktu = Number(p.reading_duration_seconds || 1500) / 60;
+    const dengar = Number(p.listening_duration_seconds || 1500) / 60;
+    const id = escapeHTMLAdmin(p.id);
+    return '<article class="tryout-package-card">' +
+      '<div class="tryout-package-head"><div><h4>' + escapeHTMLAdmin(p.title || 'Tanpa judul') + '</h4>' +
+      '<p class="tryout-package-description">' + escapeHTMLAdmin(p.description || 'Tidak ada deskripsi.') + '</p></div>' +
+      '<span class="tryout-status ' + (status === 'PUBLISHED' ? 'published' : status === 'ARCHIVED' ? 'archived' : '') + '">' + statusLabel + '</span></div>' +
+      '<div class="tryout-package-stats"><span>Reading: ' + Number(p.reading_count || 0) + '/20</span><span>Listening: ' + Number(p.listening_count || 0) + '/20</span><span>⏱ ' + waktu + ' + ' + dengar + ' menit</span></div>' +
+      '<div class="tryout-package-actions">' +
+      (status === 'DRAFT' ? '<button type="button" class="secondary" onclick="editPaketTryoutAdmin(\'' + id + '\')">Ubah detail</button>' : '') +
+      (status === 'DRAFT' ? '<button type="button" class="primary" onclick="aksiPaketTryoutAdmin(\'' + id + '\',\'publish\')">Publikasikan</button>' : '') +
+      (status === 'PUBLISHED' ? '<button type="button" class="secondary" onclick="aksiPaketTryoutAdmin(\'' + id + '\',\'unpublish\')">Tarik publikasi</button>' : '') +
+      (status === 'DRAFT' ? '<button type="button" class="secondary tryout-danger" onclick="aksiPaketTryoutAdmin(\'' + id + '\',\'delete\')">Hapus</button>' : '') +
+      '</div></article>';
+  }).join('');
+}
+
+async function simpanPaketTryoutAdmin(event) {
+  event.preventDefault();
+  const title = document.getElementById('judulPaketTryout').value.trim();
+  const description = document.getElementById('deskripsiPaketTryout').value.trim();
+  const tombol = document.getElementById('tombolSimpanPaketTryout');
+  tombol.disabled = true;
+  tombol.textContent = 'Menyimpan...';
+  try {
+    const path = paketTryoutSedangDiedit ? '/api/admin/packages/update' : '/api/admin/packages/create';
+    const payload = paketTryoutSedangDiedit
+      ? { id: paketTryoutSedangDiedit, title, description }
+      : { title, description };
+    const hasil = await panggilAPIAdminTryout(path, payload);
+    document.getElementById('formPaketTryoutAdmin').reset();
+    batalEditPaketTryout();
+    await muatPaketTryoutAdmin();
+    document.getElementById('pesanPaketTryoutAdmin').textContent = hasil.message || 'Paket berhasil disimpan.';
+  } catch (error) {
+    document.getElementById('pesanPaketTryoutAdmin').textContent = error.message || 'Gagal menyimpan paket.';
+  } finally {
+    tombol.disabled = false;
+    tombol.textContent = paketTryoutSedangDiedit ? 'Simpan Perubahan' : '＋ Buat Paket';
+  }
+}
+
+function editPaketTryoutAdmin(id) {
+  const paket = daftarPaketTryoutAdmin.find(p => p.id === id);
+  if (!paket) return;
+  paketTryoutSedangDiedit = id;
+  document.getElementById('judulPaketTryout').value = paket.title || '';
+  document.getElementById('deskripsiPaketTryout').value = paket.description || '';
+  document.getElementById('judulFormPaketTryout').textContent = 'Ubah Detail Paket';
+  document.getElementById('tombolSimpanPaketTryout').textContent = 'Simpan Perubahan';
+  document.getElementById('tombolBatalEditPaketTryout').hidden = false;
+  document.getElementById('formPaketTryoutAdmin').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function batalEditPaketTryout() {
+  paketTryoutSedangDiedit = null;
+  const form = document.getElementById('formPaketTryoutAdmin');
+  if (form) form.reset();
+  const judul = document.getElementById('judulFormPaketTryout');
+  const tombol = document.getElementById('tombolSimpanPaketTryout');
+  const batal = document.getElementById('tombolBatalEditPaketTryout');
+  if (judul) judul.textContent = 'Buat Paket Baru';
+  if (tombol) tombol.textContent = '＋ Buat Paket';
+  if (batal) batal.hidden = true;
+}
+
+async function aksiPaketTryoutAdmin(id, aksi) {
+  const paket = daftarPaketTryoutAdmin.find(p => p.id === id);
+  if (!paket) return;
+  const pertanyaan = {
+    publish: 'Publikasikan "' + paket.title + '"? Pastikan sudah ada 20 soal Reading dan 20 soal Listening.',
+    unpublish: 'Tarik publikasi "' + paket.title + '"? Paket akan kembali menjadi DRAFT.',
+    delete: 'Hapus paket DRAFT "' + paket.title + '"? Tindakan ini tidak dapat dibatalkan.'
+  };
+  if (!confirm(pertanyaan[aksi])) return;
+  const path = {
+    publish:'/api/admin/packages/publish',
+    unpublish:'/api/admin/packages/unpublish',
+    delete:'/api/admin/packages/delete'
+  }[aksi];
+  try {
+    const hasil = await panggilAPIAdminTryout(path, {id});
+    await muatPaketTryoutAdmin();
+    document.getElementById('pesanPaketTryoutAdmin').textContent = hasil.message || 'Perubahan berhasil.';
+  } catch (error) {
+    document.getElementById('pesanPaketTryoutAdmin').textContent = error.message || 'Tindakan gagal.';
+  }
 }
 
 let daftarPenggunaAdminIKC = [];
