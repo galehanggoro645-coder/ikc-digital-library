@@ -5028,9 +5028,11 @@ async function muatRiwayatTryoutPeserta() {
 }
 
 function urlMediaReviewTryout(value) {
+  const raw = String(value == null ? '' : value).trim();
+  if (!raw) return '';
   try {
-    const url = new URL(String(value || ''), window.location.href);
-    return url.protocol === 'https:' ? url.href : '';
+    const url = new URL(raw, window.location.href);
+    return url.protocol === 'https:' && url.href !== window.location.href ? url.href : '';
   } catch { return ''; }
 }
 
