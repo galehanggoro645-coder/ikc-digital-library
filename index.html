@@ -3794,6 +3794,12 @@ input[type="file"][id$="Tryout"]::file-selector-button:hover{
         <input id="judulPaketTryout" class="field" type="text" maxlength="120" minlength="3" placeholder="Contoh: Tryout EPS-TOPIK 01" required>
         <label for="deskripsiPaketTryout">Deskripsi (opsional)</label>
         <textarea id="deskripsiPaketTryout" class="field" rows="3" maxlength="1000" placeholder="Keterangan singkat paket..."></textarea>
+        <label for="jenisPaketTryout">Jenis paket</label>
+        <select id="jenisPaketTryout" class="field">
+          <option value="OFFICIAL">Tryout Resmi · 20 Reading + 20 Listening</option>
+          <option value="TEST">Uji Coba · minimal 1 soal</option>
+        </select>
+        <small style="display:block;margin-top:7px;color:#718198;line-height:1.5">Mode Uji Coba hanya untuk pengujian. Paket Resmi tetap wajib berisi 40 soal dengan komposisi 20 Reading dan 20 Listening.</small>
         <div class="toolbar">
           <button id="tombolSimpanPaketTryout" class="primary" type="submit">＋ Buat Paket</button>
           <button id="tombolBatalEditPaketTryout" class="secondary" type="button" onclick="batalEditPaketTryout()" hidden>Batal edit</button>
@@ -4604,13 +4610,18 @@ async function muatDaftarPaketTryoutPeserta() {
         : 'Sudah dipublikasikan';
       const reading = Math.round(Number(pkg.reading_duration_seconds || 1500) / 60);
       const listening = Math.round(Number(pkg.listening_duration_seconds || 1500) / 60);
+      const isTestPackage = pkg.package_type === 'TEST';
+      const totalQuestions = Number(pkg.reading_count || 0) + Number(pkg.listening_count || 0);
+      const packageMeta = isTestPackage
+        ? '<span>Uji Coba · ' + totalQuestions + ' soal</span>'
+        : '<span>Reading · ' + reading + ' menit</span><span>Listening · ' + listening + ' menit</span>';
 
       return '<article class="tryout-student-package-card">' +
-        '<div class="tryout-student-package-top"><span class="tryout-student-package-label">PAKET TERSEDIA</span><span class="tryout-student-package-date">' + escapeHTMLAdmin(tanggal) + '</span></div>' +
+        '<div class="tryout-student-package-top"><span class="tryout-student-package-label">' + (isTestPackage ? 'PAKET UJI COBA' : 'PAKET RESMI') + '</span><span class="tryout-student-package-date">' + escapeHTMLAdmin(tanggal) + '</span></div>' +
         '<h3>' + judul + '</h3>' +
         '<p>' + deskripsi + '</p>' +
-        '<div class="tryout-student-package-meta"><span>Reading · ' + reading + ' menit</span><span>Listening · ' + listening + ' menit</span></div>' +
-        '<div class="tryout-student-package-footer"><span>40 soal · 2 bagian</span><span class="tryout-student-coming-soon">Pengerjaan segera tersedia</span></div>' +
+        '<div class="tryout-student-package-meta">' + packageMeta + '</div>' +
+        '<div class="tryout-student-package-footer"><span>' + (isTestPackage ? totalQuestions + ' soal · mode pengujian' : '40 soal · 2 bagian') + '</span><span class="tryout-student-coming-soon">Pengerjaan segera tersedia</span></div>' +
       '</article>';
     }).join('');
   } catch (error) {
@@ -6845,8 +6856,10 @@ function renderPaketTryoutAdmin() {
     return '<article class="tryout-package-card">' +
       '<div class="tryout-package-head"><div><h4>' + escapeHTMLAdmin(p.title || 'Tanpa judul') + '</h4>' +
       '<p class="tryout-package-description">' + escapeHTMLAdmin(p.description || 'Tidak ada deskripsi.') + '</p></div>' +
-      '<span class="tryout-status ' + (status === 'PUBLISHED' ? 'published' : status === 'ARCHIVED' ? 'archived' : '') + '">' + statusLabel + '</span></div>' +
-      '<div class="tryout-package-stats"><span>Reading: ' + Number(p.reading_count || 0) + '/20</span><span>Listening: ' + Number(p.listening_count || 0) + '/20</span><span>⏱ ' + waktu + ' + ' + dengar + ' menit</span></div>' +
+      '<div><span class="tryout-status ' + (status === 'PUBLISHED' ? 'published' : status === 'ARCHIVED' ? 'archived' : '') + '">' + statusLabel + '</span>' +
+      (p.package_type === 'TEST' ? '<span class="tryout-status" style="margin-left:5px">UJI COBA</span>' : '<span class="tryout-status" style="margin-left:5px">RESMI</span>') + '</div></div>' +
+      '<div class="tryout-package-stats"><span>Reading: ' + Number(p.reading_count || 0) + '/20</span><span>Listening: ' + Number(p.listening_count || 0) + '/20</span>' +
+      (p.package_type === 'TEST' ? '<span>Minimal 1 soal</span>' : '<span>⏱ ' + waktu + ' + ' + dengar + ' menit</span>') + '</div>' +
       '<div class="tryout-package-actions">' +
       (status === 'DRAFT' ? '<button type="button" class="secondary" onclick="editPaketTryoutAdmin(\'' + id + '\')">Ubah detail</button>' : '') +
       (status === 'DRAFT' ? '<button type="button" class="primary" onclick="bukaEditorSoalTryout(\'' + id + '\')">✎ Atur soal</button>' : '') +
@@ -6861,6 +6874,7 @@ async function simpanPaketTryoutAdmin(event) {
   event.preventDefault();
   const title = document.getElementById('judulPaketTryout').value.trim();
   const description = document.getElementById('deskripsiPaketTryout').value.trim();
+  const packageType = document.getElementById('jenisPaketTryout').value;
   const tombol = document.getElementById('tombolSimpanPaketTryout');
   const idSedangDiedit = paketTryoutSedangDiedit;
   tombol.disabled = true;
@@ -6868,8 +6882,8 @@ async function simpanPaketTryoutAdmin(event) {
   try {
     const path = idSedangDiedit ? '/api/admin/packages/update' : '/api/admin/packages/create';
     const payload = idSedangDiedit
-      ? { id: idSedangDiedit, title, description }
-      : { title, description };
+      ? { id: idSedangDiedit, title, description, packageType }
+      : { title, description, packageType };
     const hasil = await panggilAPIAdminTryout(path, payload);
 
     // Tampilkan hasil dari server segera, tanpa menunggu permintaan daftar.
@@ -6908,6 +6922,7 @@ function editPaketTryoutAdmin(id) {
   paketTryoutSedangDiedit = id;
   document.getElementById('judulPaketTryout').value = paket.title || '';
   document.getElementById('deskripsiPaketTryout').value = paket.description || '';
+  document.getElementById('jenisPaketTryout').value = paket.package_type === 'TEST' ? 'TEST' : 'OFFICIAL';
   document.getElementById('judulFormPaketTryout').textContent = 'Ubah Detail Paket';
   document.getElementById('tombolSimpanPaketTryout').textContent = 'Simpan Perubahan';
   document.getElementById('tombolBatalEditPaketTryout').hidden = false;
@@ -6930,7 +6945,9 @@ async function aksiPaketTryoutAdmin(id, aksi) {
   const paket = daftarPaketTryoutAdmin.find(p => p.id === id);
   if (!paket) return;
   const pertanyaan = {
-    publish: 'Publikasikan "' + paket.title + '"? Pastikan sudah ada 20 soal Reading dan 20 soal Listening.',
+    publish: paket.package_type === 'TEST'
+      ? 'Publikasikan paket UJI COBA "' + paket.title + '"? Paket ini boleh berisi minimal 1 soal dan akan diberi label UJI COBA.'
+      : 'Publikasikan paket RESMI "' + paket.title + '"? Pastikan sudah ada 20 soal Reading dan 20 soal Listening.',
     unpublish: 'Tarik publikasi "' + paket.title + '"? Paket akan kembali menjadi DRAFT.',
     delete: 'Hapus paket DRAFT "' + paket.title + '"? Tindakan ini tidak dapat dibatalkan.'
   };
