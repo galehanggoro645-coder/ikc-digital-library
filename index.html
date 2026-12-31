@@ -6054,6 +6054,7 @@ async function kirimAuthIKC(data) {
 // AKSES ADMIN IKC
 const IKC_ADMIN_TOKEN_KEY = 'IKC_ADMIN_TOKEN';
 const IKC_ADMIN_EXPIRES_KEY = 'IKC_ADMIN_EXPIRES_AT';
+let halamanTujuanSetelahLoginAdmin = null;
 
 async function bukaAksesAdmin() {
   const tokenTersimpan = sessionStorage.getItem(IKC_ADMIN_TOKEN_KEY);
@@ -6125,8 +6126,16 @@ async function periksaPinAdmin() {
     sessionStorage.setItem(IKC_ADMIN_EXPIRES_KEY, String(hasil.expiresAt || ''));
 
     if (input) input.value = '';
-    tampilkanHalaman('adminDashboardPage');
 
+    const halamanTujuan = halamanTujuanSetelahLoginAdmin;
+    halamanTujuanSetelahLoginAdmin = null;
+
+    if (halamanTujuan === 'tryoutAdminPage') {
+      await bukaAdminTryout();
+      return;
+    }
+
+    tampilkanHalaman('adminDashboardPage');
     const pesanDashboard = document.getElementById('pesanDashboardAdmin');
     if (pesanDashboard) pesanDashboard.textContent = 'Verifikasi Admin berhasil. Sesi berlaku selama 30 menit.';
 
@@ -6259,6 +6268,13 @@ async function tutupSesiAdminTryout() {
 
 async function bukaAdminTryout() {
   const pesan = document.getElementById('pesanSesiAdminTryout');
+
+  if (!sessionStorage.getItem(IKC_ADMIN_TOKEN_KEY)) {
+    halamanTujuanSetelahLoginAdmin = 'tryoutAdminPage';
+    tampilkanHalaman('adminPinPage');
+    return;
+  }
+
   try {
     const sessionToken = sessionStorage.getItem(IKC_TRYOUT_SESSION_KEY);
     if (sessionToken) {
@@ -6271,8 +6287,8 @@ async function bukaAdminTryout() {
     pasangPemeriksaAktivitasTryout();
     await muatPaketTryoutAdmin();
   } catch (error) {
-    if (pesan) pesan.textContent = error.message;
-    tampilkanHalaman('adminPinPage');
+    if (pesan) pesan.textContent = error.message || 'Gagal membuka Manajemen Tryout.';
+    tampilkanHalaman('tryoutAdminPage');
   }
 }
 
