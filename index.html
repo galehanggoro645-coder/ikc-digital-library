@@ -5000,7 +5000,7 @@ function tampilkanHasilTryoutPeserta(result) {
   const questions = sesiTryoutPesertaAktif.questions || [];
   const hasil = document.getElementById('hasilTryoutPeserta');
   hasil.hidden = false;
-  hasil.innerHTML = '<div class="tryout-exam-result-icon">✓</div><h3>Tryout selesai!</h3><p>Jawabanmu sudah tersimpan.</p><div class="tryout-exam-score"><span>Nilai akhir</span><strong>' + Number(result.totalScore || 0).toLocaleString('id-ID') + '</strong></div><button type="button" onclick="kembaliKeDaftarTryout()">Kembali ke daftar paket</button>';
+  hasil.innerHTML = '<div class="tryout-exam-result-icon">✓</div><h3>Tryout selesai!</h3><p>Jawabanmu sudah tersimpan. Kamu dapat meninjau jawaban yang salah dan pembahasannya kapan saja.</p><div class="tryout-exam-score"><span>Nilai akhir</span><strong>' + Number(result.totalScore || 0).toLocaleString('id-ID') + '</strong></div><button type="button" onclick="bukaReviewTryoutDariHasil()">Review Ulang</button><button type="button" onclick="kembaliKeDaftarTryout()">Kembali ke daftar paket</button>';
   document.getElementById('kontenSoalTryout').innerHTML = '';
   document.getElementById('navigasiNomorTryout').innerHTML = '';
   document.querySelector('.tryout-exam-actions').hidden = true;
@@ -5081,12 +5081,20 @@ function tutupReviewTryout() {
   document.querySelector('.tryout-history-section').hidden = false;
 }
 
+function bukaReviewTryoutDariHasil() {
+  const attemptId = sesiTryoutPesertaAktif && sesiTryoutPesertaAktif.attemptId;
+  if (!attemptId) { alert('ID sesi Tryout tidak ditemukan. Buka riwayat Tryout untuk meninjau kembali.'); return; }
+  tampilkanHalaman('tryoutPesertaPage');
+  bukaReviewTryout(attemptId);
+}
+
 function kembaliKeDaftarTryout() {
   if (timerTryoutPeserta) clearInterval(timerTryoutPeserta);
   timerTryoutPeserta = null;
   document.querySelector('.tryout-exam-actions').hidden = false;
   tampilkanHalaman('tryoutPesertaPage');
   muatDaftarPaketTryoutPeserta();
+  muatRiwayatTryoutPeserta();
 }
 
 // Membuka halaman Ringkasan Textbook
