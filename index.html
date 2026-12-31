@@ -1144,6 +1144,141 @@ footer {
 
 
 /* =====================================
+   TRYOUT PESERTA - MENU
+===================================== */
+#homePage .tryout-icon {
+  background: #FFF0E2;
+  color: #B76524;
+}
+
+#tryoutPesertaPage .tryout-student-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 23px;
+  margin-bottom: 24px;
+  border-radius: 21px;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #102E54, #285A91);
+  box-shadow: 0 9px 24px rgba(25,61,107,0.14);
+}
+
+#tryoutPesertaPage .tryout-student-back {
+  padding: 9px 13px;
+  margin-bottom: 23px;
+  color: #FFFFFF;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+#tryoutPesertaPage .tryout-student-kicker,
+#tryoutPesertaPage .tryout-student-eyebrow {
+  display: block;
+  color: #BBD7F4;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+}
+
+#tryoutPesertaPage .tryout-student-hero h2 {
+  margin: 9px 0;
+  color: #FFFFFF;
+  font-size: 26px;
+}
+
+#tryoutPesertaPage .tryout-student-hero p {
+  max-width: 470px;
+  margin: 0;
+  color: #DCEBFA;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+#tryoutPesertaPage .tryout-student-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+#tryoutPesertaPage .tryout-student-meta span {
+  padding: 7px 10px;
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 9px;
+  background: rgba(255,255,255,0.1);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+#tryoutPesertaPage .tryout-student-section-heading {
+  margin: 0 2px 14px;
+}
+
+#tryoutPesertaPage .tryout-student-eyebrow {
+  color: #7890AB;
+  margin-bottom: 5px;
+}
+
+#tryoutPesertaPage .tryout-student-section-heading h3 {
+  margin: 0;
+  color: #193D6B;
+  font-size: 20px;
+}
+
+#tryoutPesertaPage .tryout-student-section-heading p {
+  margin: 6px 0 0;
+  color: #718198;
+  font-size: 13px;
+}
+
+#tryoutPesertaPage .tryout-student-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 34px 20px;
+  border: 1px dashed #C9D7E7;
+  border-radius: 17px;
+  background: rgba(255,255,255,0.78);
+  text-align: center;
+}
+
+#tryoutPesertaPage .tryout-student-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 53px;
+  height: 53px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  background: #EAF2FC;
+  color: #285A91;
+  font-size: 25px;
+}
+
+#tryoutPesertaPage .tryout-student-empty strong {
+  color: #193D6B;
+  font-size: 15px;
+}
+
+#tryoutPesertaPage .tryout-student-empty p {
+  max-width: 340px;
+  margin: 7px 0 0;
+  color: #8292A6;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  #tryoutPesertaPage .tryout-student-hero {
+    padding: 20px 18px;
+    border-radius: 18px;
+  }
+  #tryoutPesertaPage .tryout-student-hero h2 {
+    font-size: 23px;
+  }
+}
+
+/* =====================================
    IKC VOCABULARY - PREMIUM REDESIGN
 ===================================== */
 
@@ -3766,6 +3901,19 @@ input[type="file"][id$="Tryout"]::file-selector-button:hover{
       </span>
       <span class="learning-arrow">›</span>
     </button>
+
+    <button
+      type="button"
+      class="learning-card"
+      onclick="bukaMenuTryoutPeserta()"
+    >
+      <span class="learning-icon tryout-icon">◎</span>
+      <span class="learning-info">
+        <strong>Tryout EPS-TOPIK</strong>
+        <small>Kerjakan simulasi ujian Reading dan Listening dengan batas waktu.</small>
+      </span>
+      <span class="learning-arrow">›</span>
+    </button>
     
   </div>
 
@@ -3792,6 +3940,36 @@ input[type="file"][id$="Tryout"]::file-selector-button:hover{
     </button>
   </div>
 
+</section>
+
+<!-- HALAMAN TRYOUT PESERTA -->
+<section id="tryoutPesertaPage" class="hidden-page">
+  <div class="tryout-student-hero">
+    <button type="button" class="tryout-student-back" onclick="keHome()">← Kembali</button>
+    <div class="tryout-student-kicker">INDEPENDENT KOREAN CLASS</div>
+    <h2>Tryout EPS-TOPIK</h2>
+    <p>Latih kemampuan Reading dan Listening melalui simulasi ujian EPS-TOPIK.</p>
+    <div class="tryout-student-meta">
+      <span>Reading · 25 menit</span>
+      <span>Listening · 25 menit</span>
+    </div>
+  </div>
+
+  <div class="tryout-student-section-heading">
+    <div>
+      <span class="tryout-student-eyebrow">PERSIAPAN UJIAN</span>
+      <h3>Daftar Paket Tryout</h3>
+      <p>Pilih paket yang tersedia untuk mulai mengerjakan.</p>
+    </div>
+  </div>
+
+  <div id="daftarPaketTryoutPeserta" class="tryout-student-package-list">
+    <div class="tryout-student-empty">
+      <span class="tryout-student-empty-icon">▤</span>
+      <strong>Paket Tryout akan tampil di sini</strong>
+      <p>Daftar paket akan muncul setelah paket dipublikasikan oleh Admin IKC.</p>
+    </div>
+  </div>
 </section>
 
 
@@ -4291,6 +4469,7 @@ function tampilkanHalaman(nama) {
     'tryoutAdminPage',
     'kosakataPage',
     'ringkasanTextbookPage',
+    'tryoutPesertaPage',
     'tataBahasaPage',
     'latihanSoalPage'
   ];
@@ -4315,6 +4494,11 @@ function tampilkanHalaman(nama) {
 async function bukaKosakata() {
   tampilkanHalaman('kosakataPage');
   await muatDaftarBab();
+}
+
+// Membuka halaman daftar Tryout untuk peserta
+function bukaMenuTryoutPeserta() {
+  tampilkanHalaman('tryoutPesertaPage');
 }
 
 // Membuka halaman Ringkasan Textbook
