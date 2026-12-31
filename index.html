@@ -3244,6 +3244,12 @@ body.grammar-card-open {
 .tryout-editor-note{padding:11px 13px;background:#F2F6FC;border-radius:9px;color:#718198;font-size:12px;line-height:1.6}
 @media(max-width:600px){.tryout-editor{padding:14px}.tryout-editor-controls,.tryout-choice-grid{grid-template-columns:1fr}.tryout-editor-heading button{width:100%}}
 
+
+.tryout-media-preview{margin:6px 0 12px;padding:8px;border:1px dashed #C9D8E8;border-radius:10px;background:#F8FAFD;min-height:8px}
+.tryout-media-preview:empty{display:none}
+.tryout-media-preview img{display:block;max-width:100%;max-height:220px;object-fit:contain;border-radius:8px}
+.tryout-media-preview audio{display:block;width:100%;max-width:420px}
+.tryout-media-preview small{display:block;margin-top:5px;color:#718198;overflow-wrap:anywhere}
 </style>
 
 
@@ -3446,17 +3452,53 @@ body.grammar-card-open {
         <div class="tryout-question-form">
           <label for="teksPertanyaanTryout">Teks soal / pertanyaan</label>
           <textarea id="teksPertanyaanTryout" class="field" rows="5" maxlength="12000" placeholder="Tuliskan teks soal di sini..."></textarea>
+          <label for="mediaPertanyaanGambarTryout">Gambar pertanyaan (opsional)</label>
+          <input id="mediaPertanyaanGambarTryout" class="field" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onchange="unggahMediaSoalTryout('prompt_image',this)">
+          <div id="previewPertanyaanGambarTryout" class="tryout-media-preview"></div>
+          <label for="mediaPertanyaanAudioTryout">Audio pertanyaan (opsional)</label>
+          <input id="mediaPertanyaanAudioTryout" class="field" type="file" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/aac,audio/webm" onchange="unggahMediaSoalTryout('prompt_audio',this)">
+          <div id="previewPertanyaanAudioTryout" class="tryout-media-preview"></div>
           <div class="tryout-choice-grid">
-            <div><label for="pilihanATryout">Pilihan A</label><textarea id="pilihanATryout" class="field" rows="2" maxlength="4000" placeholder="Isi pilihan A"></textarea></div>
-            <div><label for="pilihanBTryout">Pilihan B</label><textarea id="pilihanBTryout" class="field" rows="2" maxlength="4000" placeholder="Isi pilihan B"></textarea></div>
-            <div><label for="pilihanCTryout">Pilihan C</label><textarea id="pilihanCTryout" class="field" rows="2" maxlength="4000" placeholder="Isi pilihan C"></textarea></div>
-            <div><label for="pilihanDTryout">Pilihan D</label><textarea id="pilihanDTryout" class="field" rows="2" maxlength="4000" placeholder="Isi pilihan D"></textarea></div>
+            <div><label for="pilihanATryout">Pilihan A</label><textarea id="pilihanATryout" class="field" rows="2" maxlength="4000" placeholder="Isi pilihan A"></textarea>
+              <label for="mediaPilihanAGambarTryout">Gambar pilihan A</label>
+              <input id="mediaPilihanAGambarTryout" class="field" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onchange="unggahMediaSoalTryout('choice_image',this,'A')">
+              <div id="previewPilihanAGambarTryout" class="tryout-media-preview"></div>
+              <label for="mediaPilihanAAudioTryout">Audio pilihan A</label>
+              <input id="mediaPilihanAAudioTryout" class="field" type="file" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/aac,audio/webm" onchange="unggahMediaSoalTryout('choice_audio',this,'A')">
+              <div id="previewPilihanAAudioTryout" class="tryout-media-preview"></div></div>
+            <div><label for="pilihanBTryout">Pilihan B</label><textarea id="pilihanBTryout" class="field" rows="2" maxlength="4000" placeholder="Isi pilihan B"></textarea>
+              <label for="mediaPilihanBGambarTryout">Gambar pilihan B</label>
+              <input id="mediaPilihanBGambarTryout" class="field" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onchange="unggahMediaSoalTryout('choice_image',this,'B')">
+              <div id="previewPilihanBGambarTryout" class="tryout-media-preview"></div>
+              <label for="mediaPilihanBAudioTryout">Audio pilihan B</label>
+              <input id="mediaPilihanBAudioTryout" class="field" type="file" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/aac,audio/webm" onchange="unggahMediaSoalTryout('choice_audio',this,'B')">
+              <div id="previewPilihanBAudioTryout" class="tryout-media-preview"></div></div>
+            <div><label for="pilihanCTryout">Pilihan C</label><textarea id="pilihanCTryout" class="field" rows="2" maxlength="4000" placeholder="Isi pilihan C"></textarea>
+              <label for="mediaPilihanCGambarTryout">Gambar pilihan C</label>
+              <input id="mediaPilihanCGambarTryout" class="field" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onchange="unggahMediaSoalTryout('choice_image',this,'C')">
+              <div id="previewPilihanCGambarTryout" class="tryout-media-preview"></div>
+              <label for="mediaPilihanCAudioTryout">Audio pilihan C</label>
+              <input id="mediaPilihanCAudioTryout" class="field" type="file" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/aac,audio/webm" onchange="unggahMediaSoalTryout('choice_audio',this,'C')">
+              <div id="previewPilihanCAudioTryout" class="tryout-media-preview"></div></div>
+            <div><label for="pilihanDTryout">Pilihan D</label><textarea id="pilihanDTryout" class="field" rows="2" maxlength="4000" placeholder="Isi pilihan D"></textarea>
+              <label for="mediaPilihanDGambarTryout">Gambar pilihan D</label>
+              <input id="mediaPilihanDGambarTryout" class="field" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onchange="unggahMediaSoalTryout('choice_image',this,'D')">
+              <div id="previewPilihanDGambarTryout" class="tryout-media-preview"></div>
+              <label for="mediaPilihanDAudioTryout">Audio pilihan D</label>
+              <input id="mediaPilihanDAudioTryout" class="field" type="file" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/aac,audio/webm" onchange="unggahMediaSoalTryout('choice_audio',this,'D')">
+              <div id="previewPilihanDAudioTryout" class="tryout-media-preview"></div></div>
           </div>
           <label for="kunciJawabanTryout">Kunci jawaban</label>
           <select id="kunciJawabanTryout" class="field"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select>
           <label for="pembahasanTryout">Pembahasan soal</label>
           <textarea id="pembahasanTryout" class="field" rows="4" maxlength="12000" placeholder="Tuliskan penjelasan jawaban yang benar..."></textarea>
-          <p class="tryout-editor-note">Autosave aktif. Perubahan disimpan otomatis setelah kamu berhenti mengetik. Untuk saat ini editor mendukung teks; gambar dan audio akan ditambahkan pada tahap media.</p>
+          <label for="mediaPembahasanGambarTryout">Gambar pembahasan (opsional)</label>
+          <input id="mediaPembahasanGambarTryout" class="field" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onchange="unggahMediaSoalTryout('explanation_image',this)">
+          <div id="previewPembahasanGambarTryout" class="tryout-media-preview"></div>
+          <label for="mediaPembahasanAudioTryout">Audio pembahasan (opsional)</label>
+          <input id="mediaPembahasanAudioTryout" class="field" type="file" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/aac,audio/webm" onchange="unggahMediaSoalTryout('explanation_audio',this)">
+          <div id="previewPembahasanAudioTryout" class="tryout-media-preview"></div>
+          <p class="tryout-editor-note">Autosave teks aktif. Gambar dan audio akan diunggah langsung ke penyimpanan media IKC.</p>
         </div>
       </section>
 
@@ -6563,10 +6605,102 @@ function isiFormSoalTryout(soal) {
   document.getElementById('teksPertanyaanTryout').value = data.promptText || '';
   document.getElementById('kunciJawabanTryout').value = data.answerKey || 'A';
   document.getElementById('pembahasanTryout').value = data.explanationText || '';
+  perbaruiPreviewSemuaMediaTryout(data);
   ['A','B','C','D'].forEach(label => {
     const choice = (data.choices || []).find(item=>item.label===label);
     document.getElementById('pilihan'+label+'Tryout').value = choice ? choice.text || '' : '';
   });
+}
+
+
+function tampilkanPreviewMediaTryout(id, url, jenis) {
+  const wadah = document.getElementById(id);
+  if (!wadah) return;
+  if (!url) { wadah.innerHTML = ""; return; }
+  const aman = String(url).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  wadah.innerHTML = jenis === "image"
+    ? '<img src="' + aman + '" alt="Pratinjau media soal"><small>Gambar tersimpan</small>'
+    : '<audio controls preload="none" src="' + aman + '"></audio><small>Audio tersimpan</small>';
+}
+
+function perbaruiPreviewSemuaMediaTryout(data) {
+  tampilkanPreviewMediaTryout("previewPertanyaanGambarTryout",data.promptImageUrl,"image");
+  tampilkanPreviewMediaTryout("previewPertanyaanAudioTryout",data.promptAudioUrl,"audio");
+  tampilkanPreviewMediaTryout("previewPembahasanGambarTryout",data.explanationImageUrl,"image");
+  tampilkanPreviewMediaTryout("previewPembahasanAudioTryout",data.explanationAudioUrl,"audio");
+  ["A","B","C","D"].forEach(label=>{
+    const choice=(data.choices||[]).find(item=>item.label===label)||{};
+    tampilkanPreviewMediaTryout("previewPilihan"+label+"GambarTryout",choice.imageUrl,"image");
+    tampilkanPreviewMediaTryout("previewPilihan"+label+"AudioTryout",choice.audioUrl,"audio");
+  });
+  [
+    "mediaPertanyaanGambarTryout","mediaPertanyaanAudioTryout",
+    "mediaPembahasanGambarTryout","mediaPembahasanAudioTryout",
+    ...["A","B","C","D"].flatMap(label=>["mediaPilihan"+label+"GambarTryout","mediaPilihan"+label+"AudioTryout"])
+  ].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
+}
+
+async function unggahMediaSoalTryout(slot, input, choiceLabel) {
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+  const status = document.getElementById("statusAutosaveTryout");
+  input.disabled = true;
+  status.textContent = "Menyiapkan soal sebelum unggah...";
+  try {
+    if (revisiSoalTryout > revisiSoalTryoutTersimpan) {
+      await simpanSoalTryoutOtomatis();
+    } else if (!dataSoalTryoutAktif.some(item=>item.questionNumber===nomorSoalTryoutAktif)) {
+      revisiSoalTryout++;
+      await simpanSoalTryoutOtomatis();
+    }
+    let sessionToken = sessionStorage.getItem(IKC_TRYOUT_SESSION_KEY);
+    if (!sessionToken) {
+      await mulaiSesiAdminTryout();
+      sessionToken = sessionStorage.getItem(IKC_TRYOUT_SESSION_KEY);
+    }
+    if (!sessionToken) throw new Error("Sesi Admin Tryout tidak tersedia.");
+    const form = new FormData();
+    form.append("sessionToken",sessionToken);
+    form.append("packageId",paketEditorTryoutAktif);
+    form.append("section",bagianSoalTryoutAktif);
+    form.append("questionNumber",String(nomorSoalTryoutAktif));
+    form.append("slot",slot);
+    if (choiceLabel) form.append("choiceLabel",choiceLabel);
+    form.append("file",file);
+    status.textContent = "Mengunggah " + (slot.includes("audio")?"audio":"gambar") + "...";
+    const response = await fetch(IKC_TRYOUT_API_URL + "/api/admin/media/upload",{method:"POST",body:form});
+    const result = await response.json();
+    if (!response.ok || !result.ok || !result.media || !result.media.url) {
+      if (response.status===401) sessionStorage.removeItem(IKC_TRYOUT_SESSION_KEY);
+      throw new Error(result.message || result.error || ("HTTP "+response.status));
+    }
+    let soal = dataSoalTryoutAktif.find(item=>item.questionNumber===nomorSoalTryoutAktif);
+    if (!soal) {
+      soal = soalTryoutKosong(nomorSoalTryoutAktif);
+      dataSoalTryoutAktif.push(soal);
+    }
+    const url = result.media.url;
+    if (slot==="prompt_image") soal.promptImageUrl=url;
+    else if (slot==="prompt_audio") soal.promptAudioUrl=url;
+    else if (slot==="explanation_image") soal.explanationImageUrl=url;
+    else if (slot==="explanation_audio") soal.explanationAudioUrl=url;
+    else {
+      const choice=soal.choices.find(item=>item.label===choiceLabel);
+      if (choice) {
+        if (slot==="choice_image") choice.imageUrl=url;
+        if (slot==="choice_audio") choice.audioUrl=url;
+      }
+    }
+    perbaruiPreviewSemuaMediaTryout(soal);
+    perbaruiProgresSoalTryout();
+    status.textContent = "✓ Media berhasil diunggah dan tersimpan";
+  } catch(error) {
+    status.textContent = "Gagal mengunggah: " + (error.message || "Coba lagi.");
+    alert(error.message || "Unggah media gagal.");
+  } finally {
+    input.disabled = false;
+    input.value = "";
+  }
 }
 
 function perbaruiProgresSoalTryout() {
