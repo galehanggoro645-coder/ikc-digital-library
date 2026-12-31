@@ -5058,16 +5058,16 @@ async function bukaReviewTryout(attemptId) {
     document.getElementById('judulReviewTryout').textContent = result.packageTitle || 'Review Tryout';
     document.getElementById('ringkasanReviewTryout').textContent = 'Nilai akhir ' + Number(result.totalScore || 0).toLocaleString('id-ID') + ' · ' + result.correctCount + ' benar · ' + result.wrongCount + ' perlu dipelajari';
     const wadah = document.getElementById('kontenReviewTryout');
-    if (!result.wrongAnswers || !result.wrongAnswers.length) {
-      wadah.innerHTML = '<div class="tryout-review-perfect"><strong>Hebat! Semua jawaban benar.</strong><p>Tidak ada soal yang perlu diulang pada percobaan ini.</p></div>';
+    if (!result.questions || !result.questions.length) {
+      wadah.innerHTML = '<div class="tryout-review-perfect"><strong>Belum ada soal untuk ditampilkan.</strong></div>';
       return;
     }
-    wadah.innerHTML = result.wrongAnswers.map(q => {
+    wadah.innerHTML = result.questions.map(q => {
       const pilihan = (q.choices || []).map(c => {
         let kelas = c.isCorrect ? ' is-correct' : (c.isSelected ? ' is-wrong' : '');
         return '<div class="tryout-review-choice' + kelas + '"><b>' + escapeKontenTryout(c.label) + '</b><div><span>' + escapeKontenTryout(c.text) + '</span>' + mediaReviewTryout(c.imageUrl,c.audioUrl) + (c.meaningText ? '<small>' + escapeKontenTryout(c.meaningText) + '</small>' : '') + (c.isCorrect ? '<em>Jawaban benar</em>' : (c.isSelected ? '<em>Jawabanmu</em>' : '')) + '</div></div>';
       }).join('');
-      return '<article class="tryout-review-question"><div class="tryout-review-qmeta">' + escapeKontenTryout(q.section) + ' · Soal ' + Number(q.questionNumber) + '</div><h4>' + escapeKontenTryout(q.promptText) + '</h4>' + mediaReviewTryout(q.promptImageUrl,q.promptAudioUrl) + '<div class="tryout-review-choices">' + pilihan + '</div>' + (q.translationText ? '<div class="tryout-review-detail"><strong>Terjemahan soal</strong><p>' + escapeKontenTryout(q.translationText) + '</p></div>' : '') + (q.explanationText ? '<div class="tryout-review-detail"><strong>Pembahasan</strong><p>' + escapeKontenTryout(q.explanationText) + '</p></div>' : '') + (q.importantNotes ? '<div class="tryout-review-detail"><strong>Catatan penting</strong><p>' + escapeKontenTryout(q.importantNotes) + '</p></div>' : '') + mediaReviewTryout(q.explanationImageUrl,q.explanationAudioUrl) + '</article>';
+      return '<article class="tryout-review-question"><div class="tryout-review-qmeta">' + escapeKontenTryout(q.section) + ' · Soal ' + Number(q.questionNumber) + ' · ' + (q.isCorrect ? '✓ Jawaban benar' : '✗ Perlu dipelajari') + '</div><h4>' + escapeKontenTryout(q.promptText) + '</h4>' + mediaReviewTryout(q.promptImageUrl,q.promptAudioUrl) + '<div class="tryout-review-choices">' + pilihan + '</div>' + (q.translationText ? '<div class="tryout-review-detail"><strong>Terjemahan soal</strong><p>' + escapeKontenTryout(q.translationText) + '</p></div>' : '') + (q.explanationText ? '<div class="tryout-review-detail"><strong>Pembahasan</strong><p>' + escapeKontenTryout(q.explanationText) + '</p></div>' : '') + (q.importantNotes ? '<div class="tryout-review-detail"><strong>Catatan penting</strong><p>' + escapeKontenTryout(q.importantNotes) + '</p></div>' : '') + mediaReviewTryout(q.explanationImageUrl,q.explanationAudioUrl) + '</article>';
     }).join('');
   } catch (error) {
     document.getElementById('judulReviewTryout').textContent = 'Review belum dapat dibuka';
