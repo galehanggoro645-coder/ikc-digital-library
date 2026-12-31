@@ -3224,6 +3224,26 @@ body.grammar-card-open {
 .tryout-danger{background:#FFF0EF!important;color:#A63830!important;border-color:#F1D0CD!important}
 @media(max-width:600px){.tryout-package-head{align-items:flex-start}.tryout-package-actions button{flex:1;min-width:calc(50% - 8px)}}
 
+
+/* EDITOR SOAL TRYOUT */
+.tryout-editor{margin-top:24px;padding:20px;background:#F7FAFE;border:1px solid #DCE7F4;border-radius:17px}
+.tryout-editor[hidden]{display:none!important}
+.tryout-editor-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.tryout-editor-heading h3{margin:5px 0;color:#193D6B}
+.tryout-editor-heading p{margin:5px 0;color:#718198;font-size:13px}
+.tryout-editor-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:16px}
+.tryout-editor-controls label{margin-top:4px}
+.tryout-editor-progress{margin:18px 0;padding:13px;background:#EAF1FA;border-radius:12px}
+.tryout-editor-progress>div:first-child{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:#345879}
+.tryout-editor-track{height:7px;background:#D5E1EF;border-radius:20px;overflow:hidden;margin-top:10px}
+.tryout-editor-track span{display:block;width:0;height:100%;background:#285A91;transition:width .2s}
+.tryout-question-form{padding:17px;background:#fff;border:1px solid #E0E8F2;border-radius:13px}
+.tryout-question-form label{margin-top:15px}
+.tryout-question-form label:first-child{margin-top:0}
+.tryout-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+.tryout-editor-note{padding:11px 13px;background:#F2F6FC;border-radius:9px;color:#718198;font-size:12px;line-height:1.6}
+@media(max-width:600px){.tryout-editor{padding:14px}.tryout-editor-controls,.tryout-choice-grid{grid-template-columns:1fr}.tryout-editor-heading button{width:100%}}
+
 </style>
 
 
@@ -3411,6 +3431,35 @@ body.grammar-card-open {
       </div>
       <p id="pesanPaketTryoutAdmin" class="tryout-message" aria-live="polite">Memuat paket Tryout...</p>
       <div id="daftarPaketTryoutAdmin" class="tryout-package-list"></div>
+      <section id="editorSoalTryout" class="tryout-editor" hidden>
+        <div class="tryout-editor-heading">
+          <div><span class="admin-pin-eyebrow">EDITOR SOAL</span><h3 id="judulEditorSoalTryout">Susun Soal Tryout</h3><p id="infoEditorSoalTryout">Pilih paket dan bagian untuk mulai mengisi soal.</p></div>
+          <button type="button" class="secondary" onclick="tutupEditorSoalTryout()">Tutup editor</button>
+        </div>
+        <div class="tryout-editor-controls">
+          <label for="pilihBagianSoalTryout">Bagian soal</label>
+          <select id="pilihBagianSoalTryout" class="field" onchange="gantiBagianSoalTryout()"><option value="READING">Reading</option><option value="LISTENING">Listening</option></select>
+          <label for="pilihNomorSoalTryout">Nomor soal</label>
+          <select id="pilihNomorSoalTryout" class="field" onchange="gantiNomorSoalTryout()"></select>
+        </div>
+        <div class="tryout-editor-progress"><div><strong id="progresSoalTryout">0/20 soal terisi</strong><span id="statusAutosaveTryout" aria-live="polite">Belum ada perubahan</span></div><div class="tryout-editor-track"><span id="barProgresSoalTryout"></span></div></div>
+        <div class="tryout-question-form">
+          <label for="teksPertanyaanTryout">Teks soal / pertanyaan</label>
+          <textarea id="teksPertanyaanTryout" class="field" rows="5" maxlength="12000" placeholder="Tuliskan teks soal di sini..."></textarea>
+          <div class="tryout-choice-grid">
+            <div><label for="pilihanATryout">Pilihan A</label><textarea id="pilihanATryout" class="field" rows="2" maxlength="4000" placeholder="Isi pilihan A"></textarea></div>
+            <div><label for="pilihanBTryout">Pilihan B</label><textarea id="pilihanBTryout" class="field" rows="2" maxlength="4000" placeholder="Isi pilihan B"></textarea></div>
+            <div><label for="pilihanCTryout">Pilihan C</label><textarea id="pilihanCTryout" class="field" rows="2" maxlength="4000" placeholder="Isi pilihan C"></textarea></div>
+            <div><label for="pilihanDTryout">Pilihan D</label><textarea id="pilihanDTryout" class="field" rows="2" maxlength="4000" placeholder="Isi pilihan D"></textarea></div>
+          </div>
+          <label for="kunciJawabanTryout">Kunci jawaban</label>
+          <select id="kunciJawabanTryout" class="field"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select>
+          <label for="pembahasanTryout">Pembahasan soal</label>
+          <textarea id="pembahasanTryout" class="field" rows="4" maxlength="12000" placeholder="Tuliskan penjelasan jawaban yang benar..."></textarea>
+          <p class="tryout-editor-note">Autosave aktif. Perubahan disimpan otomatis setelah kamu berhenti mengetik. Untuk saat ini editor mendukung teks; gambar dan audio akan ditambahkan pada tahap media.</p>
+        </div>
+      </section>
+
       <form id="formPaketTryoutAdmin" class="tryout-create-form" onsubmit="simpanPaketTryoutAdmin(event)">
         <h3 id="judulFormPaketTryout">Buat Paket Baru</h3>
         <p style="margin:0;color:#718198;font-size:13px">Paket baru disimpan sebagai DRAFT. Durasi awal: Reading 25 menit dan Listening 25 menit.</p>
@@ -6375,6 +6424,7 @@ function renderPaketTryoutAdmin() {
       '<div class="tryout-package-stats"><span>Reading: ' + Number(p.reading_count || 0) + '/20</span><span>Listening: ' + Number(p.listening_count || 0) + '/20</span><span>⏱ ' + waktu + ' + ' + dengar + ' menit</span></div>' +
       '<div class="tryout-package-actions">' +
       (status === 'DRAFT' ? '<button type="button" class="secondary" onclick="editPaketTryoutAdmin(\'' + id + '\')">Ubah detail</button>' : '') +
+      (status === 'DRAFT' ? '<button type="button" class="primary" onclick="bukaEditorSoalTryout(\'' + id + '\')">✎ Atur soal</button>' : '') +
       (status === 'DRAFT' ? '<button type="button" class="primary" onclick="aksiPaketTryoutAdmin(\'' + id + '\',\'publish\')">Publikasikan</button>' : '') +
       (status === 'PUBLISHED' ? '<button type="button" class="secondary" onclick="aksiPaketTryoutAdmin(\'' + id + '\',\'unpublish\')">Tarik publikasi</button>' : '') +
       (status === 'DRAFT' ? '<button type="button" class="secondary tryout-danger" onclick="aksiPaketTryoutAdmin(\'' + id + '\',\'delete\')">Hapus</button>' : '') +
@@ -6453,6 +6503,160 @@ async function aksiPaketTryoutAdmin(id, aksi) {
     document.getElementById('pesanPaketTryoutAdmin').textContent = error.message || 'Tindakan gagal.';
   }
 }
+
+
+let paketEditorTryoutAktif = null;
+let dataSoalTryoutAktif = [];
+let timerAutosaveSoalTryout = null;
+let autosaveSoalTryoutBerjalan = false;
+let revisiSoalTryout = 0;
+let revisiSoalTryoutTersimpan = 0;
+let bagianSoalTryoutAktif = 'READING';
+let nomorSoalTryoutAktif = 1;
+
+function buatPilihanNomorSoalTryout() {
+  const select = document.getElementById('pilihNomorSoalTryout');
+  if (!select) return;
+  select.innerHTML = Array.from({length:20}, (_,i) => '<option value="' + (i+1) + '">Soal ' + (i+1) + '</option>').join('');
+  select.value = String(nomorSoalTryoutAktif);
+}
+
+function soalTryoutKosong(nomor) {
+  return {questionNumber:nomor,promptText:'',answerKey:'A',explanationText:'',choices:['A','B','C','D'].map(label=>({label,text:''}))};
+}
+
+function ambilSoalTryoutDariForm() {
+  return {
+    questionNumber:nomorSoalTryoutAktif,
+    promptText:document.getElementById('teksPertanyaanTryout').value,
+    answerKey:document.getElementById('kunciJawabanTryout').value,
+    explanationText:document.getElementById('pembahasanTryout').value,
+    choices:['A','B','C','D'].map(label=>({label,text:document.getElementById('pilihan'+label+'Tryout').value}))
+  };
+}
+
+function isiFormSoalTryout(soal) {
+  const data = soal || soalTryoutKosong(nomorSoalTryoutAktif);
+  document.getElementById('teksPertanyaanTryout').value = data.promptText || '';
+  document.getElementById('kunciJawabanTryout').value = data.answerKey || 'A';
+  document.getElementById('pembahasanTryout').value = data.explanationText || '';
+  ['A','B','C','D'].forEach(label => {
+    const choice = (data.choices || []).find(item=>item.label===label);
+    document.getElementById('pilihan'+label+'Tryout').value = choice ? choice.text || '' : '';
+  });
+}
+
+function perbaruiProgresSoalTryout() {
+  const terisi = dataSoalTryoutAktif.filter(soal => soal && (String(soal.promptText||'').trim() || (soal.choices||[]).some(c=>String(c.text||'').trim()))).length;
+  document.getElementById('progresSoalTryout').textContent = terisi + '/20 soal terisi';
+  document.getElementById('barProgresSoalTryout').style.width = (terisi/20*100)+'%';
+}
+
+async function bukaEditorSoalTryout(packageId) {
+  const paket = daftarPaketTryoutAdmin.find(item=>item.id===packageId);
+  if (!paket || paket.status !== 'DRAFT') return;
+  paketEditorTryoutAktif = packageId;
+  bagianSoalTryoutAktif = 'READING';
+  nomorSoalTryoutAktif = 1;
+  document.getElementById('editorSoalTryout').hidden = false;
+  document.getElementById('judulEditorSoalTryout').textContent = 'Editor Soal — ' + paket.title;
+  document.getElementById('pilihBagianSoalTryout').value = bagianSoalTryoutAktif;
+  buatPilihanNomorSoalTryout();
+  document.getElementById('statusAutosaveTryout').textContent = 'Memuat soal...';
+  await muatBagianSoalTryout();
+  document.getElementById('editorSoalTryout').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+async function muatBagianSoalTryout() {
+  if (!paketEditorTryoutAktif) return;
+  if (timerAutosaveSoalTryout) clearTimeout(timerAutosaveSoalTryout);
+  if (revisiSoalTryout > revisiSoalTryoutTersimpan) await simpanSoalTryoutOtomatis();
+  document.getElementById('statusAutosaveTryout').textContent = 'Memuat ' + (bagianSoalTryoutAktif==='READING'?'Reading':'Listening') + '...';
+  try {
+    const hasil = await panggilAPIAdminTryout('/api/admin/questions/list',{packageId:paketEditorTryoutAktif,section:bagianSoalTryoutAktif});
+    dataSoalTryoutAktif = hasil.questions || [];
+    isiFormSoalTryout(dataSoalTryoutAktif.find(item=>item.questionNumber===nomorSoalTryoutAktif));
+    perbaruiProgresSoalTryout();
+    document.getElementById('infoEditorSoalTryout').textContent = (bagianSoalTryoutAktif==='READING'?'Reading':'Listening') + ' · 20 soal · pilih nomor untuk berpindah.';
+    document.getElementById('statusAutosaveTryout').textContent = 'Soal berhasil dimuat';
+    revisiSoalTryout = 0;
+    revisiSoalTryoutTersimpan = 0;
+  } catch(error) {
+    document.getElementById('statusAutosaveTryout').textContent = error.message || 'Gagal memuat soal';
+  }
+}
+
+async function gantiBagianSoalTryout() {
+  bagianSoalTryoutAktif = document.getElementById('pilihBagianSoalTryout').value;
+  nomorSoalTryoutAktif = 1;
+  document.getElementById('pilihNomorSoalTryout').value = '1';
+  await muatBagianSoalTryout();
+}
+
+async function gantiNomorSoalTryout() {
+  if (revisiSoalTryout > revisiSoalTryoutTersimpan) await simpanSoalTryoutOtomatis();
+  nomorSoalTryoutAktif = Number(document.getElementById('pilihNomorSoalTryout').value);
+  isiFormSoalTryout(dataSoalTryoutAktif.find(item=>item.questionNumber===nomorSoalTryoutAktif));
+}
+
+function tandaiSoalTryoutBerubah() {
+  revisiSoalTryout++;
+  document.getElementById('statusAutosaveTryout').textContent = 'Ada perubahan · menunggu autosave...';
+  if (timerAutosaveSoalTryout) clearTimeout(timerAutosaveSoalTryout);
+  timerAutosaveSoalTryout = setTimeout(simpanSoalTryoutOtomatis,850);
+}
+
+async function simpanSoalTryoutOtomatis() {
+  if (timerAutosaveSoalTryout) clearTimeout(timerAutosaveSoalTryout);
+  if (!paketEditorTryoutAktif || revisiSoalTryout <= revisiSoalTryoutTersimpan) return;
+  if (autosaveSoalTryoutBerjalan) return;
+  autosaveSoalTryoutBerjalan = true;
+  const revisiYangDisimpan = revisiSoalTryout;
+  const payloadSoal = ambilSoalTryoutDariForm();
+  document.getElementById('statusAutosaveTryout').textContent = 'Menyimpan...';
+  try {
+    const hasil = await panggilAPIAdminTryout('/api/admin/questions/save',{
+      packageId:paketEditorTryoutAktif,
+      section:bagianSoalTryoutAktif,
+      questionNumber:payloadSoal.questionNumber,
+      promptText:payloadSoal.promptText,
+      answerKey:payloadSoal.answerKey,
+      explanationText:payloadSoal.explanationText,
+      choices:payloadSoal.choices
+    });
+    const index = dataSoalTryoutAktif.findIndex(item=>item.questionNumber===nomorSoalTryoutAktif);
+    if (index>=0) dataSoalTryoutAktif[index]=hasil.question;
+    else dataSoalTryoutAktif.push(hasil.question);
+    revisiSoalTryoutTersimpan = revisiYangDisimpan;
+    perbaruiProgresSoalTryout();
+    document.getElementById('statusAutosaveTryout').textContent = '✓ Tersimpan otomatis';
+  } catch(error) {
+    document.getElementById('statusAutosaveTryout').textContent = 'Gagal menyimpan: ' + (error.message || 'Periksa koneksi');
+  } finally {
+    autosaveSoalTryoutBerjalan = false;
+    if (revisiSoalTryout > revisiSoalTryoutTersimpan) {
+      timerAutosaveSoalTryout = setTimeout(simpanSoalTryoutOtomatis,500);
+    }
+  }
+}
+
+function tutupEditorSoalTryout() {
+  if (revisiSoalTryout > revisiSoalTryoutTersimpan) {
+    alert('Masih ada perubahan yang belum tersimpan. Tunggu sampai status autosave menunjukkan Tersimpan.');
+    return;
+  }
+  document.getElementById('editorSoalTryout').hidden = true;
+  paketEditorTryoutAktif = null;
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+  ['teksPertanyaanTryout','pilihanATryout','pilihanBTryout','pilihanCTryout','pilihanDTryout','kunciJawabanTryout','pembahasanTryout'].forEach(id=>{
+    const element=document.getElementById(id);
+    if(element) element.addEventListener('input',tandaiSoalTryoutBerubah);
+    if(element && element.tagName==='SELECT') element.addEventListener('change',tandaiSoalTryoutBerubah);
+  });
+});
+
 
 let daftarPenggunaAdminIKC = [];
 
