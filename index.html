@@ -6347,7 +6347,7 @@ async function bukaAdminTryout() {
       await mulaiSesiAdminTryout();
     }
     tampilkanHalaman('tryoutAdminPage');
-    if (pesan) pesan.textContent = 'Sesi pengelolaan Tryout aktif. Sesi diperpanjang setiap kali kamu beraktivitas.';
+    if (pesan) pesan.textContent = 'Sesi pengelolaan Tryout aktif tanpa batas waktu idle. Sesi berakhir saat Admin logout.';
     pasangPemeriksaAktivitasTryout();
     await muatPaketTryoutAdmin();
   } catch (error) {
