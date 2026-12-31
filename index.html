@@ -1278,6 +1278,18 @@ footer {
   }
 }
 
+#tryoutPesertaPage .tryout-student-identity {
+  margin: 0 0 14px;
+  padding: 11px 14px;
+  border: 1px solid #DCE6F1;
+  border-radius: 12px;
+  background: #F5F9FE;
+  color: #315A84;
+  font-size: 12px;
+  line-height: 1.6;
+}
+#tryoutPesertaPage .tryout-student-identity:empty { display: none; }
+
 #tryoutPesertaPage .tryout-student-package-card {
   padding: 19px;
   margin-bottom: 13px;
@@ -4040,6 +4052,8 @@ input[type="file"][id$="Tryout"]::file-selector-button:hover{
     </div>
   </div>
 
+  <div id="statusIdentitasTryout" class="tryout-student-identity" aria-live="polite"></div>
+
   <div id="daftarPaketTryoutPeserta" class="tryout-student-package-list">
     <div class="tryout-student-empty">
       <span class="tryout-student-empty-icon">▤</span>
@@ -4576,7 +4590,39 @@ async function bukaKosakata() {
 // Membuka halaman daftar Tryout untuk peserta
 async function bukaMenuTryoutPeserta() {
   tampilkanHalaman('tryoutPesertaPage');
-  await muatDaftarPaketTryoutPeserta();
+  await Promise.all([
+    muatIdentitasTryoutPeserta(),
+    muatDaftarPaketTryoutPeserta()
+  ]);
+}
+
+async function muatIdentitasTryoutPeserta() {
+  const status = document.getElementById('statusIdentitasTryout');
+  if (!status) return;
+  const idSesi = localStorage.getItem('IKC_SESI');
+  const deviceID = localStorage.getItem('IKC_DEVICE_ID');
+  if (!idSesi || !deviceID) {
+    status.textContent = 'Sesi login IKC tidak ditemukan. Silakan login kembali untuk mengerjakan Tryout.';
+    return;
+  }
+  status.textContent = 'Memverifikasi akun IKC...';
+  try {
+    const response = await fetch(IKC_TRYOUT_API_URL + '/api/participant/identity', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ idSesi, deviceID }),
+      cache: 'no-store'
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok || !result.authenticated) {
+      throw new Error(result.message || 'Sesi login IKC tidak dapat diverifikasi.');
+    }
+    status.textContent = result.participantName
+      ? 'Login terverifikasi · ' + result.participantName
+      : 'Login IKC terverifikasi.';
+  } catch (error) {
+    status.textContent = error.message || 'Gagal memverifikasi sesi login IKC.';
+  }
 }
 
 async function muatDaftarPaketTryoutPeserta() {
