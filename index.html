@@ -6606,37 +6606,62 @@ function tandaiSoalTryoutBerubah() {
   timerAutosaveSoalTryout = setTimeout(simpanSoalTryoutOtomatis,850);
 }
 
+let promiseAutosaveSoalTryout = null;
+
 async function simpanSoalTryoutOtomatis() {
   if (timerAutosaveSoalTryout) clearTimeout(timerAutosaveSoalTryout);
   if (!paketEditorTryoutAktif || revisiSoalTryout <= revisiSoalTryoutTersimpan) return;
-  if (autosaveSoalTryoutBerjalan) return;
-  autosaveSoalTryoutBerjalan = true;
-  const revisiYangDisimpan = revisiSoalTryout;
-  const payloadSoal = ambilSoalTryoutDariForm();
-  document.getElementById('statusAutosaveTryout').textContent = 'Menyimpan...';
-  try {
-    const hasil = await panggilAPIAdminTryout('/api/admin/questions/save',{
-      packageId:paketEditorTryoutAktif,
-      section:bagianSoalTryoutAktif,
-      questionNumber:payloadSoal.questionNumber,
-      promptText:payloadSoal.promptText,
-      answerKey:payloadSoal.answerKey,
-      explanationText:payloadSoal.explanationText,
-      choices:payloadSoal.choices
-    });
-    const index = dataSoalTryoutAktif.findIndex(item=>item.questionNumber===nomorSoalTryoutAktif);
-    if (index>=0) dataSoalTryoutAktif[index]=hasil.question;
-    else dataSoalTryoutAktif.push(hasil.question);
-    revisiSoalTryoutTersimpan = revisiYangDisimpan;
-    perbaruiProgresSoalTryout();
-    document.getElementById('statusAutosaveTryout').textContent = '✓ Tersimpan otomatis';
-  } catch(error) {
-    document.getElementById('statusAutosaveTryout').textContent = 'Gagal menyimpan: ' + (error.message || 'Periksa koneksi');
-  } finally {
-    autosaveSoalTryoutBerjalan = false;
+
+  // Tunggu penyimpanan sebelumnya agar perpindahan nomor/bagian tidak tertukar.
+  if (promiseAutosaveSoalTryout) {
+    await promiseAutosaveSoalTryout;
     if (revisiSoalTryout > revisiSoalTryoutTersimpan) {
-      timerAutosaveSoalTryout = setTimeout(simpanSoalTryoutOtomatis,500);
+      return simpanSoalTryoutOtomatis();
     }
+    return;
+  }
+
+  const revisiYangDisimpan = revisiSoalTryout;
+  const paketYangDisimpan = paketEditorTryoutAktif;
+  const bagianYangDisimpan = bagianSoalTryoutAktif;
+  const payloadSoal = ambilSoalTryoutDariForm();
+  const nomorYangDisimpan = payloadSoal.questionNumber;
+
+  autosaveSoalTryoutBerjalan = true;
+  document.getElementById('statusAutosaveTryout').textContent = 'Menyimpan...';
+
+  promiseAutosaveSoalTryout = (async function() {
+    try {
+      const hasil = await panggilAPIAdminTryout('/api/admin/questions/save',{
+        packageId:paketYangDisimpan,
+        section:bagianYangDisimpan,
+        questionNumber:nomorYangDisimpan,
+        promptText:payloadSoal.promptText,
+        answerKey:payloadSoal.answerKey,
+        explanationText:payloadSoal.explanationText,
+        choices:payloadSoal.choices
+      });
+
+      // Jangan memasukkan hasil ke daftar bagian lain jika pengguna sudah berpindah.
+      if (paketEditorTryoutAktif === paketYangDisimpan && bagianSoalTryoutAktif === bagianYangDisimpan) {
+        const index = dataSoalTryoutAktif.findIndex(item=>item.questionNumber===nomorYangDisimpan);
+        if (index>=0) dataSoalTryoutAktif[index]=hasil.question;
+        else dataSoalTryoutAktif.push(hasil.question);
+        perbaruiProgresSoalTryout();
+        document.getElementById('statusAutosaveTryout').textContent = '✓ Tersimpan otomatis';
+      }
+      revisiSoalTryoutTersimpan = Math.max(revisiSoalTryoutTersimpan,revisiYangDisimpan);
+    } catch(error) {
+      document.getElementById('statusAutosaveTryout').textContent = 'Gagal menyimpan: ' + (error.message || 'Periksa koneksi');
+    }
+  })();
+
+  await promiseAutosaveSoalTryout;
+  promiseAutosaveSoalTryout = null;
+  autosaveSoalTryoutBerjalan = false;
+
+  if (revisiSoalTryout > revisiSoalTryoutTersimpan) {
+    timerAutosaveSoalTryout = setTimeout(simpanSoalTryoutOtomatis,500);
   }
 }
 
